@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, StatusBadge, Textarea, toast } from "@medusajs/ui"
+import { Alert, Badge, Button, StatusBadge, Textarea, clx, toast } from "@medusajs/ui"
 import { useState } from "react"
 import { Cell, DataTable, Panel, Segmented } from "../../components/kit"
 import { adminApi, adminUpload, errorText } from "../../lib/api"
@@ -14,17 +14,24 @@ export function BulkImportPanel({ onImported }: { onImported: () => void }) {
   const [content, setContent] = useState(SAMPLE_CSV)
   const [printArtMap, setPrintArtMap] = useState<Record<string, string>>({})
   const [uploadingPngs, setUploadingPngs] = useState(false)
+  const [pngDragOver, setPngDragOver] = useState(false)
+  const [dataDragOver, setDataDragOver] = useState(false)
   const [busy, setBusy] = useState<"validate" | "import" | null>(null)
   const [preview, setPreview] = useState<BulkImportResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function handleBatchPrintPngs(files: FileList | null) {
     if (!files || files.length === 0) return
+    const pngs = Array.from(files).filter((f) => f.name.toLowerCase().endsWith(".png"))
+    if (pngs.length === 0) {
+      setError("Please select PNG files for 300 DPI print artwork.")
+      return
+    }
     setUploadingPngs(true)
     setError(null)
     const added: Record<string, string> = {}
     try {
-      for (const file of Array.from(files)) {
+      for (const file of pngs) {
         const stem = file.name.replace(/\.png$/i, "").trim().toLowerCase()
         const templateHint = stem.includes("__") ? stem.split("__")[1] || "" : ""
         const fd = new FormData()
@@ -42,6 +49,25 @@ export function BulkImportPanel({ onImported }: { onImported: () => void }) {
     } finally {
       setUploadingPngs(false)
     }
+  }
+
+  function loadDataFile(file: File | null | undefined) {
+    if (!file) return
+    void file.text().then((txt) => {
+      setFormat(file.name.toLowerCase().endsWith(".json") ? "json" : "csv")
+      setContent(txt)
+      setPreview(null)
+    })
+  }
+
+  function downloadSampleCsv() {
+    const blob = new Blob([SAMPLE_CSV], { type: "text/csv;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "pod-catalog-sample.csv"
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   async function runImport(dryRun: boolean) {
@@ -70,66 +96,128 @@ export function BulkImportPanel({ onImported }: { onImported: () => void }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 pb-8">
       {error && <Alert variant="error">{error}</Alert>}
 
       <Panel
         title="Bulk Catalog Import (Draft Queue)"
         aside={
-          <Segmented
-            label="Import format"
-            value={format}
-            options={[
-              { value: "csv", label: "CSV" },
-              { value: "json", label: "JSON" },
-            ]}
-            onChange={(next) => {
-              setFormat(next)
-              setPreview(null)
-            }}
-          />
+          <div className="rounded-lg border border-ui-border-base bg-ui-bg-subtle p-0.5">
+            <Segmented
+              label="Import format"
+              value={format}
+              options={[
+                { value: "csv", label: "CSV" },
+                { value: "json", label: "JSON" },
+              ]}
+              onChange={(next) => {
+                setFormat(next)
+                setPreview(null)
+              }}
+            />
+          </div>
         }
       >
-        <div className="flex flex-col gap-3">
-          <p className="txt-small text-ui-fg-subtle">
-            Import rows as Drafts, then attach mockups and review before publishing. Name 300 DPI PNG
-            files as <code>uid__template.png</code> or <code>uid.png</code> to auto-match rows.
-          </p>
+        <div className="flex flex-col gap-4">
+          <div className="rounded-lg border border-ui-border-base bg-ui-bg-subtle px-3 py-2.5">
+            <p className="txt-compact-small text-ui-fg-base">
+              Workflow: 1. Upload 300 DPI PNGs (optional) - 2. Load or paste CSV/JSON - 3. Validate &
+              Preview - 4. Import as Drafts.
+            </p>
+            <p className="txt-compact-xsmall mt-0.5 text-ui-fg-subtle">
+              Name PNG files as <code>uid__template.png</code> or <code>uid.png</code> to auto-match
+              rows.
+            </p>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="txt-compact-small cursor-pointer rounded-md border border-ui-border-base px-3 py-1.5 hover:bg-ui-bg-base-hover">
-              {uploadingPngs ? "Uploading PNGs..." : "1. Upload 300 DPI PNG batch"}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <label
+              onDragOver={(e) => {
+                e.preventDefault()
+                setPngDragOver(true)
+              }}
+              onDragLeave={() => setPngDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setPngDragOver(false)
+                void handleBatchPrintPngs(e.dataTransfer.files)
+              }}
+              className={clx(
+                "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 py-4 text-center transition-fg",
+                pngDragOver
+                  ? "border-ui-border-interactive bg-ui-bg-interactive/5"
+                  : "border-ui-border-strong bg-ui-bg-base hover:bg-ui-bg-base-hover"
+              )}
+            >
+              <span className="txt-compact-small-plus text-ui-fg-base">
+                {uploadingPngs ? "Uploading PNGs..." : "1. Drop or browse 300 DPI PNG batch"}
+              </span>
+              <span className="txt-compact-xsmall text-ui-fg-subtle">
+                {Object.keys(printArtMap).length > 0
+                  ? `${Object.keys(printArtMap).length} PNG(s) staged`
+                  : "Optional: attach print files before validating"}
+              </span>
               <input
                 type="file"
                 accept="image/png"
                 multiple
                 className="sr-only"
                 disabled={uploadingPngs}
-                onChange={(e) => void handleBatchPrintPngs(e.target.files)}
+                onChange={(e) => {
+                  const files = e.target.files
+                  void handleBatchPrintPngs(files)
+                  e.target.value = ""
+                }}
               />
             </label>
-            <label className="txt-compact-small cursor-pointer rounded-md border border-ui-border-base px-3 py-1.5 hover:bg-ui-bg-base-hover">
-              Load CSV/JSON file
+
+            <label
+              onDragOver={(e) => {
+                e.preventDefault()
+                setDataDragOver(true)
+              }}
+              onDragLeave={() => setDataDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setDataDragOver(false)
+                loadDataFile(e.dataTransfer.files?.[0])
+              }}
+              className={clx(
+                "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 py-4 text-center transition-fg",
+                dataDragOver
+                  ? "border-ui-border-interactive bg-ui-bg-interactive/5"
+                  : "border-ui-border-strong bg-ui-bg-base hover:bg-ui-bg-base-hover"
+              )}
+            >
+              <span className="txt-compact-small-plus text-ui-fg-base">
+                2. Drop or load CSV / JSON file
+              </span>
+              <span className="txt-compact-xsmall text-ui-fg-subtle">
+                Or edit the payload directly in the editor below.
+              </span>
               <input
                 type="file"
                 accept=".csv,.json,text/csv,application/json"
                 className="sr-only"
                 onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (!file) return
-                  void file.text().then((txt) => {
-                    setFormat(file.name.toLowerCase().endsWith(".json") ? "json" : "csv")
-                    setContent(txt)
-                    setPreview(null)
-                  })
+                  loadDataFile(e.target.files?.[0])
+                  e.target.value = ""
                 }}
               />
             </label>
-            {Object.keys(printArtMap).length > 0 && (
-              <Badge color="blue" size="small">
-                {Object.keys(printArtMap).length} PNG(s) staged
-              </Badge>
-            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Button size="small" variant="secondary" onClick={downloadSampleCsv}>
+                Download sample CSV
+              </Button>
+              {Object.keys(printArtMap).length > 0 && (
+                <Badge color="blue" size="small">
+                  {Object.keys(printArtMap).length} PNG(s) staged
+                </Badge>
+              )}
+            </div>
           </div>
 
           <Textarea
@@ -149,14 +237,14 @@ export function BulkImportPanel({ onImported }: { onImported: () => void }) {
               disabled={busy !== null}
               onClick={() => void runImport(true)}
             >
-              Validate & Preview
+              3. Validate & Preview
             </Button>
             <Button
               isLoading={busy === "import"}
               disabled={busy !== null || !preview?.valid_count}
               onClick={() => void runImport(false)}
             >
-              Import {preview?.valid_count ?? 0} Valid Row(s) as Drafts
+              4. Import {preview?.valid_count ?? 0} Valid Row(s) as Drafts
             </Button>
           </div>
         </div>
@@ -173,14 +261,24 @@ export function BulkImportPanel({ onImported }: { onImported: () => void }) {
           }
           flush
         >
-          <DataTable head={[{ label: "Row" }, { label: "UID" }, { label: "Title" }, { label: "Status" }, { label: "Notes" }]}>
+          <DataTable
+            head={[
+              { label: "Row" },
+              { label: "UID" },
+              { label: "Title" },
+              { label: "Status" },
+              { label: "Notes" },
+            ]}
+          >
             {preview.rows.map((r) => (
               <tr key={r.row_number}>
                 <Cell>{r.row_number}</Cell>
                 <Cell className="font-mono">{r.uid}</Cell>
                 <Cell>{r.title || "-"}</Cell>
                 <Cell>
-                  <StatusBadge color={r.ok ? "green" : "red"}>{r.ok ? "Valid" : "Error"}</StatusBadge>
+                  <StatusBadge color={r.ok ? "green" : "red"}>
+                    {r.ok ? "Valid" : "Error"}
+                  </StatusBadge>
                 </Cell>
                 <Cell>
                   {r.errors.length > 0 ? (

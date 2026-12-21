@@ -1,3 +1,31 @@
+export interface CatalogFacets {
+  recipient: string[]
+  occasion: string[]
+  interest: string[]
+  style: string[]
+}
+
+export const EMPTY_FACETS: CatalogFacets = {
+  recipient: [],
+  occasion: [],
+  interest: [],
+  style: [],
+}
+
+export interface PrintBox {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+export function resolvePreviewUrl(raw: string): string {
+  const trimmed = String(raw || "").trim()
+  if (!trimmed) return ""
+  if (trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)) return trimmed
+  return `/${trimmed}`
+}
+
 export interface CatalogTemplate {
   id: string
   handle: string
