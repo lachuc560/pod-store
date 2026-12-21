@@ -1,7 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import {
   computeTemplatePrintRequirement,
-  loadCatalogFacets,
   loadTemplatePricingMap,
   type PodTemplateRecord,
 } from "../../../../../lib/admin-catalog"
@@ -45,5 +44,5 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 
-  res.status(200).json({ templates: items, facets: loadCatalogFacets() })
+  res.status(200).json({ templates: items })
 }

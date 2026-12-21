@@ -3,7 +3,6 @@ import sharp from "sharp"
 import { describe, expect, it } from "vitest"
 import {
   evaluateDesignPublishability,
-  loadCatalogFacets,
   parseBulkCatalogPayload,
   validateAdminDesignInput,
   type PodTemplateRecord,
@@ -189,13 +188,5 @@ describe("Admin Catalog Engine & Storage Print Art", () => {
     await expect(
       loadValidatedPrintArtFromStorage(container, "storage:../etc/passwd", 850, 350)
     ).rejects.toThrow(/Invalid storage print_art key/)
-  })
-
-  it("loads official storefront facets from data/facets.json", () => {
-    const facets = loadCatalogFacets()
-    expect(facets.recipient.length).toBeGreaterThan(0)
-    expect(facets.occasion.length).toBeGreaterThan(0)
-    expect(facets.interest.length).toBeGreaterThan(0)
-    expect(facets.style.length).toBeGreaterThan(0)
   })
 })

@@ -112,13 +112,6 @@ export interface TemplatePrintRequirement {
   aspectRatio: number
 }
 
-export interface CatalogFacets {
-  recipient: string[]
-  occasion: string[]
-  interest: string[]
-  style: string[]
-}
-
 export function slugifyUid(input: string): string {
   const s = slugify(input).slice(0, 62).replace(/-+$/g, "")
   return s.length >= 2 ? s : `design-${s || "item"}`
@@ -205,25 +198,6 @@ export function loadTemplatePricingMap(dataDir = resolveRepoDataDir()): Map<stri
 function cleanStringArray(input: unknown): string[] {
   if (!Array.isArray(input)) return []
   return [...new Set(input.map((v) => String(v ?? "").trim()).filter(Boolean))]
-}
-
-export function loadCatalogFacets(dataDir = resolveRepoDataDir()): CatalogFacets {
-  const empty: CatalogFacets = { recipient: [], occasion: [], interest: [], style: [] }
-  const filePath = join(dataDir, "facets.json")
-  if (!existsSync(filePath)) return empty
-  try {
-    const parsed = JSON.parse(readFileSync(filePath, "utf8")) as Partial<
-      Record<keyof CatalogFacets, unknown>
-    >
-    return {
-      recipient: cleanStringArray(parsed.recipient),
-      occasion: cleanStringArray(parsed.occasion),
-      interest: cleanStringArray(parsed.interest),
-      style: cleanStringArray(parsed.style),
-    }
-  } catch {
-    return empty
-  }
 }
 
 function normalizeImagePath(raw: string): string {
