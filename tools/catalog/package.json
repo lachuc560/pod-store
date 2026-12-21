@@ -6,6 +6,7 @@
   "scripts": {
     "convert:keepsake": "node ./convert-keepsake.mjs",
     "validate": "node ./validate.mjs",
+    "check-margins": "node ./check-margins.mjs",
     "import": "node ./import.mjs",
     "import:live": "node ./import.mjs --live",
     "test": "node --test ./test/*.test.mjs"

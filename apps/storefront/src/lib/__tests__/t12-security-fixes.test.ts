@@ -28,7 +28,7 @@ function walkFiles(dir: string, out: string[] = []): string[] {
 describe("T12 security & correctness fixes (storefront)", () => {
   it("Item 8: every mutating storefront /api route (POST, PUT, PATCH, DELETE) calls guardMutatingRequest", () => {
     const apiDir = resolve(__dirname, "../../app/api")
-    const routeFiles = walkFiles(apiDir).filter((p) => p.endsWith("/route.ts"))
+    const routeFiles = walkFiles(apiDir).filter((p) => p.replace(/\\/g, "/").endsWith("/route.ts"))
     expect(routeFiles.length).toBeGreaterThan(20)
 
     const missingGuard: string[] = []

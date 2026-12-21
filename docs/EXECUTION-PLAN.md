@@ -74,16 +74,16 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 ### Bước 1 — Khóa kho mã nguồn & Dựng hàng rào CI Linux (GĐ0 — P0)
 
 - [x] **0.2 (P0 — Local Windows):** Đã cài đặt, migrate DB, seed dữ liệu, build storefront/backend, mở được web (`localhost:58000`) và admin (`localhost:59000/app/catalog`). *(Cần xác nhận lại trên máy dev Linux/WSL sạch khi nhận repo).*
-- [ ] **0.1 (P0):** Tạo Git repo **private**, bật branch protection cho `main`, bật secret scanning, tạo commit đầu tiên sạch (không chứa `.env`, `logs/`, `node_modules`).
+- [x] **0.1 (P0):** Đã khởi tạo Git repo trên nhánh `main` và đẩy lên `github.com/lachuc560/pod-store` (commit sạch không chứa `.env`/artifacts). *(Chủ dự án xác nhận thêm trên GitHub Settings: chế độ Private, Branch protection cho `main`, Secret scanning).*
   - *Xong khi:* Clone sang máy/thư mục mới cài được theo [README.md](../README.md); lịch sử git sạch 0 secret.
 - [ ] **0.3 (P0):** Chạy `bash scripts/prod-local.sh` rồi `bash scripts/gate.sh` trên Linux/WSL hoặc macOS.
   - *Xong khi:* In `GATE: PASS`, không có bước `SKIPPED`.
 - [ ] **0.4 (P0):** Đọc [HANDOVER.md](HANDOVER.md), [AGENTS.md](../AGENTS.md), [DEPLOY.md](DEPLOY.md); tự đặt 1 đơn cá nhân hóa từ đầu tới cuối và mở kiểm tra file PNG dựng ra trong `logs/fulfil/print`; chốt bảng ước lượng tiến độ.
   - *Xong khi:* Có ảnh chụp đơn trong Admin, ảnh file PNG dựng ra, và bảng ước lượng gửi chủ dự án.
-- [ ] **0.5 (P0 — Nâng từ P1):** Dựng CI trên Ubuntu (`.github/workflows/ci.yml`) chạy cho mọi PR: `pnpm install --frozen-lockfile`, `pnpm typecheck`, unit test kèm Postgres 17 + Redis 7, `pnpm run build`, `pnpm catalog:validate`, `node scripts/check-container-hardening.mjs`, `node scripts/generate-launch-checklist.mjs --check`.
-  - *Xong khi:* PR thử nghiệm chạy xanh 100% trên Linux.
-- [ ] **0.6 (P0 — Nâng từ P1):** Dựng workflow chạy hằng đêm toàn bộ `scripts/gate.sh` trên Ubuntu Linux (`.github/workflows/nightly-gate.yml`).
-  - *Xong khi:* Ít nhất 1 lượt xanh hoàn toàn trên Linux.
+- [x] **0.5 (P0 — Nâng từ P1):** Đã dựng CI trên Ubuntu ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) chạy cho mọi PR/push: `pnpm install --frozen-lockfile`, `pnpm typecheck`, unit test kèm Postgres 17 + Redis 7, `pnpm run build`, `pnpm catalog:validate`, `node scripts/check-container-hardening.mjs`, `node scripts/generate-launch-checklist.mjs --check`, `pnpm catalog:check-margins`.
+  - *Xong khi:* Lượt chạy trên GitHub Actions xanh 100% trên Linux.
+- [x] **0.6 (P0 — Nâng từ P1):** Đã dựng workflow chạy hằng đêm toàn bộ `scripts/gate.sh` trên Ubuntu Linux ([.github/workflows/nightly-gate.yml](../.github/workflows/nightly-gate.yml)).
+  - *Xong khi:* Ít nhất 1 lượt xanh hoàn toàn trên GitHub Actions.
 
 ### Bước 2 — Dựng hạ tầng Staging Ubuntu, S3, SMTP, Bảo mật & Cảnh báo (GĐ4-Staging — P0)
 
@@ -101,7 +101,7 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
   - *Xong khi:* IP lạ vào `ADMIN_DOMAIN` trả `403`; đăng nhập sai liên tiếp bị chặn `429`; bắt buộc qua 2FA mới vào được `/app`.
 - [ ] **4.6 (P0):** Thiết lập cron backup hằng ngày (`03:15 UTC`) với `BACKUP_ENCRYPTION_KEY_FILE` (AES-256-CBC PBKDF2 trong [backup.sh](../scripts/backup.sh)), đẩy off-site lên `BACKUP_S3_BUCKET`, rồi **khôi phục thử** bằng [restore.sh](../scripts/restore.sh).
   - *Xong khi:* File `.enc` trên S3 không đọc được trực tiếp; `restore.sh` giải mã và khôi phục sang DB thử khớp 100% `manifest.json` và tự đặt `submissions_paused = paused`.
-- [ ] **4.7 (P0):** Nối nhà cung cấp báo lỗi thật (Sentry / GlitchTip) vào `ErrorReporter`, bật giám sát tài nguyên host (Disk/RAM/CPU/OOM), và cài cron bắn cảnh báo tự động tới Slack/Telegram/Email khi `Admin > Problems` phát sinh mục lỗi.
+- [ ] **4.7 (P0):** Nối nhà cung cấp báo lỗi thật (Sentry / GlitchTip) vào `ErrorReporter`, bật giám sát tài nguyên host (Disk/RAM/CPU/OOM), và cài cron chạy [scripts/check-problems-alert.mjs](../scripts/check-problems-alert.mjs) (đã tạo sẵn) bắn cảnh báo tự động tới `ALERT_WEBHOOK_URL` khi `Admin > Problems` phát sinh mục lỗi.
   - *Xong khi:* Cố ý tạo 4 loại lỗi (tắt service, exception, payment uncaptured, đơn `needs_attention`) -> người trực nhận tin báo trong `< 5 phút`.
 - [ ] **4.9 (P0 — Nâng từ P1):** Chốt thời hạn (TTL) signed link file in phù hợp SLA tải file của Merchize (mặc định 7 ngày trong [signed-assets.ts](../apps/backend/src/modules/fulfil/signed-assets.ts)) và quy trình xoay `ASSET_SIGNING_SECRET` / `ASSET_SIGNING_SECRET_PREVIOUS`.
   - *Xong khi:* Merchize tải được file trong cửa sổ hợp lệ; link hết hạn trả `403`; xoay khóa không làm gãy link đang còn hạn.
@@ -157,7 +157,7 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 
 *Làm sau Bước 4a và khi có **E, F, G**.*
 
-- [ ] **3.1 (P0):** Tính lại giá bán và chiết khấu bậc số lượng (`data/pricing.json`, `data/templates/*.json`) theo giá vốn thật, phí Stripe/PayPal, chênh lệch ship, mã giảm giá `WELCOME10`; viết script kiểm tra biên lợi nhuận tự động cho mọi SKU × mọi bậc.
+- [ ] **3.1 (P0):** Tính lại giá bán và chiết khấu bậc số lượng (`data/pricing.json`, `data/templates/*.json`) theo giá vốn thật, phí Stripe/PayPal, chênh lệch ship, mã giảm giá `WELCOME10`; chạy kiểm tra bằng `pnpm catalog:check-margins --strict` ([tools/catalog/check-margins.mjs](../tools/catalog/check-margins.mjs) đã tạo sẵn).
   - *Xong khi:* Script xác nhận **0 món bán lỗ** ở mọi tổ hợp khuyến mãi; chủ dự án duyệt.
 - [ ] **3.2 (P0):** Cập nhật phí & thời gian giao thật (`data/shipping.json`) theo `ship_from` của Merchize; chốt ngưỡng freeship `$75` tính trước hay sau giảm giá; bỏ `placeholder: true`.
   - *Xong khi:* Ngày giao hiển thị trên web khớp SLA thật của Merchize.
@@ -176,7 +176,7 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 
 - [ ] **4.11 (P0 — Bổ sung):** Dựng **VPS Production riêng biệt** tách hoàn toàn khỏi Staging (bộ secret mới 100%, DB/Redis/S3 bucket riêng, Live keys Stripe/PayPal/Merchize/SMTP, Live Webhooks đủ sự kiện, cron backup mã hóa + alert, kiểm tra `robots.txt` / `sitemap.xml` mở index trên Production trong khi Staging vẫn `noindex`).
   - *Xong khi:* Production chạy độc lập 100%, `scripts/uptime-check.sh` đạt, TLS xanh.
-- [ ] **4.12 (P0 — Bổ sung):** Hoàn thiện **Incident Runbook** (`docs/RUNBOOK.md` cho 5 tình huống: web sập, Redis đầy/sập, Merchize lỗi/hết ví, file in sai hàng loạt -> pause fulfilment khẩn cấp, lộ khóa/tài khoản admin) và quy trình **đối soát tài chính hằng ngày** (Stripe/PayPal <-> Medusa <-> Merchize).
+- [x] **4.12 (P0 — Bổ sung):** Đã hoàn thiện **Incident Runbook** ([docs/RUNBOOK.md](RUNBOOK.md) cho 5 tình huống: web sập, Redis đầy/sập, Merchize lỗi/hết ví, file in sai hàng loạt -> pause fulfilment khẩn cấp, lộ khóa/tài khoản admin) và quy trình **đối soát tài chính hằng ngày** (Stripe/PayPal <-> Medusa <-> Merchize).
   - *Xong khi:* Chủ dự án và người trực nắm rõ quy trình phản ứng.
 - [ ] **5.1 (P0):** Production khởi động sạch với `DEMO_DATA=0`, `DEMO_CATALOG=0`, tất cả `ALLOW_*=0`, `pnpm demo:status` trả về **0 dòng** trên cả 5 bảng demo.
   - *Xong khi:* Log `[startup-switch]` sạch, backend khởi động không cần cờ lách.

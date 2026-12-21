@@ -75,7 +75,7 @@ function scanJsonPlaceholders() {
   const files = walkFiles(join(ROOT, "data"), (p) => p.endsWith(".json"))
   const results = []
   for (const file of files) {
-    const rel = relative(ROOT, file)
+    const rel = relative(ROOT, file).replace(/\\/g, "/")
     let parsed
     try {
       parsed = JSON.parse(readFileSync(file, "utf8"))
@@ -95,7 +95,7 @@ function scanCsvPlaceholders() {
   const files = walkFiles(join(ROOT, "data", "suppliers", "sources"), (p) => p.endsWith(".csv"))
   const results = []
   for (const file of files) {
-    const rel = relative(ROOT, file)
+    const rel = relative(ROOT, file).replace(/\\/g, "/")
     const lines = readFileSync(file, "utf8")
       .split(/\r?\n/)
       .map((l) => l.trim())
@@ -124,7 +124,7 @@ function scanDraftFiles() {
   const files = walkFiles(join(ROOT, "data"), (p) => p.endsWith(".md") || p.endsWith(".txt"))
   const results = []
   for (const file of files) {
-    const rel = relative(ROOT, file)
+    const rel = relative(ROOT, file).replace(/\\/g, "/")
     const lines = readFileSync(file, "utf8").split(/\r?\n/)
     lines.forEach((line, idx) => {
       if (/\bDRAFT:\s*/.test(line)) {
@@ -152,7 +152,7 @@ function scanUnverifiedMappings() {
     /\{\s*area:\s*"([^"]+)"\s*,\s*field:\s*"([^"]+)"\s*,\s*assumed:\s*"([^"]+)"\s*,\s*status:\s*"UNVERIFIED"\s*,\s*note:\s*"([^"]+)"\s*,?\s*\}/gs
 
   for (const file of files) {
-    const rel = relative(ROOT, file)
+    const rel = relative(ROOT, file).replace(/\\/g, "/")
     const content = readFileSync(file, "utf8")
     const entries = []
     let match

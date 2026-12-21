@@ -12,6 +12,7 @@
     "test": "pnpm -r --if-present run test",
     "lint": "pnpm -r --if-present run lint",
     "catalog:validate": "node tools/catalog/validate.mjs",
+    "catalog:check-margins": "node tools/catalog/check-margins.mjs",
     "catalog:print-guide": "node tools/catalog/print-guide.mjs",
     "catalog:attach-art": "node tools/catalog/attach-art.mjs",
     "catalog:import": "node tools/catalog/import.mjs",

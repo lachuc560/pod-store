@@ -1,0 +1,77 @@
+name: Nightly Gate
+
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-gate
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Prepare dev environment files
+        run: |
+          cp infra/.env.example infra/.env
+          cp apps/backend/.env.example apps/backend/.env
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared packages and install Playwright
+        run: |
+          node packages/tokens/build.mjs
+          pnpm --filter @pod-store/personalizer run build
+          pnpm --filter storefront exec playwright install --with-deps chromium
+
+      - name: Rehearse local production stack
+        run: |
+          mkdir -p logs
+          bash scripts/prod-local.sh > logs/prod-local.log 2>&1
+
+      - name: Tear down local production stack
+        if: always()
+        run: bash scripts/prod-local.sh down || true
+
+      - name: Start dev infrastructure, migrate, seed, and build
+        run: |
+          docker compose -f infra/docker-compose.yml up -d --wait
+          pnpm --filter backend run db:migrate
+          pnpm --filter backend run seed:admin
+          pnpm --filter backend run seed:base
+          pnpm catalog:import:live
+          pnpm --filter backend run search:reindex
+          pnpm demo:seed
+          pnpm run build
+
+      - name: Run full quality gate
+        run: bash scripts/gate.sh
+
+      - name: Stop Docker services
+        if: always()
+        run: docker compose -f infra/docker-compose.yml down || true
+
+      - name: Upload gate logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-gate-logs
+          path: logs/
+          retention-days: 14

@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Prepare dev environment files
+        run: |
+          cp infra/.env.example infra/.env
+          cp apps/backend/.env.example apps/backend/.env
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared packages and check contrast
+        run: |
+          node packages/tokens/build.mjs
+          node packages/tokens/check-contrast.mjs
+          pnpm --filter @pod-store/personalizer run build
+
+      - name: Static checks, typecheck, and security gates
+        run: |
+          pnpm typecheck
+          pnpm catalog:validate
+          node scripts/check-container-hardening.mjs
+          node scripts/check-no-prod-down-v.mjs
+          node scripts/generate-launch-checklist.mjs --check
+          bash scripts/test-parse-env.sh
+          python3 vendor/ux-ui-kit/scripts/check_no_emoji.py apps/storefront/src apps/backend/src/admin packages/tokens/brand.css
+          python3 vendor/ux-ui-kit/scripts/lint_native_select.py apps/storefront/src apps/backend/src/admin
+
+      - name: Start Postgres, Redis, and Meilisearch
+        run: docker compose -f infra/docker-compose.yml up -d --wait
+
+      - name: Migrate, seed, and index
+        run: |
+          pnpm --filter backend run db:migrate
+          pnpm --filter backend run seed:admin
+          pnpm --filter backend run seed:base
+          pnpm catalog:import:live
+          pnpm --filter backend run search:reindex
+          pnpm demo:seed
+
+      - name: Build backend and storefront
+        run: |
+          pnpm --filter backend run build
+          pnpm --filter storefront run build
+
+      - name: Install Playwright Chromium for print pixel-diff tests
+        run: pnpm --filter storefront exec playwright install --with-deps chromium
+
+      - name: Run unit and integration test suites
+        run: |
+          pnpm --filter @pod-store/personalizer run test
+          pnpm --filter @pod-store/catalog-tools run test
+          node --test tools/reviews/test/*.test.mjs
+          pnpm --filter storefront run test
+          pnpm --filter backend run test
+
+      - name: Margin audit smoke check
+        run: pnpm catalog:check-margins
+
+      - name: Stop Docker services
+        if: always()
+        run: docker compose -f infra/docker-compose.yml down
