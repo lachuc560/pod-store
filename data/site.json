@@ -1,0 +1,364 @@
+{
+  "countries": ["US", "CA", "GB", "AU"],
+  "timezone": {
+    "value": "America/Chicago",
+    "placeholder": true
+  },
+  "trust": [
+    {
+      "icon": "printer",
+      "lead": "Printed in the US",
+      "detail": "and vetted partner workshops",
+      "placeholder": true
+    },
+    {
+      "icon": "eye",
+      "lead": "Live preview",
+      "detail": "before you buy on personalized gifts"
+    },
+    {
+      "icon": "shield-check",
+      "lead": "30-day reprint or refund",
+      "detail": "if anything arrives wrong",
+      "placeholder": true
+    }
+  ],
+  "trustStatements": [
+    {
+      "text": "Printed to order in the US and vetted partner workshops",
+      "placeholder": true
+    },
+    {
+      "text": "Live preview before you buy on personalized gifts"
+    },
+    {
+      "text": "30-day reprint or refund if anything arrives wrong",
+      "placeholder": true
+    }
+  ],
+  "seasonal": {
+    "badge": "Holiday cut-off",
+    "heading": "Gifts made to keep",
+    "subheading": "Personalize ornaments, mugs, plaques, and blankets with family names and dates. Printed to order and shipped right to their door.",
+    "ctaLabel": "Shop holiday gifts",
+    "ctaHref": "/explore/christmas",
+    "secondaryLabel": "Browse ornaments",
+    "secondaryHref": "/shop/ornament",
+    "image": "/img/ornament-wreath.jpg",
+    "imageAlt": "Family name wreath ceramic ornament personalized with a watercolor botanical border",
+    "endDate": "2026-12-26T05:59:59Z",
+    "cutoffNote": "The hero no longer states its own order-by date. The cut-off line and countdown come from the delivery estimate (production days plus standard transit days in shipping.json, counted back from the Christmas entry in holidays below). endDate only decides when this hero stops showing: end of Christmas Day, store time.",
+    "placeholder": true
+  },
+  "topics": [
+    {
+      "slug": "christmas",
+      "label": "Christmas",
+      "href": "/explore/christmas",
+      "image": "/img/ornament-wreath.jpg",
+      "imageAlt": "Personalized ceramic Christmas ornament"
+    },
+    {
+      "slug": "mug",
+      "label": "Custom Mugs",
+      "href": "/shop/mug",
+      "image": "/img/garden-sales.jpg",
+      "imageAlt": "Wildflower name mug"
+    },
+    {
+      "slug": "plaque",
+      "label": "Acrylic Plaques",
+      "href": "/shop/plaque",
+      "image": "/img/plaque-sales.jpg",
+      "imageAlt": "Couple acrylic song plaque"
+    },
+    {
+      "slug": "light",
+      "label": "Night Lights",
+      "href": "/shop/light",
+      "image": "/img/light-sales.jpg",
+      "imageAlt": "Engraved moon night light"
+    },
+    {
+      "slug": "blanket",
+      "label": "Blankets",
+      "href": "/shop/blanket",
+      "image": "/img/blanket-sales.jpg",
+      "imageAlt": "Personalized family fleece blanket"
+    },
+    {
+      "slug": "sign",
+      "label": "Wooden Signs",
+      "href": "/shop/sign",
+      "image": "/img/sign-sales.jpg",
+      "imageAlt": "Custom wooden family sign"
+    },
+    {
+      "slug": "canvas",
+      "label": "Canvas Prints",
+      "href": "/shop/canvas",
+      "image": "/img/canvas-sales.jpg",
+      "imageAlt": "Personalized canvas wall print"
+    },
+    {
+      "slug": "pets",
+      "label": "Pet Lovers",
+      "href": "/explore/pets",
+      "image": "/img/petplaque-sales.jpg",
+      "imageAlt": "Pet memorial keepsake plaque"
+    },
+    {
+      "slug": "anniversary",
+      "label": "Anniversary",
+      "href": "/explore/anniversary",
+      "image": "/img/anniv-sales.jpg",
+      "imageAlt": "Anniversary keepsake gift"
+    },
+    {
+      "slug": "tumbler",
+      "label": "Tumblers",
+      "href": "/shop/tumbler",
+      "image": "/img/tumbler-sales.jpg",
+      "imageAlt": "Personalized stainless steel tumbler"
+    }
+  ],
+  "recipients": [
+    {
+      "slug": "mom",
+      "label": "For Mom",
+      "caption": "Wildflower mugs, blankets, and keepsake signs",
+      "href": "/explore/mom",
+      "image": "/img/garden-sales.jpg",
+      "imageAlt": "Personalized mug gift for Mom"
+    },
+    {
+      "slug": "dad",
+      "label": "For Dad",
+      "caption": "Golf tumblers, coffee mugs, and workshop signs",
+      "href": "/explore/dad",
+      "image": "/img/dadmug-sales.jpg",
+      "imageAlt": "Custom mug gift for Dad"
+    },
+    {
+      "slug": "couples",
+      "label": "For Couples",
+      "caption": "Song plaques, moon lights, and milestone ornaments",
+      "href": "/explore/couples",
+      "image": "/img/plaque-sales.jpg",
+      "imageAlt": "Personalized acrylic plaque for couples"
+    },
+    {
+      "slug": "grandparents",
+      "label": "For Grandparents",
+      "caption": "Family tree prints and grandchild name gifts",
+      "href": "/explore/grandparents",
+      "image": "/img/tree-sales.jpg",
+      "imageAlt": "Family tree canvas print for grandparents"
+    },
+    {
+      "slug": "family",
+      "label": "For the Family",
+      "caption": "Housewarming signs, holiday ornaments, and throws",
+      "href": "/explore/family",
+      "image": "/img/sign-sales.jpg",
+      "imageAlt": "Family name wooden sign"
+    },
+    {
+      "slug": "pets",
+      "label": "For Pet Owners",
+      "caption": "Paw-print pillows, keychains, and memorial plaques",
+      "href": "/explore/pets",
+      "image": "/img/pillow-sales.jpg",
+      "imageAlt": "Personalized paw print cushion"
+    }
+  ],
+  "footerGroups": [
+    {
+      "heading": "Shop by Product",
+      "links": [
+        { "label": "Ornaments", "href": "/shop/ornament" },
+        { "label": "Custom Mugs", "href": "/shop/mug" },
+        { "label": "Acrylic Plaques", "href": "/shop/plaque" },
+        { "label": "Night Lights", "href": "/shop/light" },
+        { "label": "Blankets", "href": "/shop/blanket" },
+        { "label": "Canvas Prints", "href": "/shop/canvas" }
+      ]
+    },
+    {
+      "heading": "Gift Ideas",
+      "links": [
+        { "label": "Gifts for Mom", "href": "/explore/mom" },
+        { "label": "Gifts for Dad", "href": "/explore/dad" },
+        { "label": "Gifts for Couples", "href": "/explore/couples" },
+        { "label": "Christmas Gifts", "href": "/explore/christmas" },
+        { "label": "Housewarming", "href": "/explore/housewarming" },
+        { "label": "Anniversary", "href": "/explore/anniversary" },
+        { "label": "Gift Guides", "href": "/guides" }
+      ]
+    },
+    {
+      "heading": "Customer Care",
+      "links": [
+        { "label": "Track Order", "href": "/track-order" },
+        { "label": "Shipping & Production", "href": "/shipping" },
+        { "label": "Returns & Reprints", "href": "/returns" },
+        { "label": "Contact & Help", "href": "/contact" },
+        { "label": "About Us", "href": "/about" }
+      ]
+    },
+    {
+      "heading": "Policies & Shop",
+      "links": [
+        { "label": "Personalized Gifts", "href": "/shop/personalized-gifts" },
+        { "label": "Printed Apparel", "href": "/shop/apparel" },
+        { "label": "Home Decor", "href": "/shop/home-decor" },
+        { "label": "Privacy Policy", "href": "/privacy" },
+        { "label": "Terms of Service", "href": "/terms" }
+      ]
+    }
+  ],
+  "paymentMarks": {
+    "items": [
+      "Visa",
+      "Mastercard",
+      "American Express",
+      "PayPal"
+    ],
+    "placeholder": true
+  },
+  "freeShippingThreshold": {
+    "amount": 75,
+    "currency": "USD",
+    "placeholder": true
+  },
+  "returnsStatement": {
+    "text": "30-day reprint or refund if anything arrives damaged or misprinted.",
+    "placeholder": true
+  },
+  "returnsPolicy": {
+    "linkLabel": "30-day reprint or refund",
+    "summary": "If your item arrives damaged, misprinted, or different from your preview, send a photo within 30 days of delivery for a free reprint or full refund. Custom personalized items cannot be returned for buyer-entered spelling errors once printing starts.",
+    "eligibilityLine": "30-day reprint or refund if anything arrives damaged or misprinted.",
+    "windowDays": 30,
+    "href": "/returns",
+    "placeholder": true
+  },
+  "guarantee": {
+    "title": "Quality print guarantee",
+    "text": "Free reprint or full refund within 30 days if anything arrives damaged or misprinted.",
+    "href": "/returns",
+    "placeholder": true
+  },
+  "delivery": {
+    "onTimeShare": null,
+    "premiumBenefit": "Priority production queue and faster tracked shipping.",
+    "placeholder": true
+  },
+  "payLater": {
+    "installments": 4,
+    "minAmount": 35,
+    "maxAmount": 1500,
+    "currency": "USD",
+    "placeholder": true
+  },
+  "cancellationWindow": {
+    "minutes": 60,
+    "placeholder": true
+  },
+  "support": {
+    "replyTime": "We aim to reply within 1 business day.",
+    "placeholder": true
+  },
+  "marketingEmail": {
+    "postalAddress": {
+      "text": "Store legal name and postal address (required by law in marketing email; none is sent in production until this is real)",
+      "placeholder": true
+    }
+  },
+  "cartReminder": {
+    "note": "Cart reminder timing: one per cart, only to people who ticked marketing email at checkout",
+    "enabled": true,
+    "idleMinutes": 240,
+    "maxIdleHours": 72,
+    "perPersonDays": 7,
+    "linkValidDays": 14,
+    "placeholder": true
+  },
+  "fulfilOn": "captured",
+  "counters": {
+    "inCartsMinThreshold": 3,
+    "windowHours": 24
+  },
+  "badges": {
+    "bestsellerMinOrders": 5,
+    "popularMinCarts": 5,
+    "newDays": 21,
+    "seasonal": {
+      "label": "Holiday pick",
+      "occasion": "christmas",
+      "startDate": "2026-11-01",
+      "endDate": "2026-12-25",
+      "placeholder": true
+    }
+  },
+  "nonWorkingDays": [
+    "2026-12-25",
+    "2027-01-01",
+    "2027-05-31",
+    "2027-07-05",
+    "2027-09-06",
+    "2027-11-25",
+    "2027-12-25"
+  ],
+  "holidays": [
+    { "name": "Christmas", "date": "2026-12-25", "placeholder": true },
+    { "name": "Valentine's Day", "date": "2027-02-14", "placeholder": true },
+    { "name": "Mother's Day", "date": "2027-05-09", "placeholder": true },
+    { "name": "Father's Day", "date": "2027-06-20", "placeholder": true },
+    { "name": "Christmas", "date": "2027-12-25", "placeholder": true }
+  ],
+  "promo": {
+    "code": "WELCOME10",
+    "text": "Save 10% on eligible items with code WELCOME10 at checkout.",
+    "start": "2026-01-01T00:00:00Z",
+    "end": "2027-12-31T23:59:59Z",
+    "placeholder": true
+  },
+  "brandStory": {
+    "heading": "Made to order, previewed before you buy",
+    "body": "Every keepsake, mug, shirt, and wall print in our catalog is produced only after you place your order. You see the exact spelling, layout, and color choices in our live preview before adding to cart, and every order ships from vetted workshops with clear arrival windows.",
+    "points": [
+      "Original artwork designed specifically for custom names, dates, and photos",
+      "Live preview matches the print layout sent to our workshops",
+      "30-day reprint or refund if an item arrives damaged or misprinted"
+    ],
+    "ctaLabel": "Read more about our shop",
+    "ctaHref": "/about",
+    "placeholder": true
+  },
+  "orderFaqs": [
+    {
+      "question": "Will my item look like the live preview?",
+      "answer": "Your live preview shows the exact spelling, lettering style, and layout sent to production. Printed colors can vary slightly from screen colors."
+    },
+    {
+      "question": "How long do production and shipping take?",
+      "answer": "Every item is printed to order. Check the delivery estimate on the product page for current production, dispatch, and arrival windows for your country.",
+      "placeholder": true
+    },
+    {
+      "question": "Can I change my personalization after placing an order?",
+      "answer": "Contact us within 2 hours of ordering so we can update details before production starts. Once printing begins, custom items cannot be modified.",
+      "placeholder": true
+    },
+    {
+      "question": "What if my order arrives damaged or misprinted?",
+      "answer": "Send a photo of the issue within 30 days of delivery and we will send a free reprint or issue a refund.",
+      "placeholder": true
+    },
+    {
+      "question": "Can I order multiple sizes of the same shirt or hoodie?",
+      "answer": "Yes. Use Add another size on apparel product pages to choose multiple sizes and colors in one step."
+    }
+  ]
+}

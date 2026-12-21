@@ -1,0 +1,226 @@
+# Kế hoạch triển khai thực tế: từ bản dev tới vận hành bán thật (POD Store)
+
+Cập nhật: 21/12/2026. Chủ dự án: Minsu.  
+Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.md), [PRINT-FILES.md](PRINT-FILES.md), [HANDOVER.md](HANDOVER.md), [PLAN.md](../PLAN.md).
+
+**Mục tiêu cuối cùng:** Khách Mỹ đặt hàng và thanh toán tiền thật (Stripe, PayPal) -> tiền được thu an toàn sau khi đơn tồn tại -> dựng file in PNG 300 DPI đúng khổ/vị trí -> đẩy đơn tự động sang Merchize -> khách nhận email và mã vận đơn -> hỗ trợ hủy đơn/hoàn tiền/xử lý dispute -> Admin quản lý danh mục, đơn hàng và cảnh báo lỗi tức thời trên môi trường production an toàn.
+
+**Quy ước ưu tiên:**
+- **P0:** Bắt buộc xong trước khi nhận đơn tiền thật.
+- **P1:** Nên xong trước khi chạy quảng cáo quy mô lớn.
+- **P2:** Triển khai sau khi mở bán ổn định.
+
+---
+
+## 0. Hiện trạng sau Gói A (21/12/2026)
+
+| Nhóm | Đã hoàn tất trong mã nguồn (local) | Còn phải làm để bán tiền thật |
+|---|---|---|
+| **Catalog cho nhân sự** | [Admin Catalog Studio (`/app/catalog`)](../apps/backend/src/admin/routes/catalog/page.tsx), Bulk Import CSV/JSON vào Draft, upload mockup & PNG 300 DPI qua `Modules.FILE` (`storage:<key>`), bảo vệ sản phẩm tạo từ Admin khỏi bị [catalog-import.ts](../apps/backend/src/scripts/catalog-import.ts) ghi đè, proxy ảnh `/static/[...path]`. | Kiểm thử upload & lưu thật trên S3 riêng tư (`4.3`). |
+| **Bảo mật & Webhook lõi** | Rate-limit & policy `/auth/user*`, RBAC (`owner`/`ops`/`catalog`/`support`) trong [admin-rbac.ts](../apps/backend/src/lib/admin-rbac.ts), đẩy `runOrderFulfilment` sang worker qua event bus, webhook dispute/refund/cancel tự giữ đơn ở [payment-alerts.ts](../apps/backend/src/lib/payment-alerts.ts), sửa `?Permissions-Policy` & CSP ví số, mã hóa backup AES-256 trong [backup.sh](../scripts/backup.sh) / [restore.sh](../scripts/restore.sh), giới hạn RAM Redis & `backend-server`. | Bật 2FA/VPN cho Admin trên server thật (`4.5`), nối `ErrorReporter` + alert tự động (`4.7`), test thực tế trên Sandbox/Staging/Live. |
+| **Tương thích Windows dev** | Sửa `build_tokens.mjs`, `tools/catalog/import.mjs`, `tools/demo/lib.mjs`; migration `Migration20261221100000` đã áp dụng; `pnpm typecheck`, `storefront build`, `backend build`, và `check-container-hardening.mjs` đạt. | Dựng CI & chạy `gate.sh` trên Ubuntu Linux (`0.5`, `0.6`). |
+| **Dữ liệu thật & Bên thứ 3** | Chưa có đầu vào `A`–`H` (còn 14 mục Merchize `UNVERIFIED`, 266 dòng CSV giá vốn tạm, 60 JSON placeholder, 9 trang `DRAFT:`, chưa có VPS/Domain/S3/SMTP/Stripe/PayPal thật). | Hoàn thành toàn bộ Bước 1 -> Bước 6 bên dưới. |
+
+---
+
+## 1. Sơ đồ phụ thuộc thực tế
+
+```text
+[Bước 1: Repo private + CI Linux (P0)]
+   │
+   ├──► [Bước 2: Staging Ubuntu + S3 + SMTP + Admin 2FA + Encrypted Backup + Alerting (P0)]
+   │        │
+   ├──► [Bước 3: Thanh toán Sandbox & Staging Webhooks / Dispute / Refund (P0)] ◄── cần Bước 2 cho 1.4, 1.8
+   │        │
+   ├──► [Bước 4a: Chốt Merchize API + Khổ in từng size + CSV giá vốn (2.1–2.6)]
+   │        │
+   │        ├──► [Bước 4b: Xuất 48 PNG (C) -> Attach (2.7) -> Đặt mẫu thật (2.8–2.9)] ◄── cần Bước 2 (HTTPS + S3)
+   │        │
+   │        └──► [Bước 5: Giá/Margin + Ship + Thuế Mỹ + 9 trang pháp lý + Brand (P0)] ◄── cần 2.2, 2.3
+   │                 │
+   ▼                 ▼
+[Bước 6: Dựng VPS Production độc lập + Kiểm tra sạch + Đơn tiền thật + Soft-launch 7 ngày (P0)]
+   │
+   │   === MỐC GO / NO-GO CHẠY QUẢNG CÁO ===
+   ▼
+[Bước 7: Tối ưu trước khi chạy Ads quy mô lớn (P1)]
+   │
+   ▼
+[Bước 8: Mở rộng sau mở bán (P2)]
+```
+
+---
+
+## 2. Danh sách đầu vào Chủ dự án (Minsu) cần giao theo đợt
+
+> **Nguyên tắc chống làm lại:** Không giao designer xuất 48 file PNG (`C`) trước khi có bảng khổ in thật từ Merchize (`B`) và chạy lại `pnpm catalog:print-guide`.
+
+| Đợt giao | Mã | Nội dung cần giao | Mở khóa bước nào |
+|---|---|---|---|
+| **Đợt 1 (Ngay)** | **A** | Tài khoản & khóa **sandbox** Stripe + PayPal (gửi qua Password Manager, không gửi chat/git). | Bước 3 (`1.1`–`1.6`) |
+| **Đợt 1 (Ngay)** | **B** | Tài khoản Merchize Seller: Swagger/API docs, API key, danh mục SKU, giá vốn, khổ in từng size, thời gian sản xuất, `ship_from`. | Bước 4a (`2.1`–`2.6`) |
+| **Đợt 1 (Ngay)** | **D** | Chốt 4 mẫu canvas: đổi sang size vuông hay chụp lại ảnh dọc. | Bước 4a (`2.6`) |
+| **Đợt 1 (Ngay)** | **E** | Tên thương hiệu thật, logo, bảng màu, tên miền chính + tên miền admin (`shop...` / `admin...`). | Bước 2 (`4.1`, `4.4`) & Bước 5 (`3.6`) |
+| **Đợt 1 (Ngay)** | **H** | VPS Ubuntu 24.04 (khuyến nghị **16 GB RAM**, tối thiểu 4 vCPU / 8 GB RAM; tách Staging & Prod), dịch vụ SMTP, 2 bucket S3 riêng tư (media + off-site backup). | Bước 2 (`4.1`–`4.6`) |
+| **Đợt 1 (Ngay)** | **I** | Chốt bỏ/hoãn `1.9` (trang nhập khóa thanh toán trong Admin — khuyến nghị bỏ để giữ an toàn). | Bước 3 |
+| **Đợt 2 (Sau Bước 4a)** | **C** | 48 file PNG 300 DPI nền trong suốt theo đúng kích thước trong `logs/print-guide/files.csv` mới xuất từ `2.4`–`2.6`. | Bước 4b (`2.7`–`2.8`) |
+| **Đợt 3 (Trước Bước 5)** | **F** | Pháp nhân Mỹ, địa chỉ bưu chính thật (bắt buộc theo CAN-SPAM), phương án thuế Mỹ đã có chuyên gia xác nhận. | Bước 5 (`3.3`, `3.4`) |
+| **Đợt 3 (Trước Bước 5)** | **G** | Duyệt bảng giá bán, bậc giảm giá, phí ship, ngưỡng freeship `$75` (trước hay sau giảm giá), nội dung 9 trang chính sách, quyết định `payLater` (`1.7`). | Bước 5 (`3.1`, `3.2`, `3.4`, `3.5`) |
+
+---
+
+## 3. Kế hoạch thực hiện chi tiết từng bước
+
+### Bước 1 — Khóa kho mã nguồn & Dựng hàng rào CI Linux (GĐ0 — P0)
+
+- [x] **0.2 (P0 — Local Windows):** Đã cài đặt, migrate DB, seed dữ liệu, build storefront/backend, mở được web (`localhost:58000`) và admin (`localhost:59000/app/catalog`). *(Cần xác nhận lại trên máy dev Linux/WSL sạch khi nhận repo).*
+- [ ] **0.1 (P0):** Tạo Git repo **private**, bật branch protection cho `main`, bật secret scanning, tạo commit đầu tiên sạch (không chứa `.env`, `logs/`, `node_modules`).
+  - *Xong khi:* Clone sang máy/thư mục mới cài được theo [README.md](../README.md); lịch sử git sạch 0 secret.
+- [ ] **0.3 (P0):** Chạy `bash scripts/prod-local.sh` rồi `bash scripts/gate.sh` trên Linux/WSL hoặc macOS.
+  - *Xong khi:* In `GATE: PASS`, không có bước `SKIPPED`.
+- [ ] **0.4 (P0):** Đọc [HANDOVER.md](HANDOVER.md), [AGENTS.md](../AGENTS.md), [DEPLOY.md](DEPLOY.md); tự đặt 1 đơn cá nhân hóa từ đầu tới cuối và mở kiểm tra file PNG dựng ra trong `logs/fulfil/print`; chốt bảng ước lượng tiến độ.
+  - *Xong khi:* Có ảnh chụp đơn trong Admin, ảnh file PNG dựng ra, và bảng ước lượng gửi chủ dự án.
+- [ ] **0.5 (P0 — Nâng từ P1):** Dựng CI trên Ubuntu (`.github/workflows/ci.yml`) chạy cho mọi PR: `pnpm install --frozen-lockfile`, `pnpm typecheck`, unit test kèm Postgres 17 + Redis 7, `pnpm run build`, `pnpm catalog:validate`, `node scripts/check-container-hardening.mjs`, `node scripts/generate-launch-checklist.mjs --check`.
+  - *Xong khi:* PR thử nghiệm chạy xanh 100% trên Linux.
+- [ ] **0.6 (P0 — Nâng từ P1):** Dựng workflow chạy hằng đêm toàn bộ `scripts/gate.sh` trên Ubuntu Linux (`.github/workflows/nightly-gate.yml`).
+  - *Xong khi:* Ít nhất 1 lượt xanh hoàn toàn trên Linux.
+
+### Bước 2 — Dựng hạ tầng Staging Ubuntu, S3, SMTP, Bảo mật & Cảnh báo (GĐ4-Staging — P0)
+
+*Cần **E** và **H**. Hoàn thành bước này để mở khóa webhook staging, test ví số và đặt hàng mẫu Merchize thật.*
+
+- [ ] **4.1 (P0):** Chuẩn bị VPS Staging Ubuntu 24.04 (UFW chỉ mở `22/80/443`, SSH key-only, `fail2ban`, `unattended-upgrades`), chặn Google index staging (`X-Robots-Tag: noindex`), cấu hình `infra/.env.prod` riêng cho staging, chạy `bash scripts/deploy.sh deploy`.
+  - *Xong khi:* `scripts/uptime-check.sh --base-url https://<STAGING_DOMAIN>` pass từ mạng ngoài; chứng chỉ TLS hợp lệ; `/admin` trên public host trả `403`.
+- [ ] **4.2 (P0):** Thử triển khai bản cập nhật và quay lui (`bash scripts/deploy.sh rollback`) trên Staging khi DB đã có dữ liệu đơn thử.
+  - *Xong khi:* Rollback thành công, web/admin hoạt động bình thường, không mất dữ liệu đơn hàng.
+- [ ] **4.3 (P0):** Bật S3 riêng tư (`STORAGE_PROVIDER=s3`), bật Bucket Versioning, test upload mockup & PNG 300 DPI từ `/app/catalog`, chạy thử job `reconcile-orphan-uploads` trên S3 thật.
+  - *Xong khi:* URL gốc S3 trả `403`; signed URL tải được; job quét file mồ côi chỉ xóa file thừa, giữ nguyên file gắn đơn.
+- [ ] **4.4 (P0):** Cấu hình SMTP thật + bản ghi DNS `SPF`, `DKIM`, `DMARC` + hộp thư nhận phản hồi `support@` / `orders@`.
+  - *Xong khi:* Thư xác nhận đơn & reset mật khẩu vào Inbox chính của cả Gmail và Outlook với `SPF=PASS`, `DKIM=PASS`, `DMARC=PASS`.
+- [ ] **4.5 (P0):** Hoàn thiện bảo mật Admin (rate-limit `/auth/user*` & RBAC đã có trong mã nguồn): khóa `ADMIN_DOMAIN` theo IP tĩnh hoặc VPN (Tailscale/WireGuard), bật 2FA (TOTP / Cloudflare Access / Authelia).
+  - *Xong khi:* IP lạ vào `ADMIN_DOMAIN` trả `403`; đăng nhập sai liên tiếp bị chặn `429`; bắt buộc qua 2FA mới vào được `/app`.
+- [ ] **4.6 (P0):** Thiết lập cron backup hằng ngày (`03:15 UTC`) với `BACKUP_ENCRYPTION_KEY_FILE` (AES-256-CBC PBKDF2 trong [backup.sh](../scripts/backup.sh)), đẩy off-site lên `BACKUP_S3_BUCKET`, rồi **khôi phục thử** bằng [restore.sh](../scripts/restore.sh).
+  - *Xong khi:* File `.enc` trên S3 không đọc được trực tiếp; `restore.sh` giải mã và khôi phục sang DB thử khớp 100% `manifest.json` và tự đặt `submissions_paused = paused`.
+- [ ] **4.7 (P0):** Nối nhà cung cấp báo lỗi thật (Sentry / GlitchTip) vào `ErrorReporter`, bật giám sát tài nguyên host (Disk/RAM/CPU/OOM), và cài cron bắn cảnh báo tự động tới Slack/Telegram/Email khi `Admin > Problems` phát sinh mục lỗi.
+  - *Xong khi:* Cố ý tạo 4 loại lỗi (tắt service, exception, payment uncaptured, đơn `needs_attention`) -> người trực nhận tin báo trong `< 5 phút`.
+- [ ] **4.9 (P0 — Nâng từ P1):** Chốt thời hạn (TTL) signed link file in phù hợp SLA tải file của Merchize (mặc định 7 ngày trong [signed-assets.ts](../apps/backend/src/modules/fulfil/signed-assets.ts)) và quy trình xoay `ASSET_SIGNING_SECRET` / `ASSET_SIGNING_SECRET_PREVIOUS`.
+  - *Xong khi:* Merchize tải được file trong cửa sổ hợp lệ; link hết hạn trả `403`; xoay khóa không làm gãy link đang còn hạn.
+- [ ] **4.10-lõi (P0 — Nâng từ P1):** Chạy test dựng đồng thời **5–10 đơn chăn** trên Staging Ubuntu để xác nhận `backend-server` (`1536m`) và `backend-worker` (`3g`) + `largeRenderQueue` không bị OOMKill và web không chậm.
+  - *Xong khi:* `docker inspect` báo `OOMKilled: false`, 0 đơn lỗi, storefront phản hồi bình thường.
+
+### Bước 3 — Kiểm thử thanh toán trên Sandbox & Staging (GĐ1 — P0)
+
+*Bắt đầu `1.1`–`1.3`, `1.5` ngay khi có **A**; làm `1.4`, `1.6`, `1.8` sau Bước 2.*
+
+- [ ] **1.1 (P0):** Nạp khóa Sandbox Stripe & PayPal vào `.env`, chạy `pnpm --filter backend run seed:checkout`, khởi động lại backend; rà soát phương thức Stripe tương thích `capture: false` (hoặc đặt `STRIPE_AUTOMATIC_PAYMENT_METHODS=0`).
+  - *Xong khi:* Trang `/checkout` hiển thị cả Stripe và PayPal.
+- [ ] **1.2 (P0):** Test Stripe Sandbox đủ 5 kịch bản: thẻ thường, thẻ từ chối, thẻ cần 3DS, đóng tab giữa chừng sau khi duyệt, bấm đặt 2 lần liên tiếp.
+  - *Xong khi:* Mỗi kịch bản sinh đúng 1 đơn hoặc 0 đơn; không bao giờ trừ tiền khi không có đơn.
+- [ ] **1.3 (P0):** Test PayPal Sandbox đủ 4 kịch bản: duyệt thành công, hủy tại PayPal, quay lại trang muộn, thanh toán treo (`PENDING`) rồi chuyển `COMPLETED` hoặc `DENIED`.
+  - *Xong khi:* Đơn `PENDING` không vào nhà in; khi `DENIED` đơn bị hủy sạch; khi `COMPLETED` mới thu tiền & đẩy fulfilment.
+- [ ] **1.4 (P0):** Đăng ký đủ sự kiện webhook Stripe & PayPal (theo [DEPLOY.md](DEPLOY.md) mục 1.3) trỏ về Staging HTTPS; gửi replay cùng sự kiện tuần tự và song song.
+  - *Xong khi:* Sự kiện lặp trả `200 duplicate` / `409 in_progress`; không tạo đơn lần 2, không capture lần 2; fulfilment chạy nền ở worker.
+- [ ] **1.5 (P0):** Test hủy đơn & hoàn tiền từ Admin (toàn phần & hoàn một phần nhiều lần) + test khách tự hủy trong cửa sổ 60 phút.
+  - *Xong khi:* Số tiền khớp từng cent giữa Admin và Dashboard Stripe/PayPal; không cho hoàn vượt số tiền đã thu.
+- [ ] **1.6 (P0 — Nâng từ P1):** Giả lập webhook Dispute (`charge.dispute.created`, `CUSTOMER.DISPUTE.CREATED`), Out-of-band Refund (`charge.refunded`, `PAYMENT.CAPTURE.REFUNDED`), và Auth hết hạn (`payment_intent.canceled`) về Staging.
+  - *Xong khi:* Đơn chưa gửi nhà in tự chuyển `held_for_review` + `needs_attention` và phát cảnh báo ngay.
+- [ ] **1.7 & 1.8-chốt-nhãn (P0 nếu chưa bật thật):** Nếu chưa bật trả góp (`payLater`) và chưa xong test ví thật Apple Pay / Google Pay trước ngày mở bán: gỡ `payLater` trong `data/site.json` và đổi nhãn Stripe trong [payment-config.ts](../apps/backend/src/lib/payment-config.ts) thành `"Credit or Debit Card"`. Nếu bật ngay: thêm file `/.well-known/apple-developer-merchantid-domain-association` và test trên iPhone + Android thật.
+  - *Xong khi:* Web không quảng cáo phương thức chưa chạy thật; `bash scripts/test-payments.sh` đạt.
+
+### Bước 4 — Tích hợp nhà in Merchize thật, Khổ in & Đặt mẫu vật lý (GĐ2 — P0)
+
+#### Tiểu chặng 4a: Khóa API & Thông số kỹ thuật từ Merchize (cần **B**, **D**)
+
+- [ ] **2.1 (P0):** Đối chiếu 14 mục `UNVERIFIED` trong [merchize-map.ts](../apps/backend/src/modules/fulfil/adapters/merchize-map.ts) với tài liệu API thật của Merchize; chuẩn hóa mapping `position` theo mặt in/loại hàng; hỗ trợ **nhiều kiện hàng / nhiều mã vận đơn** (không chỉ `shipments[0]`); hiện thực hóa `findByIdempotencyKey` trong [merchize.ts](../apps/backend/src/modules/fulfil/adapters/merchize.ts) nếu API hỗ trợ tra cứu; viết unit test từ JSON response thật.
+  - *Xong khi:* `MERCHIZE_UNVERIFIED_COUNT === 0`; không dùng `MERCHIZE_ALLOW_UNVERIFIED`; unit test snapshot thật pass 100%.
+- [ ] **2.2 (P0):** Chốt danh sách loại sản phẩm mở bán đợt 1 (chỉ giữ loại có SKU Merchize thật; loại chưa có đưa về `draft`).
+  - *Xong khi:* Danh sách hàng mở bán có mã nhà in thật 100%.
+- [ ] **2.3 (P0):** Thay 266 dòng nguồn tạm trong `data/suppliers/sources/*.csv` bằng SKU thật, giá vốn thật, ngày sản xuất thật, `ship_from_country` thật (`placeholder=false`); cập nhật `data/suppliers/suppliers.json`.
+  - *Xong khi:* `node tools/catalog/validate.mjs --strict` thoát code `0`, 0 cảnh báo nguồn tạm.
+- [ ] **2.4 (P0):** Sửa `print_area` trong `data/templates/*.json` theo bảng khổ in từng size thật của Merchize (tách riêng cốc 11/15 oz, bình 20/30 oz, từng size áo/chăn/canvas).
+  - *Xong khi:* Kích thước pixel tạo ra khớp 100% bảng của Merchize.
+- [ ] **2.5 (P0):** Xác nhận quy ước quấn hình quanh cốc với Merchize (mép quai hay chính giữa) và cập nhật `data/templates/mug.json` / `print-spec.ts` nếu cần.
+  - *Xong khi:* Có xác nhận từ tài liệu/kỹ thuật Merchize.
+- [ ] **2.6 (P0):** Xử lý 4 mẫu canvas lệch tỉ lệ theo quyết định **D** của chủ dự án.
+  - *Xong khi:* Ảnh sản phẩm và kích thước canvas cùng tỉ lệ hình học.
+
+#### Tiểu chặng 4b: Xuất hướng dẫn -> Nhận 48 PNG (**C**) -> Đặt mẫu thật (cần Staging Bước 2)
+
+- [ ] **2.7 (P0):** Chạy `pnpm catalog:print-guide` xuất `logs/print-guide/files.csv` chuẩn gửi designer làm **C** (48 PNG). Khi nhận file về: chạy `pnpm catalog:attach-art --from <dir> --write` rồi `pnpm catalog:import:live` (hoặc upload qua `/app/catalog`).
+  - *Xong khi:* `pnpm catalog:validate` không còn lỗi `print_art_missing`.
+- [ ] **2.8 (P0):** Bật `merchize` sang `mode: "live"` trên Staging, **đặt đơn mẫu thật** cho từng loại hàng mở bán đợt 1 (dùng tên dài nhất + ảnh khách upload thật) và nhận hàng cầm tay.
+  - *Xong khi:* Có bộ ảnh chụp **hàng thật đặt cạnh ảnh preview trên web** khớp vị trí/màu/chữ; chủ dự án ký duyệt từng loại.
+- [ ] **2.9 (P0):** Test các tình huống lỗi với Merchize: hủy đơn trước/sau cutoff, đổi nhà in (reroute), API trả lỗi 4xx/5xx, timeout mạng lúc gửi (`submit_unknown`), và xác nhận cơ chế nạp ví/thẻ tự trừ trên Merchize.
+  - *Xong khi:* Không bao giờ gửi trùng 2 đơn; mọi lỗi hiện rõ trong Admin > Fulfilment & bắn alert.
+
+### Bước 5 — Dữ liệu bán hàng, Biên lợi nhuận, Thuế Mỹ, Pháp lý & Thương hiệu (GĐ3 — P0)
+
+*Làm sau Bước 4a và khi có **E, F, G**.*
+
+- [ ] **3.1 (P0):** Tính lại giá bán và chiết khấu bậc số lượng (`data/pricing.json`, `data/templates/*.json`) theo giá vốn thật, phí Stripe/PayPal, chênh lệch ship, mã giảm giá `WELCOME10`; viết script kiểm tra biên lợi nhuận tự động cho mọi SKU × mọi bậc.
+  - *Xong khi:* Script xác nhận **0 món bán lỗ** ở mọi tổ hợp khuyến mãi; chủ dự án duyệt.
+- [ ] **3.2 (P0):** Cập nhật phí & thời gian giao thật (`data/shipping.json`) theo `ship_from` của Merchize; chốt ngưỡng freeship `$75` tính trước hay sau giảm giá; bỏ `placeholder: true`.
+  - *Xong khi:* Ngày giao hiển thị trên web khớp SLA thật của Merchize.
+- [ ] **3.3 (P0):** Thay bảng thuế tạm `data/tax.json` bằng dịch vụ tính thuế Mỹ (Stripe Tax / TaxJar / Avalara) hoặc bảng đã được chuyên gia thuế Mỹ ký xác nhận.
+  - *Xong khi:* Có văn bản xác nhận của người chịu trách nhiệm thuế Mỹ; 0 `placeholder` trong `tax.json`.
+- [ ] **3.4 (P0):** Hoàn thiện 9 file còn `DRAFT:` (`data/pages/*.md`, `data/guides/*.md`), ghi rõ điều khoản hàng cá nhân hóa (bảo vệ khi bị dispute), chính sách xóa dữ liệu CCPA/CPRA, và quy trình từ chối/DMCA ảnh vi phạm bản quyền.
+  - *Xong khi:* Không còn dòng `DRAFT:` nào trong repo.
+- [ ] **3.5 (P0):** Rà soát 28 mục placeholder trong `data/site.json`: khớp thực tế nơi sản xuất (bỏ "Printed in the US" nếu Merchize ship từ VN/TQ), bảo hành 30 ngày, hủy trong 60 phút, địa chỉ bưu chính thật (CAN-SPAM), hạn đặt quà lễ.
+  - *Xong khi:* 0 `"placeholder": true` trong `data/site.json`; mọi câu hứa làm được thật.
+- [ ] **3.6 (P0):** Thay thương hiệu thật: tên shop, logo, màu trong [brand.css](../packages/tokens/brand.css), OG image, tiêu đề/chân trang email, hóa đơn; build lại token và kiểm tương phản WCAG.
+  - *Xong khi:* Không còn `"POD Store"` trên web/email/hóa đơn; `node packages/tokens/build.mjs` và `node packages/tokens/check-contrast.mjs` pass.
+
+### Bước 6 — Dựng Production độc lập & Mở bán thử bằng tiền thật (GĐ4-Prod + GĐ5 — P0)
+
+*Chỉ bắt đầu khi 100% các mục **P0** ở Bước 1–5 đã hoàn tất.*
+
+- [ ] **4.11 (P0 — Bổ sung):** Dựng **VPS Production riêng biệt** tách hoàn toàn khỏi Staging (bộ secret mới 100%, DB/Redis/S3 bucket riêng, Live keys Stripe/PayPal/Merchize/SMTP, Live Webhooks đủ sự kiện, cron backup mã hóa + alert, kiểm tra `robots.txt` / `sitemap.xml` mở index trên Production trong khi Staging vẫn `noindex`).
+  - *Xong khi:* Production chạy độc lập 100%, `scripts/uptime-check.sh` đạt, TLS xanh.
+- [ ] **4.12 (P0 — Bổ sung):** Hoàn thiện **Incident Runbook** (`docs/RUNBOOK.md` cho 5 tình huống: web sập, Redis đầy/sập, Merchize lỗi/hết ví, file in sai hàng loạt -> pause fulfilment khẩn cấp, lộ khóa/tài khoản admin) và quy trình **đối soát tài chính hằng ngày** (Stripe/PayPal <-> Medusa <-> Merchize).
+  - *Xong khi:* Chủ dự án và người trực nắm rõ quy trình phản ứng.
+- [ ] **5.1 (P0):** Production khởi động sạch với `DEMO_DATA=0`, `DEMO_CATALOG=0`, tất cả `ALLOW_*=0`, `pnpm demo:status` trả về **0 dòng** trên cả 5 bảng demo.
+  - *Xong khi:* Log `[startup-switch]` sạch, backend khởi động không cần cờ lách.
+- [ ] **5.2 (P0):** Chạy `node scripts/generate-launch-checklist.mjs --write` và dọn sạch toàn bộ danh sách trong [DEPLOY.md](DEPLOY.md) mục 9.
+  - *Xong khi:* Báo **0 mục chặn tự động** và mọi mục thủ công đã ký xác nhận.
+- [ ] **5.3 (P0):** Đặt **đơn thật bằng tiền thật** cho **mỗi phương thức thanh toán 1 đơn** và theo dõi tới khi nhận hàng trên tay; đặt thêm 1 đơn rồi test hủy & hoàn tiền thật (cả tự hủy 60 phút và hủy từ Admin).
+  - *Xong khi:* Tiền, đơn Merchize, mã vận đơn, email, hàng cầm tay, và biên lai hoàn tiền khớp 100%.
+- [ ] **5.4 (P0):** Tự mua hàng trọn luồng (tìm kiếm -> cá nhân hóa + upload ảnh -> giỏ -> thanh toán -> theo dõi đơn) trên **iPhone thật** và **Android thật**; đo lại Lighthouse trên domain thật.
+  - *Xong khi:* Không kẹt bước nào trên mobile; hiệu năng đạt ngân sách LCP.
+- [ ] **5.5 (P0):** Soft-launch 1 tuần cho nhóm nhỏ người quen; mỗi ngày kiểm `Admin > Problems` và đối soát tiền cuối ngày.
+  - *Xong khi:* Trọn 7 ngày không có đơn kẹt vô thừa nhận, 0 lệch tiền đối soát, 0 OOM/5xx chưa xử lý.
+
+> **MỐC QUYẾT ĐỊNH (GO / NO-GO):** Chỉ chạy quảng cáo công khai khi **100% P0 từ Bước 1 đến Bước 6 đã xong** và **đơn thật ở `5.3` đã giao tới tay người nhận**.
+
+---
+
+### Bước 7 — Chuẩn bị trước khi chạy Quảng cáo quy mô lớn (P1)
+
+- [ ] **1.8 (P1):** Bật Apple Pay & Google Pay live: thêm `/.well-known/apple-developer-merchantid-domain-association`, xác thực domain trong Stripe Live, test thật trên iPhone (Safari) & Android (Chrome), bật lại nhãn `"Card, Apple Pay or Google Pay"`.
+- [ ] **1.7 (P1):** Quyết định và bật thật trả góp (`payLater`) nếu tương thích `capture: false` của Stripe, hoặc giữ nguyên trạng thái đã gỡ.
+- [ ] **2.10 (P1):** Tích hợp webhook nhận trạng thái/mã vận đơn từ Merchize (kèm xác thực chữ ký + mở đường dẫn trong [infra/Caddyfile](../infra/Caddyfile)).
+- [ ] **2.11 (P1):** Tích hợp nhà in dự phòng thứ 2 cho các sản phẩm bán chạy.
+- [ ] **3.7 (P1):** Thu thập ảnh & đánh giá thật từ đơn hàng thật qua email mời đánh giá hậu giao hàng.
+- [ ] **4.8 (P1):** Chuyển secret sang Secret Manager, tách quyền theo dịch vụ, thiết lập lịch xoay khóa.
+- [ ] **4.10-full & CI Registry (P1):** Đưa bước build Docker image lên CI + Container Registry (VPS production chỉ `docker pull`), và chạy load test 50+ đơn liên tiếp (gồm nhiều đơn chăn) trên Staging.
+- [ ] **5.6 (P1):** Khai báo `sitemap.xml` với Google Search Console, kiểm tra rich results Product schema.
+- [ ] **6.2-nền (P1 nếu chạy Ads ngay):** Nối Meta/Google Conversions API phía server (CAPI) tôn trọng Consent Banner và đo lại Lighthouse/CSP.
+
+### Bước 8 — Mở rộng sau mở bán (GĐ6 — P2)
+
+- [ ] **6.1 (P2):** Mở dần 24 thiết kế đang để nháp khi đủ file in 300 DPI và SKU nhà in.
+- [ ] **6.2 (P2):** Báo cáo doanh thu & ROAS theo kênh quảng cáo.
+- [ ] **6.3 (P2):** Mở thị trường Anh (UK), Canada (CA), Úc (AU): Medusa Regions, VAT/GST, phí ship, chính sách riêng từng nước.
+- [ ] **6.4 (P2):** Xây trang tự thiết kế đầy đủ cho `/create`.
+- [ ] **6.5 (P2 + vận hành CVE):** Lập lịch nâng cấp định kỳ Medusa và Next.js (riêng bản vá lỗ hổng bảo mật CVE nghiêm trọng phải xử lý ngay trong vận hành, không chờ P2).
+- [ ] **1.9 (Khuyến nghị bỏ / P2):** Không làm trang nhập khóa thanh toán trong Admin vì rủi ro bảo mật cao; dùng Secret Manager (`4.8`).
+
+---
+
+## 4. Quy ước làm việc bắt buộc
+
+1. Mỗi mã việc một nhánh và một PR đặt tên theo mã (ví dụ `2.1-merchize-live-map`, `4.6-encrypted-backup`).
+2. Sửa lỗi phải kèm test tự động bắt được lỗi đó.
+3. Đụng tiền (`checkout`, `capture`, `refund`, `webhooks`): bắt buộc kèm kết quả `bash scripts/test-payments.sh` đạt.
+4. Đụng file in / phôi: bắt buộc kèm **ảnh file in PNG đã dựng**, không chỉ báo test đạt.
+5. Không hạ ngưỡng hay bỏ bước trong `scripts/gate.sh`; không bật cờ `ALLOW_*=1` trên Production.
+6. Chỉ đánh dấu xong khi đáp ứng đúng cột *Xong khi* và có bằng chứng trong PR.

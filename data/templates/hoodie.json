@@ -1,0 +1,48 @@
+{
+  "handle": "hoodie",
+  "version": 1,
+  "name": "Heavy Blend Unisex Hoodie",
+  "product_type": "hoodie",
+  "category_path": "Apparel/Hoodies",
+  "print_area": { "x": 24, "y": 22, "w": 52, "h": 46, "width_in": 12, "height_in": 14, "dpi": 300 },
+  "option_axes": [
+    { "name": "Size", "values": ["S", "M", "L", "XL", "2XL", "3XL"] },
+    { "name": "Color", "values": ["Black", "White", "Heather Gray", "Navy", "Forest Green", "Sand"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 44.95,
+    "option_deltas": {
+      "Size": { "S": 0, "M": 0, "L": 0, "XL": 0, "2XL": 3, "3XL": 5 }
+    }
+  },
+  "size_chart": {
+    "unit": "in",
+    "columns": ["Size", "Chest Width", "Body Length", "Sleeve Length"],
+    "rows": [
+      { "size": "S", "chest_width": 20, "body_length": 27, "sleeve_length": 33.5 },
+      { "size": "M", "chest_width": 22, "body_length": 28, "sleeve_length": 34.5 },
+      { "size": "L", "chest_width": 24, "body_length": 29, "sleeve_length": 35.5 },
+      { "size": "XL", "chest_width": 26, "body_length": 30, "sleeve_length": 36.5 },
+      { "size": "2XL", "chest_width": 28, "body_length": 31, "sleeve_length": 37.5 },
+      { "size": "3XL", "chest_width": 30, "body_length": 32, "sleeve_length": 38.5 }
+    ]
+  },
+  "gallery": [
+    {
+      "url": "/img/pine-ridge-hoodie.jpg",
+      "alt": "Heavy-blend fleece hoodie showing lined hood, drawcord, and front pocket",
+      "kind": "detail"
+    }
+  ],
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": false,
+    "fonts": [
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": []
+  }
+}

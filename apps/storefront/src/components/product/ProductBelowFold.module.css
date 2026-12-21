@@ -1,0 +1,346 @@
+.sectionHeading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text-primary);
+}
+
+.featuresSection,
+.carouselSection,
+.exploreSection,
+.recentSection {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-default);
+}
+
+/* Below the first phone screen: skip style, layout and paint until the block nears the viewport,
+   so its lazy images are not requested while the page is still painting its LCP image (Chrome
+   fetches lazy images up to about 3000px ahead at the first layout). The clip margin keeps focus
+   rings visible under the paint containment content-visibility applies. */
+.carouselSection,
+.exploreSection,
+.recentSection {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 26rem;
+  overflow-clip-margin: var(--space-1);
+}
+
+.featuresHeader,
+.carouselHeader,
+.bottomBreadcrumbRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.bottomBreadcrumbRow {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.shareBar,
+.relatedTagsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.shareLabel,
+.carouselCounter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.shareLink,
+.shareBtn,
+.showMoreBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-button);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.showMoreBtn {
+  width: fit-content;
+  list-style: none;
+}
+
+.shareLink:hover,
+.shareBtn:hover,
+.showMoreBtn:hover,
+.carouselNavBtn:hover:not(:disabled),
+.exploreTile:hover {
+  background: var(--color-surface-sunken);
+  border-color: var(--color-border-strong);
+}
+
+.shareLink:focus-visible,
+.shareBtn:focus-visible,
+.showMoreBtn:focus-visible,
+.tableLink:focus-visible,
+.tagChip:focus-visible,
+.carouselNavBtn:focus-visible,
+.exploreTile:focus-visible,
+.bottomReportLink:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.featuresTable {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  font-size: var(--text-sm);
+}
+
+.featuresTable th,
+.featuresTable td {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-default);
+  vertical-align: top;
+}
+
+.featuresTable tr:last-child th,
+.featuresTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.featuresTable th {
+  width: 34%;
+  max-width: 220px;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-sunken);
+}
+
+.featuresTable td {
+  color: var(--color-text-primary);
+  background: var(--color-surface-page);
+}
+
+.catPath,
+.catCrumb {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.themeLinks {
+  display: inline;
+}
+
+.tableLink,
+.bottomReportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-sm);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.tableLink {
+  color: var(--color-text-link);
+  font-weight: var(--weight-medium);
+}
+
+.tableLink:hover {
+  color: var(--color-text-link-hover);
+}
+
+.bottomReportLink {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.bottomReportLink:hover {
+  color: var(--color-text-primary);
+}
+
+.tagChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.tagChip:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-page);
+}
+
+.carouselControls {
+  display: none;
+}
+
+.carouselNavBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-control-md);
+  min-height: var(--size-control-md);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.carouselNavBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.exploreDetails {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Related products: one scroll-snap row. Two cards per view on phones, five from 990px. */
+.carouselTrack {
+  --related-gap: var(--space-3);
+  --related-per-view: 2;
+  display: flex;
+  gap: var(--related-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: none;
+  padding-bottom: var(--space-1);
+}
+
+.carouselTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.carouselItem {
+  flex: 0 0
+    calc(
+      (100% - (var(--related-per-view) - 1) * var(--related-gap)) / var(--related-per-view)
+    );
+  min-width: 0;
+  scroll-snap-align: start;
+  display: grid;
+}
+
+.exploreGrid,
+.recentGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.exploreTile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  min-height: var(--size-control-lg);
+}
+
+.exploreThumb {
+  width: var(--space-14);
+  height: var(--space-14);
+  flex: 0 0 auto;
+  border-radius: var(--radius-image);
+  object-fit: cover;
+}
+
+/* Neutral tile when no unused product photo exists for the term: never repeat a photo. */
+.exploreIconThumb {
+  width: var(--space-14);
+  height: var(--space-14);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-image);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+}
+
+.exploreLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  line-height: var(--leading-snug);
+}
+
+@media (min-width: 768px) {
+  .exploreGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .carouselControls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .carouselTrack {
+    --related-gap: var(--space-4);
+    --related-per-view: 5;
+    scroll-behavior: smooth;
+  }
+
+  .recentGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .exploreGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carouselTrack {
+    scroll-behavior: auto;
+  }
+}

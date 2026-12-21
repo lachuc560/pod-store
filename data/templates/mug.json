@@ -1,0 +1,47 @@
+{
+  "handle": "mug",
+  "version": 1,
+  "name": "Ceramic Coffee Mug",
+  "product_type": "mug",
+  "category_path": "Personalized gifts/Mugs",
+  "print_area": { "x": 15, "y": 18, "w": 70, "h": 64, "width_in": 8.5, "height_in": 3.5, "dpi": 300 },
+  "option_axes": [
+    { "name": "Size", "values": ["11 oz", "15 oz"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 19.95,
+    "option_deltas": {
+      "Size": { "11 oz": 0, "15 oz": 3 }
+    }
+  },
+  "size_chart": null,
+  "gallery": [
+    {
+      "url": "/img/mug-white-blank.jpg",
+      "alt": "Glazed white ceramic mug showing handle proportions and glossy wrap surface",
+      "kind": "detail"
+    }
+  ],
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "headline",
+        "type": "text",
+        "label": "Headline",
+        "max": 20,
+        "required": true,
+        "layer": { "x": 50, "y": 40, "size": 5.2, "font": "serif", "color": "#2b2623", "maxWidth": 40 }
+      }
+    ]
+  }
+}

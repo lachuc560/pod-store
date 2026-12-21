@@ -1,0 +1,53 @@
+{
+  "handle": "ornament",
+  "version": 1,
+  "name": "Personalized Ornament",
+  "product_type": "ornament",
+  "category_path": "Personalized gifts/Ornaments",
+  "print_area": {
+    "x": 15, "y": 15, "w": 70, "h": 70, "width_in": 3, "height_in": 3, "dpi": 300,
+    "sizes": {
+      "3 in": { "width_in": 3, "height_in": 3 },
+      "4 in": { "width_in": 4, "height_in": 4 }
+    }
+  },
+  "option_axes": [
+    { "name": "Size", "values": ["3 in", "4 in"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 12.95,
+    "option_deltas": {
+      "Size": { "3 in": 0, "4 in": 3 }
+    }
+  },
+  "size_chart": null,
+  "gallery": [
+    {
+      "url": "/img/ornament-wreath-blank.jpg",
+      "alt": "Blank glossy ceramic ornament showing hanging ribbon loop and surface finish",
+      "kind": "detail"
+    }
+  ],
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "name",
+        "type": "text",
+        "label": "Name",
+        "max": 18,
+        "required": true,
+        "layer": { "x": 50, "y": 50, "size": 7, "font": "script", "color": "#2b2623", "maxWidth": 45 }
+      }
+    ]
+  }
+}

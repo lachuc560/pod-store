@@ -1,0 +1,18 @@
+[
+  {
+    "code": "sample-us",
+    "name": "Sample US Print Partner",
+    "adapter_key": "dry-run",
+    "mode": "dry-run",
+    "active": true,
+    "ship_from_countries": ["US"]
+  },
+  {
+    "code": "merchize",
+    "name": "Merchize",
+    "adapter_key": "merchize",
+    "mode": "dry-run",
+    "active": true,
+    "ship_from_countries": ["VN", "US"]
+  }
+]

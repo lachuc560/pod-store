@@ -1,0 +1,219 @@
+[
+  {
+    "uid": "slow-morning-coffee-club",
+    "title": "Slow Morning Coffee Club",
+    "pitch": "Text-only arched serif headline above a small geometric steaming mug emblem.",
+    "templates": ["tshirt", "sweatshirt"],
+    "tags": {
+      "recipient": ["her", "him", "friends"],
+      "occasion": ["birthday"],
+      "interest": ["coffee"],
+      "style": ["minimalist"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "ridge-trail-compass",
+    "title": "Ridge Trail Pine and Compass",
+    "pitch": "Simple monoline mountain ridge, three pine silhouettes, and a four-point compass star.",
+    "templates": ["tshirt", "hoodie"],
+    "tags": {
+      "recipient": ["him", "dad", "friends"],
+      "occasion": ["fathers", "birthday"],
+      "interest": ["camping", "outdoors"],
+      "style": ["rustic"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "quiet-pages-book-society",
+    "title": "Quiet Pages Book Society",
+    "pitch": "Stacked open-book outline framed by clean uppercase sans-serif typography.",
+    "templates": ["sweatshirt"],
+    "tags": {
+      "recipient": ["her", "friends", "teachers"],
+      "occasion": ["birthday", "christmas"],
+      "interest": ["books"],
+      "style": ["classic"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "weekend-seed-planter",
+    "title": "Weekend Seed Planter Botanical",
+    "pitch": "Minimal botanical sprout springing from a simple terracotta pot outline with serif label.",
+    "templates": ["tshirt"],
+    "tags": {
+      "recipient": ["mom", "her", "grandparents"],
+      "occasion": ["mothers", "birthday"],
+      "interest": ["gardeners"],
+      "style": ["botanical"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "campfire-stories-crew",
+    "title": "Campfire Stories Evening Crew",
+    "pitch": "Simple triangular tent, crescent moon, and three small stars over block lettering.",
+    "templates": ["hoodie"],
+    "tags": {
+      "recipient": ["family", "him", "her"],
+      "occasion": ["christmas", "birthday"],
+      "interest": ["camping", "outdoors"],
+      "style": ["vintage"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "fairway-sunrise-golf",
+    "title": "Early Tee Time Fairway Sunrise",
+    "pitch": "Clean horizon arc, single flagstick silhouette, and crisp bold headline text.",
+    "templates": ["tshirt"],
+    "tags": {
+      "recipient": ["dad", "him", "grandparents"],
+      "occasion": ["fathers", "birthday"],
+      "interest": ["golf"],
+      "style": ["modern"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "sunday-sourdough-baker",
+    "title": "Sunday Sourdough Kitchen Club",
+    "pitch": "Minimal scored loaf outline with wheat stalks and warm vintage serif lettering.",
+    "templates": ["sweatshirt"],
+    "tags": {
+      "recipient": ["mom", "her", "friends"],
+      "occasion": ["mothers", "housewarming"],
+      "interest": ["cooks"],
+      "style": ["vintage"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "good-dog-walking-dept",
+    "title": "Neighborhood Dog Walking Dept",
+    "pitch": "Bold collegiate-style text arch around a crisp three-pad paw mark.",
+    "templates": ["hoodie"],
+    "tags": {
+      "recipient": ["pets", "him", "her"],
+      "occasion": ["birthday", "christmas"],
+      "interest": ["outdoors"],
+      "style": ["playful"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "passport-stamps-wander",
+    "title": "Faraway Roads Travel Club",
+    "pitch": "Geometric globe meridian circle paired with stacked clean sans-serif text.",
+    "templates": ["tshirt"],
+    "tags": {
+      "recipient": ["couples", "friends", "her"],
+      "occasion": ["graduation", "birthday"],
+      "interest": ["travel"],
+      "style": ["modern"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "stargazer-night-sky",
+    "title": "Midnight Stargazer Crescent",
+    "pitch": "Thin-line waning crescent moon surrounded by five geometric four-point stars.",
+    "templates": ["sweatshirt"],
+    "tags": {
+      "recipient": ["her", "kids", "friends"],
+      "occasion": ["christmas", "birthday"],
+      "interest": ["outdoors"],
+      "style": ["celestial"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "kind-classroom-mentor",
+    "title": "Grow Good Minds Educator",
+    "pitch": "Simple pencil and leaf line drawing centered above clean serif typography.",
+    "templates": ["tshirt"],
+    "tags": {
+      "recipient": ["teachers", "her"],
+      "occasion": ["teacher", "graduation"],
+      "interest": ["books"],
+      "style": ["classic"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "first-coffee-then-kindness",
+    "title": "First Coffee Then Kindness",
+    "pitch": "Playful stacked hand-lettered phrase with small dotted divider bars.",
+    "templates": ["hoodie"],
+    "tags": {
+      "recipient": ["her", "mom", "friends"],
+      "occasion": ["birthday", "christmas"],
+      "interest": ["coffee", "funny"],
+      "style": ["playful"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "pine-ridge-classic",
+    "title": "Pine Ridge Trail Club Classic",
+    "pitch": "Minimalist geometric mountain peaks and sun emblem printed on heavyweight fleece.",
+    "templates": ["hoodie", "sweatshirt"],
+    "tags": {
+      "recipient": ["him", "her", "dad", "friends"],
+      "occasion": ["birthday", "christmas", "fathers"],
+      "interest": ["camping", "outdoors"],
+      "style": ["minimalist", "rustic"]
+    },
+    "art_image_paths": [
+      "img/pine-ridge-hoodie.jpg",
+      "img/pine-ridge-sweatshirt.jpg"
+    ],
+    "print_mode": "art-and-text",
+    "print_art": {
+      "hoodie": "print/demo-pine-ridge-art.png",
+      "sweatshirt": "print/demo-pine-ridge-art.png"
+    },
+    "sample_values": null,
+    "overrides": null,
+    "status": "ready",
+    "demo": true
+  }
+]

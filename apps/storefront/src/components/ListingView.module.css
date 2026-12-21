@@ -1,0 +1,667 @@
+/*
+ * Listing, search and theme pages. Mobile is the base; wider layouts are added with min-width.
+ * Phone budget: header, one-line intro, one scrolling row of type chips and one filter bar sit
+ * above the grid so the first row of products starts inside the first screen. The occasion
+ * rail, related themes and the coupon card follow the first row of products.
+ */
+
+.page {
+  max-width: 1280px;
+  margin: var(--space-0) auto;
+  padding: var(--space-4) var(--space-4) var(--space-12);
+}
+
+@media (min-width: 990px) {
+  .page {
+    padding: var(--space-6) var(--space-6) var(--space-16);
+  }
+}
+
+/* Heading block */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.headerWithLead {
+  display: grid;
+  grid-template-columns: var(--size-avatar-xl) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .headerWithLead {
+    grid-template-columns: calc(var(--space-10) * 4) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.leadMedia {
+  width: 100%;
+  aspect-ratio: var(--size-aspectRatio-square);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-sunken);
+}
+
+.leadImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  margin: var(--space-0);
+  font-family: var(--font-display);
+  /* 2.5x the 16px body on phones (40px), the house minimum for display type. */
+  font-size: calc(var(--text-base) * 2.5);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
+  color: var(--color-text-primary);
+  /* anywhere (not break-word) so a 200-character unbroken query also shrinks the min-content width. */
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .title {
+    font-size: var(--text-5xl);
+  }
+}
+
+/* Intro: one line with "See more" beside it; expanded, the toggle follows the text. */
+.introWrap {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 72ch;
+}
+
+.intro {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: var(--space-0);
+  overflow-wrap: anywhere;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.introClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.introWrap:has(.intro:not(.introClamped)) {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.introToggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-xs);
+  padding: var(--space-0);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-link);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.introToggle:hover {
+  color: var(--color-text-link-hover);
+}
+
+.introToggle:active {
+  color: var(--color-text-primary);
+}
+
+.introToggle:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* Skip links */
+
+.skipLinks {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.skipLink {
+  position: fixed;
+  left: -9999px;
+  top: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  min-height: var(--size-control-md);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+  z-index: var(--z-modal, 60);
+}
+
+.skipLink:focus,
+.skipLink:focus-visible {
+  left: var(--space-4);
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* Product type chips: one horizontally scrolling row at every width below 768px */
+
+.subTypeRow {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: var(--space-2);
+  margin: 0 calc(var(--space-4) * -1) var(--space-3);
+  padding: 0 var(--space-4);
+  scroll-padding-inline: var(--space-4);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.subTypeRow::-webkit-scrollbar,
+.chipRow::-webkit-scrollbar {
+  display: none;
+}
+
+.subTypeRow > *,
+.chipRow > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .subTypeRow {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+  }
+}
+
+.subTypePicChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-md);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+  font: var(--weight-medium) var(--text-sm) / 1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  transition: background-color var(--transition-micro), border-color var(--transition-micro), color var(--transition-micro);
+}
+
+.subTypePicChip:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-sunken);
+}
+
+.subTypePicChip:active {
+  background: var(--color-interactive-active-overlay);
+}
+
+.subTypePicChip:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.subTypePicChipSelected,
+.subTypePicChipSelected:hover {
+  background: var(--color-interactive-selected-bg);
+  border-color: var(--color-interactive-selected-border);
+  color: var(--color-text-link);
+}
+
+.subTypeThumb,
+.occasionThumb {
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-default);
+}
+
+.subTypeLabel,
+.occasionLabel {
+  line-height: 1;
+}
+
+.subTypeCount,
+.occasionCount,
+.quickChipCount {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.subTypePicChipSelected .subTypeCount,
+.occasionChipSelected .occasionCount,
+.quickChipSelected .quickChipCount {
+  color: var(--color-text-link);
+}
+
+/*
+ * Filter bar. Phones: [Filters] [result count] [Sort], with the facts on one small row
+ * underneath. From 990px: [More filters] [recipient and price chips] [Sort by], with the count
+ * and facts on one small line below.
+ */
+
+.filterBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "filters count sort"
+    "facts facts facts";
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+}
+
+.filterBar:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.filterButtonSlot {
+  grid-area: filters;
+  display: inline-flex;
+}
+
+.labelWide {
+  display: none;
+}
+
+.quickFilters {
+  grid-area: chips;
+  display: none;
+}
+
+.sortSlot {
+  grid-area: sort;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sortLabel {
+  display: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .sortLabel {
+    display: inline;
+  }
+}
+
+/* Phones: the count sits between Filters and Sort, the facts get the second row. */
+.resultMeta {
+  display: contents;
+}
+
+.resultCount {
+  grid-area: count;
+  margin: var(--space-0);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.factsLine {
+  grid-area: facts;
+  margin: var(--space-0);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-text-secondary);
+}
+
+.factItem {
+  display: inline;
+}
+
+.factSep {
+  margin: 0 var(--space-1);
+}
+
+@media (min-width: 990px) {
+  .filterBar {
+    grid-template-areas:
+      "filters chips sort"
+      "meta meta meta";
+    gap: var(--space-3) var(--space-4);
+  }
+
+  /* Desktop: count and facts share one small line under the bar. */
+  .resultMeta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    min-width: 0;
+  }
+
+  .resultCount + .factsLine::before {
+    content: "·";
+    margin-right: var(--space-2);
+  }
+
+  .labelPhone {
+    display: none;
+  }
+
+  .labelWide {
+    display: inline;
+  }
+
+  .quickFilters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+}
+
+.quickChip,
+.occasionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-md);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+  font: var(--weight-medium) var(--text-sm) / 1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-micro), border-color var(--transition-micro), color var(--transition-micro);
+}
+
+.occasionChip {
+  gap: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+.quickChip:hover,
+.occasionChip:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-sunken);
+}
+
+.quickChip:active,
+.occasionChip:active {
+  background: var(--color-interactive-active-overlay);
+}
+
+.quickChip:focus-visible,
+.occasionChip:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.quickChip:disabled,
+.occasionChip:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.quickChipSelected,
+.quickChipSelected:hover,
+.occasionChipSelected,
+.occasionChipSelected:hover {
+  background: var(--color-interactive-selected-bg);
+  border-color: var(--color-interactive-selected-border);
+  color: var(--color-text-link);
+}
+
+/* Active filter chips */
+
+.activeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.content {
+  min-width: 0;
+}
+
+/*
+ * Products. The grid lives on .productsArea; the server-rendered .productGrid inside it is
+ * display: contents so its cards become grid items here and the rails and coupon can sit after
+ * the first row (2 cards on phones, 3 from 640px, 5 from 990px) without splitting the server
+ * markup. DOM order is unchanged: all cards first, then the rails, then pagination.
+ */
+
+.productsArea {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.productsArea > .productGrid {
+  display: contents;
+}
+
+/* Rails and the coupon follow the grid in DOM and visual order alike: moving them up with
+   `order` made Tab and screen readers jump back up the page (WCAG 1.3.2 / 2.4.3). */
+.afterFirstRow {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-2) var(--space-0);
+}
+
+.productsArea .afterFirstRow > * {
+  margin: var(--space-0);
+}
+
+.paginationSlot {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .productsArea {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .productsArea {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+/* Standalone grid (used outside .productsArea) keeps the same column rule. */
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .productGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .productGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+/* Rails after the first row */
+
+.railSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.railHeading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) {
+  .chipRow {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+}
+
+/* Zero results */
+
+.zeroResults {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.zeroLead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 64ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.zeroHint {
+  margin: var(--space-0);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.zeroSubheading {
+  margin: var(--space-2) var(--space-0) var(--space-0);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.zeroChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.popularSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.popularHeading {
+  margin: var(--space-0);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  color: var(--color-text-primary);
+}
+
+.popularGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .popularGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .popularGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .popularGrid > :nth-child(6) {
+    display: none;
+  }
+}
+
+.suggestionChips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

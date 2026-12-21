@@ -1,0 +1,21 @@
+{
+  "terms": [
+    "mug for mom",
+    "family ornament",
+    "couple plaque",
+    "night light",
+    "custom blanket",
+    "wooden sign",
+    "pet memorial",
+    "garden mug"
+  ],
+  "chips": [
+    { "label": "Christmas ornaments", "href": "/explore/christmas" },
+    { "label": "Mug for Mom", "href": "/explore/mom" },
+    { "label": "Couple plaques", "href": "/shop/plaque" },
+    { "label": "Night lights", "href": "/shop/light" },
+    { "label": "Custom blankets", "href": "/shop/blanket" },
+    { "label": "Pet memorial", "href": "/explore/pets" },
+    { "label": "Garden mug", "href": "/search?q=garden+mug" }
+  ]
+}

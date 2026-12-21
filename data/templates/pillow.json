@@ -1,0 +1,46 @@
+{
+  "handle": "pillow",
+  "version": 1,
+  "name": "Woven Throw Pillow",
+  "product_type": "pillow",
+  "category_path": "Home decor/Pillows",
+  "print_area": {
+    "x": 12, "y": 12, "w": 76, "h": 76, "width_in": 16, "height_in": 16, "dpi": 300,
+    "sizes": {
+      "16 x 16 in": { "width_in": 16, "height_in": 16 },
+      "18 x 18 in": { "width_in": 18, "height_in": 18 }
+    }
+  },
+  "option_axes": [
+    { "name": "Size", "values": ["16 x 16 in", "18 x 18 in"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 29.95,
+    "option_deltas": {
+      "Size": { "16 x 16 in": 0, "18 x 18 in": 5 }
+    }
+  },
+  "size_chart": null,
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "name",
+        "type": "text",
+        "label": "Name",
+        "max": 18,
+        "required": true,
+        "layer": { "x": 50, "y": 70, "size": 6, "font": "serif", "color": "#2b2623", "maxWidth": 55 }
+      }
+    ]
+  }
+}

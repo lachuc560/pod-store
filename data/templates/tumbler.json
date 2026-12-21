@@ -1,0 +1,40 @@
+{
+  "handle": "tumbler",
+  "version": 1,
+  "name": "Insulated Skinny Tumbler",
+  "product_type": "tumbler",
+  "category_path": "Personalized gifts/Tumblers",
+  "print_area": { "x": 20, "y": 15, "w": 60, "h": 70, "width_in": 9.3, "height_in": 8.2, "dpi": 300 },
+  "option_axes": [
+    { "name": "Size", "values": ["20 oz", "30 oz"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 27.95,
+    "option_deltas": {
+      "Size": { "20 oz": 0, "30 oz": 4 }
+    }
+  },
+  "size_chart": null,
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "name",
+        "type": "text",
+        "label": "Name",
+        "max": 18,
+        "required": true,
+        "layer": { "x": 50, "y": 50, "size": 5.5, "font": "serif", "color": "#2b2623", "maxWidth": 42 }
+      }
+    ]
+  }
+}

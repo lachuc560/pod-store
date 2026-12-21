@@ -1,0 +1,118 @@
+{
+  "placeholder": true,
+  "currency": "USD",
+  "quantityBreaks": {
+    "ornament": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "mug": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "tshirt": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "hoodie": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "sweatshirt": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "plaque": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "light": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "blanket": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "canvas": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "sign": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "keychain": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "tumbler": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "pillow": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    },
+    "poster": {
+      "placeholder": true,
+      "tiers": [
+        { "minQty": 2, "percentOff": 5 },
+        { "minQty": 3, "percentOff": 10 },
+        { "minQty": 4, "percentOff": 15 }
+      ]
+    }
+  }
+}

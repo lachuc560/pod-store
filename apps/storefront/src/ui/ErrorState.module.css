@@ -1,0 +1,40 @@
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-feedback-error-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-feedback-error-bg);
+  color: var(--color-feedback-error-text);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--color-feedback-error-icon);
+  margin-top: 2px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  margin: var(--space-0);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-feedback-error-text);
+}
+
+.description {
+  margin: var(--space-0);
+  font-size: var(--text-sm);
+  color: var(--color-feedback-error-text);
+}
+
+.actions {
+  margin-top: var(--space-1);
+}

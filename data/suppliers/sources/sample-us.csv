@@ -1,0 +1,134 @@
+template,option_values,supplier_sku,cost,currency,production_min,production_max,ship_from,destinations,priority,active,placeholder
+blanket,Size=30 x 40 in,SUS-BLANKET-30X40IN,15.80,USD,2,4,US,US|CA,1,true,true
+blanket,Size=50 x 60 in,SUS-BLANKET-50X60IN,20.30,USD,2,4,US,US|CA,1,true,true
+blanket,Size=60 x 80 in,SUS-BLANKET-60X80IN,27.05,USD,2,4,US,US|CA,1,true,true
+canvas,Size=8 x 10 in,SUS-CANVAS-8X10IN,14.60,USD,2,4,US,US|CA,1,true,true
+canvas,Size=12 x 16 in,SUS-CANVAS-12X16IN,19.10,USD,2,4,US,US|CA,1,true,true
+canvas,Size=16 x 20 in,SUS-CANVAS-16X20IN,24.50,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=S;Color=Black,SUS-HOODIE-S-BLACK,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=S;Color=White,SUS-HOODIE-S-WHITE,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=S;Color=Heather Gray,SUS-HOODIE-S-HEATHERG,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=S;Color=Navy,SUS-HOODIE-S-NAVY,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=S;Color=Forest Green,SUS-HOODIE-S-FORESTGR,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=S;Color=Sand,SUS-HOODIE-S-SAND,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=M;Color=Black,SUS-HOODIE-M-BLACK,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=M;Color=White,SUS-HOODIE-M-WHITE,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=M;Color=Heather Gray,SUS-HOODIE-M-HEATHERG,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=M;Color=Navy,SUS-HOODIE-M-NAVY,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=M;Color=Forest Green,SUS-HOODIE-M-FORESTGR,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=M;Color=Sand,SUS-HOODIE-M-SAND,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=L;Color=Black,SUS-HOODIE-L-BLACK,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=L;Color=White,SUS-HOODIE-L-WHITE,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=L;Color=Heather Gray,SUS-HOODIE-L-HEATHERG,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=L;Color=Navy,SUS-HOODIE-L-NAVY,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=L;Color=Forest Green,SUS-HOODIE-L-FORESTGR,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=L;Color=Sand,SUS-HOODIE-L-SAND,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=XL;Color=Black,SUS-HOODIE-XL-BLACK,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=XL;Color=White,SUS-HOODIE-XL-WHITE,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=XL;Color=Heather Gray,SUS-HOODIE-XL-HEATHERG,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=XL;Color=Navy,SUS-HOODIE-XL-NAVY,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=XL;Color=Forest Green,SUS-HOODIE-XL-FORESTGR,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=XL;Color=Sand,SUS-HOODIE-XL-SAND,18.30,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=2XL;Color=Black,SUS-HOODIE-2XL-BLACK,19.65,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=2XL;Color=White,SUS-HOODIE-2XL-WHITE,19.65,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=2XL;Color=Heather Gray,SUS-HOODIE-2XL-HEATHERG,19.65,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=2XL;Color=Navy,SUS-HOODIE-2XL-NAVY,19.65,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=2XL;Color=Forest Green,SUS-HOODIE-2XL-FORESTGR,19.65,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=2XL;Color=Sand,SUS-HOODIE-2XL-SAND,19.65,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=3XL;Color=Black,SUS-HOODIE-3XL-BLACK,20.55,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=3XL;Color=White,SUS-HOODIE-3XL-WHITE,20.55,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=3XL;Color=Heather Gray,SUS-HOODIE-3XL-HEATHERG,20.55,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=3XL;Color=Navy,SUS-HOODIE-3XL-NAVY,20.55,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=3XL;Color=Forest Green,SUS-HOODIE-3XL-FORESTGR,20.55,USD,2,4,US,US|CA,1,true,true
+hoodie,Size=3XL;Color=Sand,SUS-HOODIE-3XL-SAND,20.55,USD,2,4,US,US|CA,1,true,true
+keychain,Finish=Silver,SUS-KEYCHAIN-SILVER,5.70,USD,2,4,US,US|CA,2,true,true
+keychain,Finish=Gold,SUS-KEYCHAIN-GOLD,6.60,USD,2,4,US,US|CA,2,true,true
+light,Size=Standard 6 in,SUS-LIGHT-STANDARD,13.30,USD,2,4,US,US|CA,2,true,true
+light,Size=Large 8 in,SUS-LIGHT-LARGE8IN,16.90,USD,2,4,US,US|CA,2,true,true
+mug,Size=11 oz,SUS-MUG-11OZ,7.05,USD,2,4,US,US|CA,1,true,true
+mug,Size=15 oz,SUS-MUG-15OZ,8.40,USD,2,4,US,US|CA,1,true,true
+ornament,Size=3 in,SUS-ORNAMENT-3IN,5.30,USD,2,4,US,US|CA,1,true,true
+ornament,Size=4 in,SUS-ORNAMENT-4IN,6.65,USD,2,4,US,US|CA,1,true,true
+pillow,Size=16 x 16 in,SUS-PILLOW-16X16IN,11.30,USD,2,4,US,US|CA,1,true,true
+pillow,Size=18 x 18 in,SUS-PILLOW-18X18IN,13.55,USD,2,4,US,US|CA,1,true,true
+plaque,Size=5 x 7 in,SUS-PLAQUE-5X7IN,10.60,USD,2,4,US,US|CA,2,true,true
+plaque,Size=8 x 10 in,SUS-PLAQUE-8X10IN,15.10,USD,2,4,US,US|CA,2,true,true
+poster,Size=12 x 18 in,SUS-POSTER-12X18IN,6.20,USD,2,4,US,US|CA,1,true,true
+poster,Size=18 x 24 in,SUS-POSTER-18X24IN,9.80,USD,2,4,US,US|CA,1,true,true
+poster,Size=24 x 36 in,SUS-POSTER-24X36IN,14.30,USD,2,4,US,US|CA,1,true,true
+sign,Size=12 in,SUS-SIGN-12IN,12.00,USD,2,4,US,US|CA,2,true,true
+sign,Size=15 in,SUS-SIGN-15IN,17.40,USD,2,4,US,US|CA,2,true,true
+sweatshirt,Size=S;Color=Black,SUS-SWEATSHIRT-S-BLACK,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=S;Color=White,SUS-SWEATSHIRT-S-WHITE,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=S;Color=Heather Gray,SUS-SWEATSHIRT-S-HEATHERG,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=S;Color=Navy,SUS-SWEATSHIRT-S-NAVY,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=S;Color=Forest Green,SUS-SWEATSHIRT-S-FORESTGR,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=S;Color=Sand,SUS-SWEATSHIRT-S-SAND,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=M;Color=Black,SUS-SWEATSHIRT-M-BLACK,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=M;Color=White,SUS-SWEATSHIRT-M-WHITE,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=M;Color=Heather Gray,SUS-SWEATSHIRT-M-HEATHERG,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=M;Color=Navy,SUS-SWEATSHIRT-M-NAVY,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=M;Color=Forest Green,SUS-SWEATSHIRT-M-FORESTGR,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=M;Color=Sand,SUS-SWEATSHIRT-M-SAND,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=L;Color=Black,SUS-SWEATSHIRT-L-BLACK,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=L;Color=White,SUS-SWEATSHIRT-L-WHITE,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=L;Color=Heather Gray,SUS-SWEATSHIRT-L-HEATHERG,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=L;Color=Navy,SUS-SWEATSHIRT-L-NAVY,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=L;Color=Forest Green,SUS-SWEATSHIRT-L-FORESTGR,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=L;Color=Sand,SUS-SWEATSHIRT-L-SAND,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=XL;Color=Black,SUS-SWEATSHIRT-XL-BLACK,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=XL;Color=White,SUS-SWEATSHIRT-XL-WHITE,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=XL;Color=Heather Gray,SUS-SWEATSHIRT-XL-HEATHERG,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=XL;Color=Navy,SUS-SWEATSHIRT-XL-NAVY,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=XL;Color=Forest Green,SUS-SWEATSHIRT-XL-FORESTGR,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=XL;Color=Sand,SUS-SWEATSHIRT-XL-SAND,15.00,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=2XL;Color=Black,SUS-SWEATSHIRT-2XL-BLACK,16.35,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=2XL;Color=White,SUS-SWEATSHIRT-2XL-WHITE,16.35,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=2XL;Color=Heather Gray,SUS-SWEATSHIRT-2XL-HEATHERG,16.35,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=2XL;Color=Navy,SUS-SWEATSHIRT-2XL-NAVY,16.35,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=2XL;Color=Forest Green,SUS-SWEATSHIRT-2XL-FORESTGR,16.35,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=2XL;Color=Sand,SUS-SWEATSHIRT-2XL-SAND,16.35,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=3XL;Color=Black,SUS-SWEATSHIRT-3XL-BLACK,17.25,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=3XL;Color=White,SUS-SWEATSHIRT-3XL-WHITE,17.25,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=3XL;Color=Heather Gray,SUS-SWEATSHIRT-3XL-HEATHERG,17.25,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=3XL;Color=Navy,SUS-SWEATSHIRT-3XL-NAVY,17.25,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=3XL;Color=Forest Green,SUS-SWEATSHIRT-3XL-FORESTGR,17.25,USD,2,4,US,US|CA,1,true,true
+sweatshirt,Size=3XL;Color=Sand,SUS-SWEATSHIRT-3XL-SAND,17.25,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=S;Color=Black,SUS-TSHIRT-S-BLACK,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=S;Color=White,SUS-TSHIRT-S-WHITE,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=S;Color=Heather Gray,SUS-TSHIRT-S-HEATHERG,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=S;Color=Navy,SUS-TSHIRT-S-NAVY,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=S;Color=Forest Green,SUS-TSHIRT-S-FORESTGR,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=S;Color=Sand,SUS-TSHIRT-S-SAND,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=M;Color=Black,SUS-TSHIRT-M-BLACK,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=M;Color=White,SUS-TSHIRT-M-WHITE,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=M;Color=Heather Gray,SUS-TSHIRT-M-HEATHERG,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=M;Color=Navy,SUS-TSHIRT-M-NAVY,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=M;Color=Forest Green,SUS-TSHIRT-M-FORESTGR,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=M;Color=Sand,SUS-TSHIRT-M-SAND,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=L;Color=Black,SUS-TSHIRT-L-BLACK,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=L;Color=White,SUS-TSHIRT-L-WHITE,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=L;Color=Heather Gray,SUS-TSHIRT-L-HEATHERG,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=L;Color=Navy,SUS-TSHIRT-L-NAVY,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=L;Color=Forest Green,SUS-TSHIRT-L-FORESTGR,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=L;Color=Sand,SUS-TSHIRT-L-SAND,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=XL;Color=Black,SUS-TSHIRT-XL-BLACK,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=XL;Color=White,SUS-TSHIRT-XL-WHITE,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=XL;Color=Heather Gray,SUS-TSHIRT-XL-HEATHERG,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=XL;Color=Navy,SUS-TSHIRT-XL-NAVY,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=XL;Color=Forest Green,SUS-TSHIRT-XL-FORESTGR,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=XL;Color=Sand,SUS-TSHIRT-XL-SAND,9.30,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=2XL;Color=Black,SUS-TSHIRT-2XL-BLACK,10.20,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=2XL;Color=White,SUS-TSHIRT-2XL-WHITE,10.20,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=2XL;Color=Heather Gray,SUS-TSHIRT-2XL-HEATHERG,10.20,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=2XL;Color=Navy,SUS-TSHIRT-2XL-NAVY,10.20,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=2XL;Color=Forest Green,SUS-TSHIRT-2XL-FORESTGR,10.20,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=2XL;Color=Sand,SUS-TSHIRT-2XL-SAND,10.20,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=3XL;Color=Black,SUS-TSHIRT-3XL-BLACK,11.10,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=3XL;Color=White,SUS-TSHIRT-3XL-WHITE,11.10,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=3XL;Color=Heather Gray,SUS-TSHIRT-3XL-HEATHERG,11.10,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=3XL;Color=Navy,SUS-TSHIRT-3XL-NAVY,11.10,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=3XL;Color=Forest Green,SUS-TSHIRT-3XL-FORESTGR,11.10,USD,2,4,US,US|CA,1,true,true
+tshirt,Size=3XL;Color=Sand,SUS-TSHIRT-3XL-SAND,11.10,USD,2,4,US,US|CA,1,true,true
+tumbler,Size=20 oz,SUS-TUMBLER-20OZ,10.20,USD,2,4,US,US|CA,2,true,true
+tumbler,Size=30 oz,SUS-TUMBLER-30OZ,12.00,USD,2,4,US,US|CA,2,true,true

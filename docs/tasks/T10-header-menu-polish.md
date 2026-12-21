@@ -1,0 +1,24 @@
+# T10: header, mega menu and overall visual polish
+
+Owner feedback: the reference shop's header looks better and does more (coloured trust strip with bold lead words, trending chips under the search box, order tracking in the header, a mega menu with product-type columns and featured picture tiles, a reviews link, a "Create your own" button). Ours looks plain and grey. Raise the header and the visual energy of the shop. Learn the structure; do not copy their colours, wording, logo, layout measurements or images. Read the design kit `AGENTS.md` first. Tokens only, one accent, no emoji, mobile is the base.
+
+## Items
+
+1. Trust strip: full-width band in the brand accent with text in the on-accent colour (contrast checked), three statements from `data/site.json` each with a lucide icon and a bold lead phrase followed by the detail (`trust[].lead`, `trust[].detail`, keep `placeholder` flags). On phones it shows one statement at a time and rotates every 5 seconds, paused on hover, focus and `prefers-reduced-motion`; all three are in the DOM for screen readers.
+2. Header row: logo, a larger search box with an accent outline and an icon button, then three icon-over-label actions: Track order (links to `/track-order`), Account, Cart with count. Labels stay visible from 990px; on phones only icons with accessible names.
+3. Search: the placeholder cycles through real search ideas from `data/trending.json` (static first value on the server, no layout shift, stops when focused or with reduced motion). A `Trending:` row of chips under the search box from the same file, each linking to its search or topic page; on phones the row scrolls horizontally. Trending terms are curated in the file now; add a script `tools/trending/suggest.mjs` that prints the top real search terms from the events table for the owner to consider (it never writes the file).
+4. Category bar: larger type, clear selected and open states (full outline on the open item, not a one-sided border), opens on click and on hover intent (150 ms delay), closes on Escape, outside click and focus leaving; arrow keys move between top items; the open panel is one `nav` landmark with headings. Right side of the bar: a `Reviews` link with a star icon that appears only when the shop has at least 3 approved reviews, and an outlined pill button `Create your own` linking to a new page `/create` that lists the product types that accept personalisation with the starting price for each.
+5. Mega menu panel, driven by `data/categories.json` extended with optional `menu` data per top group: column 1 and 2 `Product types` (with an `All <group>` link first), column 3 a second list such as `By recipient` or `By occasion` from facets that actually have products in that group (counts from the search index, items with zero products are hidden), column 4 `Featured` with two picture tiles chosen from published products of that group (image, label, link), never from demo products unless `DEMO_CATALOG=1`. A dim overlay covers the page under the panel. Empty groups show no panel.
+6. Phone drawer menu: the same data as accordions, featured tiles as a two-up row at the top of each group, Track order and Create your own pinned at the bottom.
+7. Home page topic tiles: a tile whose topic has no product image must not render as an empty grey circle. Tiles are built only from topics with at least one published product and use that product's image; the validator warns about topics with no products.
+8. Visual energy across the shop without breaking the kit rules: use the accent for the trust strip, primary buttons, active states and price savings; give section headings a stronger display size and a short supporting line; alternate plain and softly tinted section backgrounds on the home page; product cards get a subtle lift on hover. Keep contrast gates green.
+9. Footer: add a compact row of the three trust statements with icons above the link groups, and a `Track order` link.
+10. `/dev/ui` shows the header pieces in their states (menu open, trending chips, search focused with suggestions, phone drawer).
+11. Tests: Playwright at 390px and 1280px for opening the menu by click, by keyboard, closing with Escape, a featured tile link, a trending chip, Track order in the header, the phone drawer accordions, and `/create`. Unit tests for the menu data builder (hides empty items, never picks demo products, at most two featured tiles).
+
+## Acceptance
+
+- `bash scripts/gate.sh` prints `GATE: PASS` including the Lighthouse budget and axe checks. The header adds no layout shift and the menu code loads on interaction, not in the initial bundle where possible.
+- Screenshots in `docs/screens/T10/`: home with menu closed and open at 1280px, home and open drawer at 390px, `/create` at both widths.
+
+Write `docs/tasks/T10-report.md`.

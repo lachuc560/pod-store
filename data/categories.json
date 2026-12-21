@@ -1,0 +1,53 @@
+{
+  "groups": [
+    {
+      "name": "Personalized gifts",
+      "slug": "personalized-gifts",
+      "description": "Custom keepsakes personalized with names, dates, and messages.",
+      "menu": {
+        "secondaryFacet": "recipient",
+        "secondaryHeading": "By recipient",
+        "featuredHandles": ["wreath-ornament", "bookmug-mug"]
+      },
+      "types": [
+        { "type": "ornament", "name": "Ornaments", "slug": "ornaments" },
+        { "type": "mug", "name": "Mugs", "slug": "mugs" },
+        { "type": "plaque", "name": "Plaques", "slug": "plaques" },
+        { "type": "light", "name": "Night Lights", "slug": "night-lights" },
+        { "type": "blanket", "name": "Blankets", "slug": "blankets" },
+        { "type": "sign", "name": "Wooden Signs", "slug": "wooden-signs" },
+        { "type": "keychain", "name": "Keychains", "slug": "keychains" },
+        { "type": "tumbler", "name": "Tumblers", "slug": "tumblers" }
+      ]
+    },
+    {
+      "name": "Apparel",
+      "slug": "apparel",
+      "description": "Printed everyday clothing in unisex sizes S to 3XL.",
+      "menu": {
+        "secondaryFacet": "occasion",
+        "secondaryHeading": "By occasion"
+      },
+      "types": [
+        { "type": "tshirt", "name": "T-Shirts", "slug": "t-shirts" },
+        { "type": "hoodie", "name": "Hoodies", "slug": "hoodies" },
+        { "type": "sweatshirt", "name": "Sweatshirts", "slug": "sweatshirts" }
+      ]
+    },
+    {
+      "name": "Home decor",
+      "slug": "home-decor",
+      "description": "Wall art and soft furnishings made to order.",
+      "menu": {
+        "secondaryFacet": "occasion",
+        "secondaryHeading": "By occasion",
+        "featuredHandles": ["anniv-canvas", "pillow-pillow"]
+      },
+      "types": [
+        { "type": "canvas", "name": "Canvas Prints", "slug": "canvas-prints" },
+        { "type": "poster", "name": "Posters", "slug": "posters" },
+        { "type": "pillow", "name": "Pillows", "slug": "pillows" }
+      ]
+    }
+  ]
+}

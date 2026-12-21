@@ -1,0 +1,14 @@
+{
+  "name": "@pod-store/tokens",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node check-contrast.mjs",
+    "typecheck": "node -e \"process.exit(0)\""
+  }
+}

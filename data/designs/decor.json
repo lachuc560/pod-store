@@ -1,0 +1,194 @@
+[
+  {
+    "uid": "botanical-olive-branch-study",
+    "title": "Olive Branch Botanical Study",
+    "pitch": "Minimalist black-ink olive branch centered on warm cream ground with fine border rule.",
+    "templates": ["poster", "canvas"],
+    "tags": {
+      "recipient": ["family", "couples", "her"],
+      "occasion": ["housewarming", "wedding"],
+      "interest": ["gardeners"],
+      "style": ["botanical"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "bauhaus-warm-arches",
+    "title": "Terracotta Sun and Arch Study",
+    "pitch": "Three overlapping geometric arches and a muted circle in warm clay and charcoal tones.",
+    "templates": ["poster", "canvas"],
+    "tags": {
+      "recipient": ["couples", "friends"],
+      "occasion": ["housewarming", "birthday"],
+      "interest": ["travel"],
+      "style": ["modern"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "lunar-phases-vertical",
+    "title": "Eight Phases of the Moon Chart",
+    "pitch": "Vertical sequence of eight clean lunar circles on deep slate with thin gold labels.",
+    "templates": ["poster"],
+    "tags": {
+      "recipient": ["her", "kids", "friends"],
+      "occasion": ["housewarming", "birthday"],
+      "interest": ["outdoors"],
+      "style": ["celestial"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "kitchen-herb-guide",
+    "title": "Fresh Kitchen Herbs Typographic Chart",
+    "pitch": "Clean two-column grid naming six culinary herbs with tiny leaf line icons.",
+    "templates": ["poster"],
+    "tags": {
+      "recipient": ["mom", "family", "parents"],
+      "occasion": ["housewarming", "mothers"],
+      "interest": ["cooks", "gardeners"],
+      "style": ["rustic"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "morning-espresso-ratio",
+    "title": "Brew Ratio Coffee Bar Print",
+    "pitch": "Minimal diagrammatic chart of pour-over and espresso ratios in crisp monochrome type.",
+    "templates": ["poster"],
+    "tags": {
+      "recipient": ["him", "couples", "friends"],
+      "occasion": ["housewarming", "birthday"],
+      "interest": ["coffee"],
+      "style": ["minimalist"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "mountain-contour-lines",
+    "title": "Alpine Ridge Topographic Lines",
+    "pitch": "Concentric topographic contour rings forming a gentle peak in slate ink on ivory.",
+    "templates": ["canvas"],
+    "tags": {
+      "recipient": ["him", "dad", "family"],
+      "occasion": ["housewarming", "fathers"],
+      "interest": ["camping", "outdoors"],
+      "style": ["minimalist"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "quiet-reading-corner",
+    "title": "Quiet Reading Corner Typographic Print",
+    "pitch": "Centered editorial serif quote about good books inside a thin double-line frame.",
+    "templates": ["poster"],
+    "tags": {
+      "recipient": ["her", "friends", "teachers"],
+      "occasion": ["housewarming", "birthday"],
+      "interest": ["books"],
+      "style": ["classic"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "vintage-compass-rose",
+    "title": "Cartographer Compass Rose Print",
+    "pitch": "Symmetrical sixteen-point compass rose line drawing with antique border ticks.",
+    "templates": ["canvas"],
+    "tags": {
+      "recipient": ["him", "couples", "parents"],
+      "occasion": ["anniversary", "housewarming"],
+      "interest": ["travel"],
+      "style": ["vintage"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "meadow-wildflower-stem",
+    "title": "Pressed Wildflower Stem Cushion",
+    "pitch": "Single fine-line meadow flower stem printed centrally on natural linen-toned ground.",
+    "templates": ["pillow"],
+    "tags": {
+      "recipient": ["mom", "grandparents", "her"],
+      "occasion": ["mothers", "housewarming"],
+      "interest": ["gardeners"],
+      "style": ["botanical"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "still-waters-psalm-print",
+    "title": "Peaceful Home Linen Typography",
+    "pitch": "Gentle serif blessing framed by a single hairline oval on warm ivory canvas.",
+    "templates": ["canvas"],
+    "tags": {
+      "recipient": ["family", "parents", "grandparents"],
+      "occasion": ["housewarming", "wedding"],
+      "interest": ["faith"],
+      "style": ["classic"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "sunburst-horizon-pillow",
+    "title": "Half Sunburst Horizon Throw Pillow",
+    "pitch": "Geometric half-circle sunburst with seven clean rays in muted ochre on cream.",
+    "templates": ["pillow"],
+    "tags": {
+      "recipient": ["kids", "family", "her"],
+      "occasion": ["baby", "housewarming"],
+      "interest": ["outdoors"],
+      "style": ["modern"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  },
+  {
+    "uid": "geometric-pine-stripe",
+    "title": "Nordic Pine Diamond Cushion",
+    "pitch": "Repeating row of three small geometric pine triangles inside a simple diamond frame.",
+    "templates": ["pillow"],
+    "tags": {
+      "recipient": ["family", "couples"],
+      "occasion": ["christmas", "housewarming"],
+      "interest": ["camping"],
+      "style": ["rustic"]
+    },
+    "art_image_paths": [],
+    "sample_values": null,
+    "overrides": null,
+    "status": "draft"
+  }
+]

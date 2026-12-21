@@ -1,0 +1,70 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.trigger {
+  min-width: var(--size-control-lg);
+  min-height: var(--size-control-lg);
+}
+
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.trigger[aria-expanded="true"] {
+  background-color: var(--color-interactive-selected-bg);
+  border-color: var(--color-interactive-selected-border);
+}
+
+/* Opens below the trigger, aligned to its right edge, so it never runs off a 320px phone. */
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-popover);
+  display: grid;
+  gap: var(--space-1);
+  min-width: max-content;
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-page);
+  box-shadow: var(--shadow-lg);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-md);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--color-surface-sunken);
+}
+
+.item:active {
+  background: var(--color-interactive-active-overlay);
+}
+
+.item:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}

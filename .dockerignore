@@ -1,0 +1,26 @@
+.git
+.gitignore
+node_modules
+**/node_modules
+.next
+**/.next
+.medusa
+**/.medusa
+logs
+uploads
+backups
+docs/screens
+.env
+**/.env
+**/.env.local
+**/.env.*.local
+infra/.env.prod
+infra/.env.prodlocal
+infra/.env.prod.*
+!infra/.env.prod.example
+*.tsbuildinfo
+.DS_Store
+
+# Preserve pre-built token CSS so Docker builds work without ux-ui-kit on the server
+!packages/tokens/dist
+!packages/tokens/dist/tokens.css

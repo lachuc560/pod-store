@@ -1,0 +1,47 @@
+import { model } from "@medusajs/framework/utils"
+
+export const FulfilRequest = model.define("fulfil_request", {
+  id: model.id({ prefix: "flreq" }).primaryKey(),
+  order_id: model.text().index("IDX_fulfil_request_order_id"),
+  supplier_code: model.text().index("IDX_fulfil_request_supplier"),
+  adapter_key: model.text(),
+  effective_adapter_key: model.text(),
+  mode: model.text().default("dry-run"),
+  ship_from_country: model.text(),
+  generation: model.number().default(1),
+  idempotency_key: model.text().unique(),
+  status: model.text().default("pending"),
+  claim_token: model.text().nullable(),
+  claimed_at: model.dateTime().nullable(),
+  supplier_reference: model.text().nullable(),
+  is_dry_run: model.boolean().default(true),
+  payload_json: model.json().nullable(),
+  payload_log_path: model.text().nullable(),
+  manual_export_csv_path: model.text().nullable(),
+  manual_bundle_dir: model.text().nullable(),
+  exported_at: model.dateTime().nullable(),
+  upload_confirmed_by: model.text().nullable(),
+  upload_confirmed_at: model.dateTime().nullable(),
+  review_approved_by: model.text().nullable(),
+  review_approved_at: model.dateTime().nullable(),
+  links_reissued_at: model.dateTime().nullable(),
+  tracking_carrier: model.text().nullable(),
+  tracking_number: model.text().nullable(),
+  tracking_url: model.text().nullable(),
+  shipped_at: model.dateTime().nullable(),
+  delivered_at: model.dateTime().nullable(),
+  shipped_email_sent_at: model.dateTime().nullable(),
+  last_polled_at: model.dateTime().nullable(),
+  error_message: model.text().nullable(),
+  attempt_count: model.number().default(0),
+  submitted_at: model.dateTime().nullable(),
+}).indexes([
+  { name: "IDX_fulfil_request_status", on: ["status"] },
+  {
+    name: "IDX_fulfil_request_order_supplier_origin_gen_unique",
+    on: ["order_id", "supplier_code", "ship_from_country", "generation"],
+    unique: true,
+  },
+])
+
+export default FulfilRequest

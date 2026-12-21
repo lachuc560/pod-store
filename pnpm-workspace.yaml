@@ -1,0 +1,14 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tools/*"
+
+allowBuilds:
+  '@medusajs/telemetry': false
+  '@swc/core': true
+  msgpackr-extract: true
+  protobufjs: false
+  sharp: true
+
+minimumReleaseAgeExclude:
+  - lucide-react@1.86.0

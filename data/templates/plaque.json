@@ -1,0 +1,46 @@
+{
+  "handle": "plaque",
+  "version": 1,
+  "name": "Clear Acrylic Keepsake Plaque",
+  "product_type": "plaque",
+  "category_path": "Personalized gifts/Plaques",
+  "print_area": {
+    "x": 10, "y": 10, "w": 80, "h": 80, "width_in": 5, "height_in": 7, "dpi": 300,
+    "sizes": {
+      "5 x 7 in": { "width_in": 5, "height_in": 7 },
+      "8 x 10 in": { "width_in": 8, "height_in": 10 }
+    }
+  },
+  "option_axes": [
+    { "name": "Size", "values": ["5 x 7 in", "8 x 10 in"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 29.95,
+    "option_deltas": {
+      "Size": { "5 x 7 in": 0, "8 x 10 in": 10 }
+    }
+  },
+  "size_chart": null,
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "name",
+        "type": "text",
+        "label": "Names",
+        "max": 24,
+        "required": true,
+        "layer": { "x": 50, "y": 72, "size": 5, "font": "serif", "color": "#2b2623", "maxWidth": 65 }
+      }
+    ]
+  }
+}

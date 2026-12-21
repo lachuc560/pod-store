@@ -1,0 +1,59 @@
+{
+  "handle": "tshirt",
+  "version": 1,
+  "name": "Classic Unisex T-Shirt",
+  "product_type": "tshirt",
+  "category_path": "Apparel/T-Shirts",
+  "print_area": { "x": 22, "y": 18, "w": 56, "h": 58, "width_in": 12, "height_in": 16, "dpi": 300 },
+  "option_axes": [
+    { "name": "Size", "values": ["S", "M", "L", "XL", "2XL", "3XL"] },
+    { "name": "Color", "values": ["Black", "White", "Heather Gray", "Navy", "Forest Green", "Sand"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 24.95,
+    "option_deltas": {
+      "Size": { "S": 0, "M": 0, "L": 0, "XL": 0, "2XL": 2, "3XL": 4 }
+    }
+  },
+  "size_chart": {
+    "unit": "in",
+    "columns": ["Size", "Chest Width", "Body Length", "Sleeve Length"],
+    "rows": [
+      { "size": "S", "chest_width": 18, "body_length": 28, "sleeve_length": 15.6 },
+      { "size": "M", "chest_width": 20, "body_length": 29, "sleeve_length": 17 },
+      { "size": "L", "chest_width": 22, "body_length": 30, "sleeve_length": 18.5 },
+      { "size": "XL", "chest_width": 24, "body_length": 31, "sleeve_length": 20 },
+      { "size": "2XL", "chest_width": 26, "body_length": 32, "sleeve_length": 21.5 },
+      { "size": "3XL", "chest_width": 28, "body_length": 33, "sleeve_length": 22.9 }
+    ]
+  },
+  "gallery": [
+    {
+      "url": "/img/tshirt-paw-blank.jpg",
+      "alt": "Unisex ring-spun cotton t-shirt showing crew neckline and print placement",
+      "kind": "detail"
+    }
+  ],
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "headline",
+        "type": "text",
+        "label": "Headline",
+        "max": 18,
+        "required": true,
+        "layer": { "x": 50, "y": 40, "size": 6, "font": "serif", "color": "#1f1f1f", "maxWidth": 36 }
+      }
+    ]
+  }
+}

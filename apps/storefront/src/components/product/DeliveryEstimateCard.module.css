@@ -1,0 +1,131 @@
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-sunken);
+}
+
+.deliverToRow,
+.reliabilityLine,
+.methodWindow,
+.stepLabel {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.summaryLine {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.leadText,
+.unavailable {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+
+.arrivalStrong,
+.methodName,
+.methodPrice,
+.stepDates {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.methodName,
+.methodPrice,
+.stepDates {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.sep {
+  color: var(--color-text-tertiary);
+}
+
+.methodList,
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.methodBtn,
+.step {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-page);
+}
+
+.methodBtn {
+  text-align: left;
+  min-height: var(--size-control-lg);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.methodBtn:hover {
+  border-color: var(--color-border-strong);
+}
+
+.methodBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.methodBtnActive {
+  border-color: var(--color-interactive-selected-border);
+  background: var(--color-interactive-selected-bg);
+}
+
+.methodHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.timelineWrap,
+.returnsEligibility {
+  border-top: 1px solid var(--color-border-default);
+  padding-top: var(--space-2);
+}
+
+.holiday,
+.returnsEligibility {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.holiday {
+  color: var(--color-text-primary);
+}
+
+.returnsEligibility {
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 520px) {
+  .methodList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 560px) {
+  .timeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

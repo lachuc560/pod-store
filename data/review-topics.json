@@ -1,0 +1,44 @@
+{
+  "topics": [
+    {
+      "slug": "print-quality",
+      "label": "Print quality",
+      "keywords": ["print", "printing", "sharp", "crisp", "vivid", "color", "colour", "colors", "colours", "clear", "detail", "detailed", "fade", "fading", "blurry", "resolution"]
+    },
+    {
+      "slug": "personalisation",
+      "label": "Personalization",
+      "keywords": ["name", "names", "date", "dates", "spelling", "spelled", "custom", "customised", "customized", "personalised", "personalized", "preview", "font", "lettering", "photo", "engraved", "engraving"]
+    },
+    {
+      "slug": "gift-worthy",
+      "label": "Gift reaction",
+      "keywords": ["gift", "present", "loved", "cried", "tears", "happy", "mom", "dad", "grandma", "grandpa", "husband", "wife", "partner", "family", "keepsake", "memorial", "anniversary", "christmas"]
+    },
+    {
+      "slug": "shipping-speed",
+      "label": "Shipping speed",
+      "keywords": ["shipping", "shipped", "delivery", "delivered", "arrived", "fast", "quick", "quickly", "on time", "early", "tracking", "parcel"]
+    },
+    {
+      "slug": "packaging",
+      "label": "Packaging",
+      "keywords": ["package", "packaging", "packed", "box", "boxed", "wrapped", "protected", "intact", "safe", "safely", "undamaged"]
+    },
+    {
+      "slug": "material-finish",
+      "label": "Material and finish",
+      "keywords": ["ceramic", "acrylic", "wood", "wooden", "fleece", "canvas", "ceramic", "glossy", "sturdy", "thick", "soft", "warm", "weight", "heavy", "material", "finish", "quality"]
+    },
+    {
+      "slug": "sizing-fit",
+      "label": "Sizing and fit",
+      "keywords": ["size", "sizing", "fit", "fits", "true to size", "small", "medium", "large", "oversized", "shrunk", "shrink", "comfortable", "comfy"]
+    },
+    {
+      "slug": "customer-support",
+      "label": "Customer support",
+      "keywords": ["support", "service", "helpful", "responsive", "reprint", "replacement", "refund", "resolved", "team"]
+    }
+  ]
+}

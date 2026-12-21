@@ -1,0 +1,53 @@
+{
+  "name": "backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "medusa develop -p 59000",
+    "start": "medusa start -p 59000",
+    "build": "medusa build",
+    "db:migrate": "medusa db:migrate",
+    "seed:admin": "medusa exec ./src/scripts/seed-admin.ts",
+    "seed:base": "medusa exec ./src/scripts/seed-base.ts",
+    "seed:checkout": "medusa exec ./src/scripts/seed-checkout.ts",
+    "search:reindex": "medusa exec ./src/scripts/search-reindex.ts",
+    "reviews:rebuild-aggregates": "medusa exec ./src/scripts/rebuild-review-aggregates.ts",
+    "reviews:backfill-topics": "medusa exec ./src/scripts/backfill-review-topics.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@medusajs/admin-sdk": "2.23.1",
+    "@medusajs/admin-shared": "2.23.1",
+    "@medusajs/cli": "2.23.1",
+    "@medusajs/cloud": "2.23.1",
+    "@medusajs/dashboard": "2.23.1",
+    "@medusajs/draft-order": "2.23.1",
+    "@medusajs/framework": "2.23.1",
+    "@medusajs/icons": "2.23.1",
+    "@medusajs/medusa": "2.23.1",
+    "@medusajs/ui": "4.3.1",
+    "@pod-store/personalizer": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2",
+    "@swc/core": "^1.15.0",
+    "csv-parse": "^7.0.3",
+    "ioredis": "6.1.0",
+    "multer": "^2.0.2",
+    "opentype.js": "^2.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.5",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/multer": "^2.0.0",
+    "@types/node": "^26.6.11",
+    "@types/opentype.js": "^1.3.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "ts-node": "^10.9.2",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

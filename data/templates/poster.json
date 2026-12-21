@@ -1,0 +1,36 @@
+{
+  "handle": "poster",
+  "version": 1,
+  "name": "Archival Matte Art Poster",
+  "product_type": "poster",
+  "category_path": "Home decor/Posters",
+  "print_area": {
+    "x": 8, "y": 8, "w": 84, "h": 84, "width_in": 18, "height_in": 24, "dpi": 300,
+    "sizes": {
+      "12 x 18 in": { "width_in": 12, "height_in": 18 },
+      "18 x 24 in": { "width_in": 18, "height_in": 24 },
+      "24 x 36 in": { "width_in": 24, "height_in": 36, "dpi": 200 }
+    }
+  },
+  "option_axes": [
+    { "name": "Size", "values": ["12 x 18 in", "18 x 24 in", "24 x 36 in"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 19.95,
+    "option_deltas": {
+      "Size": { "12 x 18 in": 0, "18 x 24 in": 8, "24 x 36 in": 18 }
+    }
+  },
+  "size_chart": null,
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": false,
+    "fonts": [
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": []
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "placeholder": true,
+  "currency": "USD",
+  "free_shipping_threshold": {
+    "amount": 75,
+    "currency": "USD",
+    "placeholder": true
+  },
+  "cutoff_hour": 14,
+  "ship_from_timezones": {
+    "US": "America/New_York",
+    "CA": "America/Toronto",
+    "GB": "Europe/London",
+    "AU": "Australia/Sydney",
+    "VN": "Asia/Ho_Chi_Minh"
+  },
+  "rates": {
+    "US": { "standard": 5.95, "premium": 12.95, "currency": "USD", "placeholder": true },
+    "CA": { "standard": 8.95, "premium": 16.95, "currency": "USD", "placeholder": true },
+    "GB": { "standard": 7.95, "premium": 15.95, "currency": "USD", "placeholder": true },
+    "AU": { "standard": 9.95, "premium": 18.95, "currency": "USD", "placeholder": true }
+  },
+  "methods": [
+    {
+      "code": "standard",
+      "name": "Standard Shipping",
+      "description": "Printed to order and shipped with tracking.",
+      "transit_delta_min": 0,
+      "transit_delta_max": 0,
+      "placeholder": true
+    },
+    {
+      "code": "premium",
+      "name": "Premium Shipping",
+      "description": "Priority carrier handling once printing finishes.",
+      "transit_delta_min": -1,
+      "transit_delta_max": -2,
+      "placeholder": true
+    }
+  ],
+  "transit_days": {
+    "US": {
+      "US": { "min": 3, "max": 6 },
+      "CA": { "min": 5, "max": 9 },
+      "GB": { "min": 7, "max": 12 },
+      "AU": { "min": 8, "max": 14 }
+    },
+    "VN": {
+      "US": { "min": 7, "max": 12 },
+      "CA": { "min": 8, "max": 14 },
+      "GB": { "min": 7, "max": 12 },
+      "AU": { "min": 6, "max": 11 }
+    },
+    "GB": {
+      "US": { "min": 6, "max": 10 },
+      "CA": { "min": 6, "max": 10 },
+      "GB": { "min": 2, "max": 5 },
+      "AU": { "min": 8, "max": 13 }
+    },
+    "CA": {
+      "US": { "min": 4, "max": 7 },
+      "CA": { "min": 2, "max": 5 },
+      "GB": { "min": 7, "max": 12 },
+      "AU": { "min": 8, "max": 14 }
+    },
+    "AU": {
+      "US": { "min": 7, "max": 12 },
+      "CA": { "min": 8, "max": 14 },
+      "GB": { "min": 8, "max": 14 },
+      "AU": { "min": 2, "max": 5 }
+    }
+  }
+}

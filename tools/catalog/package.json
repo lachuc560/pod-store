@@ -1,0 +1,16 @@
+{
+  "name": "@pod-store/catalog-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "convert:keepsake": "node ./convert-keepsake.mjs",
+    "validate": "node ./validate.mjs",
+    "import": "node ./import.mjs",
+    "import:live": "node ./import.mjs --live",
+    "test": "node --test ./test/*.test.mjs"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3"
+  }
+}

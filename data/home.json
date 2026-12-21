@@ -1,0 +1,43 @@
+{
+  "seasonalShortcuts": [
+    {
+      "productType": "ornament",
+      "label": "Ornaments",
+      "href": "/shop/ornament"
+    },
+    {
+      "productType": "mug",
+      "label": "Custom Mugs",
+      "href": "/shop/mug"
+    },
+    {
+      "productType": "blanket",
+      "label": "Blankets",
+      "href": "/shop/blanket"
+    }
+  ],
+  "themedBlocks": [
+    {
+      "id": "gifts-for-couples",
+      "title": "Gifts for couples",
+      "subtitle": "Song plaques, engraved night lights, and milestone canvas prints personalized with names and dates.",
+      "linkLabel": "Shop all gifts for couples",
+      "href": "/explore/couples",
+      "leadProductHandle": "plaque-plaque",
+      "tags": {
+        "recipient": ["couples"]
+      }
+    },
+    {
+      "id": "gifts-for-pet-people",
+      "title": "Gifts for pet people",
+      "subtitle": "Paw-print cushions, everyday keychains, and memorial keepsakes made to order for dog and cat owners.",
+      "linkLabel": "Shop all pet gifts",
+      "href": "/explore/pets",
+      "leadProductHandle": "pillow-pillow",
+      "tags": {
+        "recipient": ["pets"]
+      }
+    }
+  ]
+}

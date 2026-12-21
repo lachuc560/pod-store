@@ -1,0 +1,166 @@
+/* N20: Mobile-first compact cookie notice (<= 72px on phones).
+   On product, checkout, confirmation, and tracking pages, `.bannerWrapInline` sits
+   below the content flow and never overlaps primary purchasing controls. */
+
+.bannerWrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--pod-sticky-bar-offset, 0px);
+  z-index: var(--z-sticky);
+  background: var(--color-surface-card);
+  border-top: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-lg);
+  padding: 0;
+}
+
+.bannerWrapInline {
+  position: static;
+  width: 100%;
+  background: var(--color-surface-card);
+  border-top: 1px solid var(--color-border-default);
+  padding: 0 0 max(var(--pod-sticky-bar-offset, 0px), calc(var(--size-control-lg) + var(--space-8)));
+}
+
+.banner {
+  max-width: var(--container-max, 80rem);
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.copy {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.policyLink {
+  color: var(--color-text-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: var(--weight-semibold);
+}
+
+.policyLink:hover {
+  color: var(--color-text-link-hover);
+}
+
+.policyLink:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.btnSecondary,
+.btnPrimary {
+  min-height: var(--size-control-sm);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-button);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-micro), border-color var(--transition-micro);
+}
+
+.btnSecondary {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+}
+
+.btnSecondary:hover {
+  background: var(--color-surface-sunken);
+}
+
+.btnSecondary:active {
+  background: var(--color-interactive-active-overlay);
+}
+
+.btnPrimary {
+  border: 1px solid var(--color-button-primary-bg);
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+}
+
+.btnPrimary:hover {
+  background: var(--color-button-primary-bg-hover);
+  border-color: var(--color-button-primary-bg-hover);
+}
+
+.btnPrimary:active {
+  background: var(--color-button-primary-bg-active);
+  border-color: var(--color-button-primary-bg-active);
+}
+
+.btnSecondary:focus-visible,
+.btnPrimary:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+@media (min-width: 640px) {
+  .bannerWrap {
+    background: var(--color-surface-sunken);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .bannerWrapInline {
+    background: var(--color-surface-sunken);
+    padding: var(--space-3) var(--space-4)
+      max(var(--pod-sticky-bar-offset, 0px), calc(var(--size-control-lg) + var(--space-8)));
+  }
+
+  .banner {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-card);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .copy {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    white-space: normal;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .btnSecondary,
+  .btnPrimary {
+    min-height: var(--size-control-md);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+  }
+}
+
+@media (min-width: 990px) {
+  .bannerWrap {
+    bottom: 0;
+  }
+
+  .bannerWrapInline {
+    padding: var(--space-3) var(--space-4);
+  }
+}

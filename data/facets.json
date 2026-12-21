@@ -1,0 +1,52 @@
+{
+  "recipient": [
+    "family",
+    "couples",
+    "parents",
+    "her",
+    "grandparents",
+    "mom",
+    "him",
+    "kids",
+    "dad",
+    "teachers",
+    "friends",
+    "pets"
+  ],
+  "occasion": [
+    "christmas",
+    "housewarming",
+    "mothers",
+    "birthday",
+    "valentine",
+    "anniversary",
+    "wedding",
+    "baby",
+    "fathers",
+    "graduation",
+    "teacher",
+    "memorial"
+  ],
+  "interest": [
+    "gardeners",
+    "camping",
+    "faith",
+    "funny",
+    "books",
+    "cooks",
+    "travel",
+    "golf",
+    "outdoors",
+    "coffee"
+  ],
+  "style": [
+    "botanical",
+    "minimalist",
+    "rustic",
+    "modern",
+    "vintage",
+    "playful",
+    "celestial",
+    "classic"
+  ]
+}

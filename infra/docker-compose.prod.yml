@@ -1,0 +1,433 @@
+name: podstore-prod
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-hardening: &default-hardening
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging: *default-logging
+
+services:
+  postgres:
+    <<: *default-hardening
+    image: postgres:17.2-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    mem_limit: 1g
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-podstore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-podstore}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-podstore} -d ${POSTGRES_DB:-podstore}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    <<: *default-hardening
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - "200mb"
+      - --maxmemory-policy
+      - "noeviction"
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+  meilisearch:
+    <<: *default-hardening
+    image: getmeili/meilisearch:v1.12.8
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?MEILI_MASTER_KEY is required}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch_data:/meili_data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:7700/health | grep -q available"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend-server:
+    <<: *default-hardening
+    image: podstore-backend-server:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: apps/backend/Dockerfile
+      target: server
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/node/.config
+    # Heavy print rendering runs exclusively on backend-worker, keeping HTTP server memory bounded.
+    mem_limit: 1536m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      XDG_CONFIG_HOME: /tmp/.config
+      XDG_CACHE_HOME: /tmp/.cache
+      PORT: "59000"
+      MEDUSA_WORKER_MODE: server
+      MEDUSA_DISABLE_ADMIN: "false"
+      DOMAIN: ${DOMAIN:-localhost}
+      DATABASE_URL: postgres://${POSTGRES_USER:-podstore}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-podstore}?sslmode=${POSTGRES_SSLMODE:-disable}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_INDEX_KEY: ${MEILI_INDEX_KEY}
+      MEILI_SEARCH_KEY: ${MEILI_SEARCH_KEY}
+      STORE_NAME: ${STORE_NAME:-POD Store}
+      STORE_URL: ${STORE_URL:-${STOREFRONT_URL}}
+      STOREFRONT_URL: ${STOREFRONT_URL}
+      ADMIN_URL: ${ADMIN_URL:-}
+      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL}
+      STORE_CORS: ${STORE_CORS}
+      ADMIN_CORS: ${ADMIN_CORS}
+      AUTH_CORS: ${AUTH_CORS}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-}
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      REVIEW_TOKEN_SECRET: ${REVIEW_TOKEN_SECRET}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      ASSET_SIGNING_SECRET: ${ASSET_SIGNING_SECRET}
+      ASSET_SIGNING_SECRET_PREVIOUS: ${ASSET_SIGNING_SECRET_PREVIOUS:-}
+      FULFIL_SIGNING_SECRET: ${FULFIL_SIGNING_SECRET:-}
+      BFF_AUTH_SECRET: ${BFF_AUTH_SECRET}
+      MEDUSA_ADMIN_EMAIL: ${MEDUSA_ADMIN_EMAIL:-}
+      MEDUSA_ADMIN_PASSWORD: ${MEDUSA_ADMIN_PASSWORD:-}
+      MEDUSA_ADMIN_FIRST_NAME: ${MEDUSA_ADMIN_FIRST_NAME:-Store}
+      MEDUSA_ADMIN_LAST_NAME: ${MEDUSA_ADMIN_LAST_NAME:-Owner}
+      DEMO_CATALOG: ${DEMO_CATALOG:-0}
+      DEMO_DATA: ${DEMO_DATA:-0}
+      ALLOW_DRY_FULFIL: ${ALLOW_DRY_FULFIL:-0}
+      ALLOW_PLACEHOLDER_TAX: ${ALLOW_PLACEHOLDER_TAX:-0}
+      ALLOW_PLACEHOLDER_COSTS: ${ALLOW_PLACEHOLDER_COSTS:-0}
+      ALLOW_NO_LIVE_PAYMENTS: ${ALLOW_NO_LIVE_PAYMENTS:-0}
+      ALLOW_FILE_MAIL: ${ALLOW_FILE_MAIL:-0}
+      ALLOW_LOCAL_MANUAL_TEST_PAYMENT: ${ALLOW_LOCAL_MANUAL_TEST_PAYMENT:-0}
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
+      PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}
+      PAYPAL_SANDBOX: ${PAYPAL_SANDBOX:-false}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      PRIVATE_DATA_ROOT: /app/data/private
+      LOCAL_PRIVATE_UPLOAD_DIR: /app/data/private/uploads
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_FILE_URL: ${S3_FILE_URL:-}
+      S3_AUTH_METHOD: ${S3_AUTH_METHOD:-access-key}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+      S3_DISABLE_ACL: ${S3_DISABLE_ACL:-false}
+      S3_PREFIX: ${S3_PREFIX:-}
+      S3_DOWNLOAD_DURATION_SEC: ${S3_DOWNLOAD_DURATION_SEC:-900}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      FULFIL_SUBMISSIONS: ${FULFIL_SUBMISSIONS:-paused}
+      PUBLIC_ASSET_BASE_URL: ${PUBLIC_ASSET_BASE_URL:-}
+      MERCHIZE_API_BASE_URL: ${MERCHIZE_API_BASE_URL:-}
+      MERCHIZE_API_KEY: ${MERCHIZE_API_KEY:-}
+      MERCHIZE_ALLOW_UNVERIFIED: ${MERCHIZE_ALLOW_UNVERIFIED:-0}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      ERROR_REPORTER: ${ERROR_REPORTER:-none}
+      SKIP_WRITE_STOREFRONT_ENV: "1"
+    volumes:
+      - uploads_data:/app/apps/backend/uploads
+      - private_data:/app/data/private
+      - logs_data:/app/logs
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:59000/ready >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  backend-worker:
+    <<: *default-hardening
+    image: podstore-backend-worker:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: apps/backend/Dockerfile
+      target: worker
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/node/.config
+    # Heavy print rendering runs exclusively on backend-worker, keeping HTTP server memory bounded.
+    mem_limit: 1536m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      XDG_CONFIG_HOME: /tmp/.config
+      XDG_CACHE_HOME: /tmp/.cache
+      PORT: "59000"
+      MEDUSA_WORKER_MODE: worker
+      MEDUSA_DISABLE_ADMIN: "true"
+      DOMAIN: ${DOMAIN:-localhost}
+      DATABASE_URL: postgres://${POSTGRES_USER:-podstore}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-podstore}?sslmode=${POSTGRES_SSLMODE:-disable}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_INDEX_KEY: ${MEILI_INDEX_KEY}
+      MEILI_SEARCH_KEY: ${MEILI_SEARCH_KEY}
+      STORE_NAME: ${STORE_NAME:-POD Store}
+      STORE_URL: ${STORE_URL:-${STOREFRONT_URL}}
+      STOREFRONT_URL: ${STOREFRONT_URL}
+      ADMIN_URL: ${ADMIN_URL:-}
+      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL}
+      STORE_CORS: ${STORE_CORS}
+      ADMIN_CORS: ${ADMIN_CORS}
+      AUTH_CORS: ${AUTH_CORS}
+      ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-}
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      REVIEW_TOKEN_SECRET: ${REVIEW_TOKEN_SECRET}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      ASSET_SIGNING_SECRET: ${ASSET_SIGNING_SECRET}
+      ASSET_SIGNING_SECRET_PREVIOUS: ${ASSET_SIGNING_SECRET_PREVIOUS:-}
+      FULFIL_SIGNING_SECRET: ${FULFIL_SIGNING_SECRET:-}
+      BFF_AUTH_SECRET: ${BFF_AUTH_SECRET}
+      DEMO_CATALOG: ${DEMO_CATALOG:-0}
+      DEMO_DATA: ${DEMO_DATA:-0}
+      ALLOW_DRY_FULFIL: ${ALLOW_DRY_FULFIL:-0}
+      ALLOW_PLACEHOLDER_TAX: ${ALLOW_PLACEHOLDER_TAX:-0}
+      ALLOW_PLACEHOLDER_COSTS: ${ALLOW_PLACEHOLDER_COSTS:-0}
+      ALLOW_NO_LIVE_PAYMENTS: ${ALLOW_NO_LIVE_PAYMENTS:-0}
+      ALLOW_FILE_MAIL: ${ALLOW_FILE_MAIL:-0}
+      ALLOW_LOCAL_MANUAL_TEST_PAYMENT: ${ALLOW_LOCAL_MANUAL_TEST_PAYMENT:-0}
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
+      PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}
+      PAYPAL_SANDBOX: ${PAYPAL_SANDBOX:-false}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      PRIVATE_DATA_ROOT: /app/data/private
+      LOCAL_PRIVATE_UPLOAD_DIR: /app/data/private/uploads
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_FILE_URL: ${S3_FILE_URL:-}
+      S3_AUTH_METHOD: ${S3_AUTH_METHOD:-access-key}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+      S3_DISABLE_ACL: ${S3_DISABLE_ACL:-false}
+      S3_PREFIX: ${S3_PREFIX:-}
+      S3_DOWNLOAD_DURATION_SEC: ${S3_DOWNLOAD_DURATION_SEC:-900}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      FULFIL_SUBMISSIONS: ${FULFIL_SUBMISSIONS:-paused}
+      PUBLIC_ASSET_BASE_URL: ${PUBLIC_ASSET_BASE_URL:-}
+      MERCHIZE_API_BASE_URL: ${MERCHIZE_API_BASE_URL:-}
+      MERCHIZE_API_KEY: ${MERCHIZE_API_KEY:-}
+      MERCHIZE_ALLOW_UNVERIFIED: ${MERCHIZE_ALLOW_UNVERIFIED:-0}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      ERROR_REPORTER: ${ERROR_REPORTER:-none}
+    volumes:
+      - uploads_data:/app/apps/backend/uploads
+      - private_data:/app/data/private
+      - logs_data:/app/logs
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:59000/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  storefront:
+    <<: *default-hardening
+    image: podstore-storefront:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL:-}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_STORE_NAME: ${STORE_NAME:-POD Store}
+        NEXT_PUBLIC_STORE_URL: ${STOREFRONT_URL:-}
+        NEXT_PUBLIC_MEDIA_BASE_URL: ${NEXT_PUBLIC_MEDIA_BASE_URL:-}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/apps/storefront/.next/cache
+    mem_limit: 512m
+    depends_on:
+      backend-server:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      # Caddy compresses the whole stream; see next.config.ts
+      NEXT_COMPRESS: "0"
+      PORT: "58000"
+      HOSTNAME: "0.0.0.0"
+      MEDUSA_BACKEND_URL: http://backend-server:59000
+      MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY}
+      STORE_NAME: ${STORE_NAME:-POD Store}
+      STORE_URL: ${STORE_URL:-${STOREFRONT_URL}}
+      STOREFRONT_URL: ${STOREFRONT_URL}
+      ADMIN_URL: ${ADMIN_URL:-}
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL}
+      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY}
+      NEXT_PUBLIC_STORE_NAME: ${STORE_NAME:-POD Store}
+      NEXT_PUBLIC_STORE_URL: ${STOREFRONT_URL}
+      NEXT_PUBLIC_MEDIA_BASE_URL: ${NEXT_PUBLIC_MEDIA_BASE_URL:-}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      BFF_AUTH_SECRET: ${BFF_AUTH_SECRET}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-}
+      DEMO_CATALOG: ${DEMO_CATALOG:-0}
+      DEMO_DATA: ${DEMO_DATA:-0}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      ERROR_REPORTER: ${ERROR_REPORTER:-none}
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:58000/ready >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+  caddy:
+    <<: *default-hardening
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    depends_on:
+      storefront:
+        condition: service_healthy
+      backend-server:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-admin.localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-ops@example.com}
+      CADDY_ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-0.0.0.0/32}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2019/config/ >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  meilisearch_data:
+  uploads_data:
+  private_data:
+  logs_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "description": "Order-line supply-source routing rules. Evaluated in order against eligible active sources from active suppliers supporting the destination country.",
+  "rules": [
+    {
+      "id": "domestic-priority",
+      "description": "Prefer active sources shipping from the destination country among top-priority (priority 1) sources, breaking ties by lowest cost.",
+      "match": {
+        "ship_from_equals_destination": true,
+        "max_priority": 1
+      },
+      "sort": [
+        "priority_asc",
+        "cost_minor_asc",
+        "supplier_code_asc",
+        "ship_from_asc"
+      ]
+    },
+    {
+      "id": "priority-fallback",
+      "description": "Fall back to all eligible active sources ordered by priority, domestic match, and lowest cost.",
+      "match": {},
+      "sort": [
+        "priority_asc",
+        "domestic_desc",
+        "cost_minor_asc",
+        "supplier_code_asc",
+        "ship_from_asc"
+      ]
+    }
+  ]
+}

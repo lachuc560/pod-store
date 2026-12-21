@@ -1,0 +1,24 @@
+{
+  "placeholder": true,
+  "note": "Placeholder US sales tax rate table for development and test checkout. Replace with verified nexus and tax provider configuration before live sales.",
+  "regions": [
+    {
+      "country_code": "us",
+      "default_rate": {
+        "name": "Estimated US Sales Tax (Placeholder)",
+        "code": "US-EST-PLACEHOLDER",
+        "rate": 6.5,
+        "placeholder": true
+      },
+      "provinces": [
+        { "province_code": "us-ca", "name": "California Sales Tax (Placeholder)", "code": "US-CA-PLACEHOLDER", "rate": 8.25, "placeholder": true },
+        { "province_code": "us-ny", "name": "New York Sales Tax (Placeholder)", "code": "US-NY-PLACEHOLDER", "rate": 8.0, "placeholder": true },
+        { "province_code": "us-tx", "name": "Texas Sales Tax (Placeholder)", "code": "US-TX-PLACEHOLDER", "rate": 6.25, "placeholder": true },
+        { "province_code": "us-fl", "name": "Florida Sales Tax (Placeholder)", "code": "US-FL-PLACEHOLDER", "rate": 6.0, "placeholder": true },
+        { "province_code": "us-wa", "name": "Washington Sales Tax (Placeholder)", "code": "US-WA-PLACEHOLDER", "rate": 6.5, "placeholder": true },
+        { "province_code": "us-or", "name": "Oregon Sales Tax (Placeholder)", "code": "US-OR-PLACEHOLDER", "rate": 0, "placeholder": true },
+        { "province_code": "us-de", "name": "Delaware Sales Tax (Placeholder)", "code": "US-DE-PLACEHOLDER", "rate": 0, "placeholder": true }
+      ]
+    }
+  ]
+}

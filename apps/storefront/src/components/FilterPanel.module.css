@@ -1,0 +1,111 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.group:last-child {
+  border-bottom: none;
+  padding-bottom: var(--space-0);
+}
+
+.groupTitle {
+  margin: var(--space-0);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.optionList {
+  list-style: none;
+  margin: var(--space-0);
+  padding: var(--space-0);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.optionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-control-sm);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-micro), border-color var(--transition-micro),
+    color var(--transition-micro);
+}
+
+.optionBtn:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+.optionBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.optionSelected {
+  background-color: var(--color-interactive-selected-bg);
+  border-color: var(--color-interactive-selected-border);
+  color: var(--color-text-link);
+  font-weight: var(--weight-semibold);
+}
+
+.optionLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-checkbox);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-page);
+  color: var(--color-text-on-action);
+  flex-shrink: 0;
+}
+
+.checkboxChecked {
+  background-color: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+}
+
+.optionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.optionSelected .count {
+  color: var(--color-text-link);
+}

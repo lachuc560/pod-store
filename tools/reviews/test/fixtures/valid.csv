@@ -1,0 +1,5 @@
+design_uid,template,rating,title,body,author_name,date,source,external_id,source_url,order_ref,photo
+garden,mug,5,Beautiful print quality,"The wildflowers and grandchildren names came out sharp and vibrant. Arrived well packed.",Sarah Jenkins,2026-11-18,Etsy,etsy-rev-101,https://example.test/reviews/101,ETSY-1001,sample-photo.png
+garden,ornament,5,Matching ornament too,"Bought the ornament in the same order and it matched the mug perfectly.",Sarah Jenkins,2026-11-18,Etsy,etsy-rev-102,https://example.test/reviews/102,ETSY-1001,
+garden,mug,4,Lovely gift for mom,"Nice ceramic weight and clean lettering. Delivery was right on time for her birthday.",David Miller,2026-11-22,Etsy,etsy-rev-103,,ETSY-1002,
+wreath,ornament,5,Heirloom ornament,"Our family name looks crisp on the glossy ceramic ornament. Ready for the tree.",Claire Dawson,2026-11-25,ShopArchive,archive-rev-205,https://example.test/reviews/205,,

@@ -1,0 +1,47 @@
+{
+  "handle": "light",
+  "version": 1,
+  "name": "Warm LED Acrylic Night Light",
+  "product_type": "light",
+  "category_path": "Personalized gifts/Night Lights",
+  "print_area": {
+    "x": 15, "y": 12, "w": 70, "h": 68, "width_in": 6, "height_in": 6, "dpi": 300,
+    "shape": "long-side",
+    "sizes": {
+      "Standard 6 in": { "width_in": 6, "height_in": 6 },
+      "Large 8 in": { "width_in": 8, "height_in": 8 }
+    }
+  },
+  "option_axes": [
+    { "name": "Size", "values": ["Standard 6 in", "Large 8 in"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 39.95,
+    "option_deltas": {
+      "Size": { "Standard 6 in": 0, "Large 8 in": 8 }
+    }
+  },
+  "size_chart": null,
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "name",
+        "type": "text",
+        "label": "Name",
+        "max": 18,
+        "required": true,
+        "layer": { "x": 50, "y": 62, "size": 6, "font": "script", "color": "#fff8e7", "maxWidth": 55 }
+      }
+    ]
+  }
+}

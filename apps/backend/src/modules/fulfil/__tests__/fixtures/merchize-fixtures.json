@@ -1,0 +1,39 @@
+{
+  "submitResponse": {
+    "success": true,
+    "data": {
+      "code": "MZ-ORD-20261203-0001",
+      "status": "pending",
+      "fulfillment_status": "pending"
+    }
+  },
+  "statusInProductionResponse": {
+    "success": true,
+    "data": {
+      "code": "MZ-ORD-20261203-0001",
+      "fulfillment_status": "processing"
+    }
+  },
+  "statusShippedResponse": {
+    "success": true,
+    "data": {
+      "code": "MZ-ORD-20261203-0001",
+      "fulfillment_status": "shipped",
+      "shipped_at": "2026-12-05T14:20:00Z",
+      "tracking": {
+        "carrier": "USPS",
+        "number": "9400111899223344556677",
+        "url": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111899223344556677"
+      }
+    }
+  },
+  "cancelResponse": {
+    "success": true,
+    "message": "Order cancelled prior to production",
+    "data": {
+      "code": "MZ-ORD-20261203-0001",
+      "status": "cancelled",
+      "cancelled": true
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+	email {$ACME_EMAIL:ops@example.com}
+	servers {
+		protocols h1 h2
+	}
+}
+
+(security_headers) {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(self \"https://js.stripe.com\" \"https://pay.google.com\")"
+		?Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+}
+
+# Single trust chain (Item 7 / N05, N16): Caddy ALWAYS overwrites X-Forwarded-For with the
+# direct peer address (never appending a client-supplied value) and strips any external
+# X-BFF-Auth header so only the storefront BFF can sign forwarded shopper addresses.
+(proxy_headers) {
+	header_up X-Forwarded-For {remote_host}
+	header_up X-Real-IP {remote_host}
+	header_up -X-BFF-Auth
+}
+
+{$DOMAIN:localhost} {
+	# One gzip stream for the whole page; the storefront runs with NEXT_COMPRESS=0 so this
+	# halves streamed HTML (Next compressed each streamed piece separately). Level 9 keeps
+	# JS as small as Next's own gzip. Lighthouse measures through the same setting.
+	encode {
+		gzip 9
+	}
+	import security_headers
+
+	# Customer photo upload limit (25 MB envelope around 20 MB image limit) — storefront BFF only
+	@uploads {
+		path /api/uploads /api/uploads/*
+	}
+	handle @uploads {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy storefront:58000 {
+			import proxy_headers
+		}
+	}
+
+	# Explicit payment provider webhook endpoints only (1 MB)
+	@webhooks {
+		path /webhooks/stripe /webhooks/paypal
+	}
+	handle @webhooks {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy backend-server:59000 {
+			import proxy_headers
+		}
+	}
+
+	# Backend health and readiness endpoints exposed for uptime monitoring
+	handle /backend/health {
+		rewrite * /health
+		reverse_proxy backend-server:59000 {
+			import proxy_headers
+		}
+	}
+	# /ready answers only {ok, status, checks:{db,redis,search}} booleans; details go to the backend log
+	handle /backend/ready {
+		rewrite * /ready
+		reverse_proxy backend-server:59000 {
+			import proxy_headers
+		}
+	}
+
+	# N16: Admin stays on the dedicated admin host only; public host refuses admin paths
+	@admin_paths {
+		path /app /app/* /admin /admin/* /auth/user/*
+	}
+	handle @admin_paths {
+		respond "Forbidden" 403
+	}
+
+	# N16: Backend /store/* endpoints are never exposed directly on the public host.
+	# Shopper traffic must enter through the storefront BFF (/api/*).
+	@blocked_store {
+		path /store /store/*
+	}
+	handle @blocked_store {
+		respond "Forbidden" 403
+	}
+
+	# Signed fulfilment print assets and static media files only
+	@backend_assets {
+		path /fulfil/* /static/*
+	}
+	handle @backend_assets {
+		request_body {
+			max_size 2MB
+		}
+		reverse_proxy backend-server:59000 {
+			import proxy_headers
+		}
+	}
+
+	# Default: Next.js storefront (2 MB request body limit)
+	handle {
+		request_body {
+			max_size 2MB
+		}
+		reverse_proxy storefront:58000 {
+			import proxy_headers
+		}
+	}
+}
+
+# F21: Admin hostname applies ADMIN_ALLOW_IPS matcher strictly.
+# When ADMIN_ALLOW_IPS is empty in production, CADDY_ADMIN_ALLOW_IPS is 0.0.0.0/32 and every client gets 403.
+{$ADMIN_DOMAIN:admin.localhost} {
+	# One gzip stream for the whole page; the storefront runs with NEXT_COMPRESS=0 so this
+	# halves streamed HTML (Next compressed each streamed piece separately). Level 9 keeps
+	# JS as small as Next's own gzip. Lighthouse measures through the same setting.
+	encode {
+		gzip 9
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	@admin_host_allowed remote_ip {$CADDY_ADMIN_ALLOW_IPS:0.0.0.0/32}
+	handle @admin_host_allowed {
+		@admin_only {
+			path /app /app/* /admin /admin/* /auth/* /health /ready
+		}
+		handle @admin_only {
+			request_body {
+				max_size 10MB
+			}
+			reverse_proxy backend-server:59000 {
+				import proxy_headers
+			}
+		}
+
+		handle {
+			respond "Not Found" 404
+		}
+	}
+
+	handle {
+		respond "Forbidden" 403
+	}
+}

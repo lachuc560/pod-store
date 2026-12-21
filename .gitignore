@@ -1,0 +1,20 @@
+node_modules
+.env
+.env.local
+.env.*.local
+.env.prod
+/backups/
+.next
+.medusa
+dist
+/apps/backend/uploads/
+.DS_Store
+*.tsbuildinfo
+
+# Dev private uploads (outside the medusa develop watcher)
+apps/backend/private/
+.next-*
+test-results-payments
+test-results
+*.save
+/logs/

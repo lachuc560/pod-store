@@ -1,0 +1,4977 @@
+[
+  {
+    "uid": "wreath",
+    "title": "Family Name Wreath Ceramic Ornament",
+    "pitch": "A round ceramic ornament with a watercolor eucalyptus and berry wreath. Type your family name and a short line, and watch the preview change.",
+    "templates": [
+      "ornament"
+    ],
+    "price": 12.95,
+    "compare_at_price": 16.95,
+    "tags": {
+      "recipient": [
+        "family",
+        "couples",
+        "parents"
+      ],
+      "occasion": [
+        "christmas",
+        "housewarming"
+      ],
+      "interest": [],
+      "style": [
+        "botanical",
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/ornament-wreath.jpg",
+      "img/ornament-wreath-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "The Parkers",
+      "line": "Est. 2027"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/ornament-wreath-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 16,
+          "y": 17.8,
+          "w": 67,
+          "h": 67.5
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Family name",
+          "max": 14,
+          "placeholder": "The Parkers",
+          "layer": {
+            "x": 49.6,
+            "y": 51,
+            "size": 7.5,
+            "maxWidth": 36,
+            "fontFrom": "font",
+            "colorFrom": "ink"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Year or short line",
+          "max": 16,
+          "required": false,
+          "placeholder": "Est. 2027",
+          "layer": {
+            "x": 49.6,
+            "y": 60,
+            "size": 3,
+            "font": "serif",
+            "maxWidth": 28,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "font",
+          "type": "list",
+          "label": "Lettering",
+          "options": [
+            {
+              "label": "Script",
+              "value": "script"
+            },
+            {
+              "label": "Classic serif",
+              "value": "serif"
+            },
+            {
+              "label": "Handwritten",
+              "value": "hand"
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Berry",
+              "value": "#8c2f39"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "garden",
+    "title": "Grandma's Garden Name Mug",
+    "pitch": "A white ceramic mug with three watercolor wildflowers, one for each name you type. Change the headline to Nana, Mom or anything you like.",
+    "templates": [
+      "mug"
+    ],
+    "price": 19.95,
+    "compare_at_price": 24.95,
+    "tags": {
+      "recipient": [
+        "her",
+        "grandparents",
+        "parents",
+        "mom"
+      ],
+      "occasion": [
+        "mothers",
+        "birthday",
+        "christmas"
+      ],
+      "interest": [
+        "gardeners"
+      ],
+      "style": [
+        "botanical"
+      ]
+    },
+    "art_image_paths": [
+      "img/garden-sales.jpg",
+      "img/mug-garden-blank.jpg"
+    ],
+    "sample_values": {
+      "heading": "Grandma's Garden",
+      "flower1": "Emma",
+      "flower2": "Noah",
+      "flower3": "Lily"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/mug-garden-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": -69.95,
+          "y": 20.08,
+          "w": 151.93,
+          "h": 62.56
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "heading",
+          "type": "text",
+          "label": "Headline",
+          "max": 20,
+          "placeholder": "Grandma's Garden",
+          "layer": {
+            "x": 43.5,
+            "y": 31,
+            "size": 6.5,
+            "font": "script",
+            "maxWidth": 46,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "flower1",
+          "type": "text",
+          "label": "Name under the pink flower",
+          "max": 9,
+          "placeholder": "Emma",
+          "layer": {
+            "x": 29,
+            "y": 71.5,
+            "size": 3.6,
+            "font": "hand",
+            "maxWidth": 14,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "flower2",
+          "type": "text",
+          "label": "Name under the yellow flower",
+          "max": 9,
+          "placeholder": "Noah",
+          "layer": {
+            "x": 44.5,
+            "y": 71.5,
+            "size": 3.6,
+            "font": "hand",
+            "maxWidth": 14,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "flower3",
+          "type": "text",
+          "label": "Name under the blue flower",
+          "max": 9,
+          "placeholder": "Lily",
+          "layer": {
+            "x": 59.5,
+            "y": 71.5,
+            "size": 3.6,
+            "font": "hand",
+            "maxWidth": 14,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "plaque",
+    "title": "Our Song Couple Acrylic Plaque",
+    "pitch": "A clear acrylic plaque with a line drawing of a couple dancing. Add your song, your names and your date.",
+    "templates": [
+      "plaque"
+    ],
+    "price": 29.95,
+    "compare_at_price": 39.95,
+    "tags": {
+      "recipient": [
+        "couples",
+        "her",
+        "him"
+      ],
+      "occasion": [
+        "valentine",
+        "anniversary",
+        "wedding"
+      ],
+      "interest": [],
+      "style": [
+        "modern"
+      ]
+    },
+    "art_image_paths": [
+      "img/plaque-sales.jpg",
+      "img/plaque-song-blank.jpg"
+    ],
+    "sample_values": {
+      "song": "Our Song",
+      "names": "Emma & Jack",
+      "date": "06.12.2021"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/plaque-song-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 21.0,
+          "y": 9.0,
+          "w": 57.0,
+          "h": 74.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "song",
+          "type": "text",
+          "label": "Song or headline",
+          "max": 18,
+          "placeholder": "Our Song",
+          "layer": {
+            "x": 50,
+            "y": 58,
+            "size": 6,
+            "font": "script",
+            "maxWidth": 44,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 22,
+          "placeholder": "Emma & Jack",
+          "layer": {
+            "x": 50,
+            "y": 66,
+            "size": 3.2,
+            "font": "serif",
+            "maxWidth": 44,
+            "tracking": 0.12,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "label": "Date",
+          "max": 14,
+          "placeholder": "06.12.2021",
+          "layer": {
+            "x": 50,
+            "y": 72,
+            "size": 2.6,
+            "font": "sans",
+            "maxWidth": 40,
+            "tracking": 0.14,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#1f1c1a"
+            },
+            {
+              "label": "Berry",
+              "value": "#8c2f39"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "light",
+    "title": "Moon and Stars Name Night Light",
+    "pitch": "An acrylic night light engraved with a moon and stars, glowing warm white from its wooden base. Add a name and a short line.",
+    "templates": [
+      "light"
+    ],
+    "price": 39.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "kids"
+      ],
+      "occasion": [
+        "baby",
+        "birthday",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "celestial"
+      ]
+    },
+    "art_image_paths": [
+      "img/light-sales.jpg",
+      "img/light-moon-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Olivia",
+      "line": "Born 03.14.26"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/light-moon-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 22.0,
+          "y": 7.0,
+          "w": 54.0,
+          "h": 70.0
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 12,
+          "placeholder": "Olivia",
+          "layer": {
+            "x": 50,
+            "y": 47,
+            "size": 9,
+            "maxWidth": 42,
+            "fontFrom": "font",
+            "color": "#fff3d2"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Short line",
+          "max": 20,
+          "placeholder": "Born 03.14.26",
+          "layer": {
+            "x": 50,
+            "y": 58,
+            "size": 3,
+            "font": "sans",
+            "maxWidth": 40,
+            "tracking": 0.14,
+            "upper": true,
+            "color": "#ffe9b8"
+          },
+          "required": false
+        },
+        {
+          "id": "font",
+          "type": "list",
+          "label": "Lettering",
+          "options": [
+            {
+              "label": "Script",
+              "value": "script"
+            },
+            {
+              "label": "Handwritten",
+              "value": "hand"
+            },
+            {
+              "label": "Classic serif",
+              "value": "serif"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "blanket",
+    "title": "Little Hearts Family Name Fleece Blanket",
+    "pitch": "A soft cream fleece blanket with a border of little hearts. Add a headline, the names and a short line.",
+    "templates": [
+      "blanket"
+    ],
+    "price": 49.95,
+    "compare_at_price": 59.95,
+    "tags": {
+      "recipient": [
+        "her",
+        "grandparents",
+        "parents",
+        "family",
+        "mom"
+      ],
+      "occasion": [
+        "mothers",
+        "christmas",
+        "valentine"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/blanket-sales.jpg",
+      "img/blanket-hearts-blank.jpg"
+    ],
+    "sample_values": {
+      "heading": "Nana's Crew",
+      "names": "Emma, Noah, Lily & Jack",
+      "line": "Est. 2015"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/blanket-hearts-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 9.0,
+          "y": 5.0,
+          "w": 81.0,
+          "h": 90.0
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "heading",
+          "type": "text",
+          "label": "Headline",
+          "max": 16,
+          "placeholder": "Nana's Crew",
+          "layer": {
+            "x": 49.5,
+            "y": 38,
+            "size": 9,
+            "font": "script",
+            "maxWidth": 58,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 34,
+          "placeholder": "Emma, Noah, Lily & Jack",
+          "layer": {
+            "x": 49.5,
+            "y": 52,
+            "size": 4.2,
+            "font": "hand",
+            "maxWidth": 60,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Short line",
+          "max": 22,
+          "placeholder": "Est. 2015",
+          "layer": {
+            "x": 49.5,
+            "y": 62,
+            "size": 2.8,
+            "font": "serif",
+            "maxWidth": 50,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Berry",
+              "value": "#a3283b"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "canvas",
+    "title": "The Night We Met Moon Canvas",
+    "pitch": "A square canvas with a full moon over a navy night sky. Add your line, your date and the place.",
+    "templates": [
+      "canvas"
+    ],
+    "price": 39.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "couples",
+        "her",
+        "him"
+      ],
+      "occasion": [
+        "anniversary",
+        "valentine",
+        "wedding"
+      ],
+      "interest": [],
+      "style": [
+        "celestial",
+        "minimalist"
+      ]
+    },
+    "art_image_paths": [
+      "img/canvas-sales.jpg",
+      "img/canvas-moon-blank.jpg"
+    ],
+    "sample_values": {
+      "line": "The night we met",
+      "date": "06.12.2021",
+      "place": "Brooklyn, New York"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/canvas-moon-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 15.0,
+          "y": 7.0,
+          "w": 72.0,
+          "h": 69.0
+        }
+      },
+      "fields": {
+        "names": null
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Your line",
+          "max": 22,
+          "placeholder": "The night we met",
+          "layer": {
+            "x": 51,
+            "y": 58,
+            "size": 6,
+            "font": "script",
+            "maxWidth": 60,
+            "color": "#f6f1e4"
+          }
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "label": "Date",
+          "max": 14,
+          "placeholder": "06.12.2021",
+          "layer": {
+            "x": 51,
+            "y": 66,
+            "size": 3,
+            "font": "sans",
+            "maxWidth": 50,
+            "tracking": 0.18,
+            "upper": true,
+            "color": "#e6dfcf"
+          }
+        },
+        {
+          "id": "place",
+          "type": "text",
+          "label": "Place",
+          "max": 24,
+          "placeholder": "Brooklyn, New York",
+          "layer": {
+            "x": 51,
+            "y": 71,
+            "size": 2.4,
+            "font": "sans",
+            "maxWidth": 54,
+            "tracking": 0.14,
+            "upper": true,
+            "color": "#cfc8b8"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "sign",
+    "title": "Eucalyptus Family Name Wooden Door Sign",
+    "pitch": "A round wooden door sign with painted eucalyptus. Add a greeting, your family name and a short line.",
+    "templates": [
+      "sign"
+    ],
+    "price": 32.95,
+    "compare_at_price": 42.95,
+    "tags": {
+      "recipient": [
+        "family",
+        "couples",
+        "parents"
+      ],
+      "occasion": [
+        "housewarming",
+        "wedding",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "botanical",
+        "rustic"
+      ]
+    },
+    "art_image_paths": [
+      "img/sign-sales.jpg",
+      "img/sign-eucalyptus-blank.jpg"
+    ],
+    "sample_values": {
+      "greeting": "Welcome to",
+      "name": "The Hendersons",
+      "line": "Est. 2019"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/sign-eucalyptus-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 15.0,
+          "y": 19.0,
+          "w": 68.0,
+          "h": 68.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "greeting",
+          "type": "text",
+          "label": "Greeting",
+          "max": 16,
+          "placeholder": "Welcome to",
+          "layer": {
+            "x": 49.5,
+            "y": 44,
+            "size": 2.8,
+            "font": "sans",
+            "maxWidth": 40,
+            "tracking": 0.16,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Family name",
+          "max": 16,
+          "placeholder": "The Hendersons",
+          "layer": {
+            "x": 49.5,
+            "y": 52.5,
+            "size": 8,
+            "font": "script",
+            "maxWidth": 56,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Short line",
+          "max": 16,
+          "placeholder": "Est. 2019",
+          "layer": {
+            "x": 49.5,
+            "y": 61,
+            "size": 2.8,
+            "font": "serif",
+            "maxWidth": 40,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Walnut",
+              "value": "#3a2a1c"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Ink black",
+              "value": "#1f1c1a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "keychain",
+    "title": "Drive Safe Engraved Steel Keychain",
+    "pitch": "A brushed steel keychain engraved with your words, for a new driver, a dad or a partner.",
+    "templates": [
+      "keychain"
+    ],
+    "price": 14.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "him",
+        "parents",
+        "dad"
+      ],
+      "occasion": [
+        "fathers",
+        "birthday",
+        "graduation"
+      ],
+      "interest": [],
+      "style": [
+        "minimalist"
+      ]
+    },
+    "art_image_paths": [
+      "img/keychain-sales.jpg",
+      "img/keychain-tag-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Drive safe",
+      "mid1": "I need you here",
+      "mid2": "with me",
+      "sign": "Love, Mia"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/keychain-tag-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 32.0,
+          "y": 32.0,
+          "w": 36.0,
+          "h": 62.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "First line",
+          "max": 12,
+          "placeholder": "Drive safe",
+          "layer": {
+            "x": 49.8,
+            "y": 49,
+            "size": 5.2,
+            "font": "script",
+            "maxWidth": 29,
+            "color": "#3a3a3a"
+          }
+        },
+        {
+          "id": "mid1",
+          "type": "text",
+          "label": "Second line",
+          "max": 18,
+          "placeholder": "I need you here",
+          "layer": {
+            "x": 49.8,
+            "y": 58,
+            "size": 2.4,
+            "font": "sans",
+            "maxWidth": 29,
+            "tracking": 0.08,
+            "upper": true,
+            "color": "#444444"
+          },
+          "required": false
+        },
+        {
+          "id": "mid2",
+          "type": "text",
+          "label": "Third line",
+          "max": 18,
+          "placeholder": "with me",
+          "layer": {
+            "x": 49.8,
+            "y": 63,
+            "size": 2.4,
+            "font": "sans",
+            "maxWidth": 29,
+            "tracking": 0.08,
+            "upper": true,
+            "color": "#444444"
+          },
+          "required": false
+        },
+        {
+          "id": "sign",
+          "type": "text",
+          "label": "Sign-off",
+          "max": 14,
+          "placeholder": "Love, Mia",
+          "layer": {
+            "x": 49.8,
+            "y": 73,
+            "size": 3.6,
+            "font": "hand",
+            "maxWidth": 29,
+            "color": "#3a3a3a"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "tumbler",
+    "title": "Teacher Name Skinny Tumbler",
+    "pitch": "A white steel tumbler with a ring of apples and pencils. Add the teacher's name and a short line.",
+    "templates": [
+      "tumbler"
+    ],
+    "price": 27.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "her",
+        "teachers",
+        "friends"
+      ],
+      "occasion": [
+        "teacher",
+        "christmas",
+        "birthday"
+      ],
+      "interest": [],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/tumbler-sales.jpg",
+      "img/tumbler-teacher-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Ms. Carter",
+      "line": "Room 12"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/tumbler-teacher-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 14.44,
+          "y": 27,
+          "w": 70.32,
+          "h": 62
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 12,
+          "placeholder": "Ms. Carter",
+          "layer": {
+            "x": 50,
+            "y": 53,
+            "size": 4.4,
+            "font": "script",
+            "maxWidth": 18,
+            "colorFrom": "ink"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Short line",
+          "max": 16,
+          "placeholder": "Room 12",
+          "layer": {
+            "x": 50,
+            "y": 61,
+            "size": 1.8,
+            "font": "sans",
+            "maxWidth": 17,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Apple red",
+              "value": "#b3262f"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "tshirt",
+    "title": "Dog Dad Paw Print T-Shirt",
+    "pitch": "A soft heather gray tee with a paw print. Add your headline, the year and the dogs' names.",
+    "templates": [
+      "tshirt"
+    ],
+    "price": 24.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "him",
+        "pets",
+        "parents",
+        "dad"
+      ],
+      "occasion": [
+        "fathers",
+        "birthday"
+      ],
+      "interest": [],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/tshirt-sales.jpg",
+      "img/tshirt-paw-blank.jpg"
+    ],
+    "sample_values": {
+      "headline": "Dog Dad",
+      "line": "Est. 2021",
+      "names": "Milo & Luna"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/tshirt-paw-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 32.75,
+          "y": 24,
+          "w": 34.5,
+          "h": 46
+        }
+      },
+      "fields": {
+        "headline": {
+          "id": "headline",
+          "type": "text",
+          "label": "Headline",
+          "max": 12,
+          "placeholder": "Dog Dad",
+          "layer": {
+            "x": 50,
+            "y": 40,
+            "size": 6.4,
+            "font": "serif",
+            "weight": 700,
+            "maxWidth": 34,
+            "color": "#1f1f1f"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Year or short line",
+          "max": 16,
+          "placeholder": "Est. 2021",
+          "layer": {
+            "x": 50,
+            "y": 47,
+            "size": 2.6,
+            "font": "sans",
+            "maxWidth": 30,
+            "tracking": 0.18,
+            "upper": true,
+            "color": "#1f1f1f"
+          },
+          "required": false
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Dog names",
+          "max": 22,
+          "placeholder": "Milo & Luna",
+          "layer": {
+            "x": 50,
+            "y": 53.5,
+            "size": 3.4,
+            "font": "hand",
+            "maxWidth": 32,
+            "color": "#1f1f1f"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "pillow",
+    "title": "Paw Print Pet Name Pillow",
+    "pitch": "A cream linen pillow with a border of little paw prints. Add your pet's name and a short line.",
+    "templates": [
+      "pillow"
+    ],
+    "price": 29.95,
+    "compare_at_price": 39.95,
+    "tags": {
+      "recipient": [
+        "pets"
+      ],
+      "occasion": [
+        "birthday",
+        "christmas",
+        "memorial"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/pillow-sales.jpg",
+      "img/pillow-paws-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Biscuit",
+      "line": "Best friend since 2019"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/pillow-paws-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 18.0,
+          "y": 18.0,
+          "w": 66.0,
+          "h": 66.0
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Pet name",
+          "max": 12,
+          "placeholder": "Biscuit",
+          "layer": {
+            "x": 51,
+            "y": 47,
+            "size": 11,
+            "font": "script",
+            "maxWidth": 44,
+            "colorFrom": "ink"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Short line",
+          "max": 24,
+          "placeholder": "Best friend since 2019",
+          "layer": {
+            "x": 51,
+            "y": 59,
+            "size": 2.6,
+            "font": "sans",
+            "maxWidth": 44,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Sage",
+              "value": "#55705a"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Berry",
+              "value": "#8c2f39"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "cardinal",
+    "title": "Cardinal Memorial Acrylic Ornament",
+    "pitch": "A clear acrylic ornament with a red cardinal on a snowy branch. Add your words, their name and the years.",
+    "templates": [
+      "ornament"
+    ],
+    "price": 14.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "family"
+      ],
+      "occasion": [
+        "memorial",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/cardinal-sales.jpg",
+      "img/ornament-cardinal-blank.jpg"
+    ],
+    "sample_values": {
+      "words": "Forever in our hearts",
+      "name": "Grandpa Joe",
+      "years": "1945 - 2026"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/ornament-cardinal-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 18,
+          "y": 21.5,
+          "w": 66,
+          "h": 66
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "words",
+          "type": "text",
+          "label": "Your words",
+          "max": 24,
+          "placeholder": "Forever in our hearts",
+          "layer": {
+            "x": 51,
+            "y": 60,
+            "size": 4.4,
+            "font": "script",
+            "maxWidth": 44,
+            "color": "#2b2623"
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 18,
+          "placeholder": "Grandpa Joe",
+          "layer": {
+            "x": 51,
+            "y": 68,
+            "size": 3,
+            "font": "serif",
+            "maxWidth": 40,
+            "tracking": 0.12,
+            "upper": true,
+            "color": "#2b2623"
+          }
+        },
+        {
+          "id": "years",
+          "type": "text",
+          "label": "Years",
+          "max": 14,
+          "placeholder": "1945 - 2026",
+          "layer": {
+            "x": 51,
+            "y": 74,
+            "size": 2.3,
+            "font": "sans",
+            "maxWidth": 34,
+            "tracking": 0.14,
+            "color": "#3a3532"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "dadmug",
+    "title": "Adventure Dad Mountain Mug",
+    "pitch": "A white ceramic mug with a line drawing of mountains and pines. Add a headline, the kids' names and a short line.",
+    "templates": [
+      "mug"
+    ],
+    "price": 19.95,
+    "compare_at_price": 24.95,
+    "tags": {
+      "recipient": [
+        "him",
+        "parents",
+        "grandparents",
+        "dad"
+      ],
+      "occasion": [
+        "fathers",
+        "birthday",
+        "christmas"
+      ],
+      "interest": [
+        "camping"
+      ],
+      "style": [
+        "rustic"
+      ]
+    },
+    "art_image_paths": [
+      "img/dadmug-sales.jpg",
+      "img/mug-dad-blank.jpg"
+    ],
+    "sample_values": {
+      "headline": "Adventure Dad",
+      "names": "Emma, Noah & Lily",
+      "line": "Est. 2015"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/mug-dad-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": -48.02,
+          "y": 27.42,
+          "w": 127.35,
+          "h": 52.44
+        }
+      },
+      "fields": {
+        "headline": {
+          "id": "headline",
+          "type": "text",
+          "label": "Headline",
+          "max": 16,
+          "placeholder": "Adventure Dad",
+          "layer": {
+            "x": 47.5,
+            "y": 37,
+            "size": 5.2,
+            "font": "serif",
+            "weight": 700,
+            "maxWidth": 38,
+            "color": "#22335a"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 24,
+          "placeholder": "Emma, Noah & Lily",
+          "layer": {
+            "x": 47.5,
+            "y": 47,
+            "size": 3.2,
+            "font": "hand",
+            "maxWidth": 38,
+            "color": "#22335a"
+          },
+          "required": false
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Short line",
+          "max": 16,
+          "placeholder": "Est. 2015",
+          "layer": {
+            "x": 47.5,
+            "y": 54,
+            "size": 2.1,
+            "font": "sans",
+            "maxWidth": 32,
+            "tracking": 0.16,
+            "upper": true,
+            "color": "#22335a"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "tree",
+    "title": "Family Tree of Hearts Canvas",
+    "pitch": "A square canvas with a watercolor tree of little hearts. Add your family name and a short line.",
+    "templates": [
+      "canvas"
+    ],
+    "price": 39.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "family",
+        "parents",
+        "grandparents",
+        "her",
+        "mom"
+      ],
+      "occasion": [
+        "mothers",
+        "anniversary",
+        "housewarming"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/tree-sales.jpg",
+      "img/canvas-tree-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "The Hendersons",
+      "line": "Est. 2019"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/canvas-tree-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 20.0,
+          "y": 14.0,
+          "w": 59.0,
+          "h": 57.0
+        }
+      },
+      "fields": {
+        "names": null
+      },
+      "add": [
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Family name",
+          "max": 18,
+          "placeholder": "The Hendersons",
+          "layer": {
+            "x": 50,
+            "y": 60.5,
+            "size": 4.6,
+            "font": "script",
+            "maxWidth": 44,
+            "color": "#4a3426"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Short line",
+          "max": 20,
+          "placeholder": "Est. 2019",
+          "layer": {
+            "x": 50,
+            "y": 66,
+            "size": 1.9,
+            "font": "sans",
+            "maxWidth": 40,
+            "tracking": 0.18,
+            "upper": true,
+            "color": "#5b4433"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "bunch",
+    "title": "Our Little Bunch Family Flower Mug",
+    "pitch": "Pick how many people you are buying for, from one to six. Each one gets a watercolor flower with their name under it, and the headline is yours to write.",
+    "templates": [
+      "mug"
+    ],
+    "price": 21.95,
+    "compare_at_price": 26.95,
+    "tags": {
+      "recipient": [
+        "her",
+        "parents",
+        "grandparents",
+        "family",
+        "mom"
+      ],
+      "occasion": [
+        "mothers",
+        "birthday",
+        "christmas"
+      ],
+      "interest": [
+        "gardeners"
+      ],
+      "style": [
+        "botanical"
+      ]
+    },
+    "art_image_paths": [
+      "img/bunch-sales.jpg",
+      "img/mug-count-3.jpg",
+      "img/mug-count-6.jpg"
+    ],
+    "sample_values": {
+      "heading": "Mom's Little Bunch",
+      "count": 4,
+      "n1": "Emma",
+      "n2": "Noah",
+      "n3": "Lily",
+      "n4": "Jack"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/mug-count-3.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "layouts": {
+          "field": "count",
+          "by": {
+            "1": {
+              "image": "img/mug-count-1.jpg",
+              "layers": {
+                "n1": {
+                  "x": 47.66,
+                  "y": 66.5,
+                  "size": 3.3,
+                  "maxWidth": 10.41
+                }
+              }
+            },
+            "2": {
+              "image": "img/mug-count-2.jpg",
+              "layers": {
+                "n1": {
+                  "x": 41.7,
+                  "y": 66.5,
+                  "size": 3.3,
+                  "maxWidth": 10.41
+                },
+                "n2": {
+                  "x": 53.61,
+                  "y": 66.5,
+                  "size": 3.3,
+                  "maxWidth": 10.41
+                }
+              }
+            },
+            "3": {
+              "image": "img/mug-count-3.jpg",
+              "layers": {
+                "n1": {
+                  "x": 35.74,
+                  "y": 66.5,
+                  "size": 3.3,
+                  "maxWidth": 10.41
+                },
+                "n2": {
+                  "x": 47.66,
+                  "y": 66.5,
+                  "size": 3.3,
+                  "maxWidth": 10.41
+                },
+                "n3": {
+                  "x": 59.57,
+                  "y": 66.5,
+                  "size": 3.3,
+                  "maxWidth": 10.41
+                }
+              }
+            },
+            "4": {
+              "image": "img/mug-count-4.jpg",
+              "layers": {
+                "n1": {
+                  "x": 41.99,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n2": {
+                  "x": 53.32,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n3": {
+                  "x": 41.99,
+                  "y": 73.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n4": {
+                  "x": 53.32,
+                  "y": 73.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                }
+              }
+            },
+            "5": {
+              "image": "img/mug-count-5.jpg",
+              "layers": {
+                "n1": {
+                  "x": 36.33,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n2": {
+                  "x": 47.66,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n3": {
+                  "x": 58.98,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n4": {
+                  "x": 41.99,
+                  "y": 73.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n5": {
+                  "x": 53.32,
+                  "y": 73.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                }
+              }
+            },
+            "6": {
+              "image": "img/mug-count-6.jpg",
+              "layers": {
+                "n1": {
+                  "x": 36.33,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n2": {
+                  "x": 47.66,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n3": {
+                  "x": 58.98,
+                  "y": 56.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n4": {
+                  "x": 36.33,
+                  "y": 73.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n5": {
+                  "x": 47.66,
+                  "y": 73.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                },
+                "n6": {
+                  "x": 58.98,
+                  "y": 73.6,
+                  "size": 2.8,
+                  "maxWidth": 9.83
+                }
+              }
+            }
+          }
+        },
+        "print_box": {
+          "x": -42.49,
+          "y": 30.24,
+          "w": 120.65,
+          "h": 49.68
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "heading",
+          "type": "text",
+          "label": "Headline",
+          "max": 20,
+          "placeholder": "Mom's Little Bunch",
+          "layer": {
+            "x": 47.2,
+            "y": 38.5,
+            "size": 5,
+            "font": "script",
+            "maxWidth": 32,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "count",
+          "type": "count",
+          "label": "How many flowers",
+          "min": 1,
+          "max": 6,
+          "default": 3
+        },
+        {
+          "id": "n1",
+          "type": "text",
+          "label": "Name 1",
+          "max": 8,
+          "placeholder": "Emma",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "n2",
+          "type": "text",
+          "label": "Name 2",
+          "max": 8,
+          "placeholder": "Noah",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 2
+          }
+        },
+        {
+          "id": "n3",
+          "type": "text",
+          "label": "Name 3",
+          "max": 8,
+          "placeholder": "Lily",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 3
+          }
+        },
+        {
+          "id": "n4",
+          "type": "text",
+          "label": "Name 4",
+          "max": 8,
+          "placeholder": "Jack",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 4
+          }
+        },
+        {
+          "id": "n5",
+          "type": "text",
+          "label": "Name 5",
+          "max": 8,
+          "placeholder": "Ruby",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 5
+          }
+        },
+        {
+          "id": "n6",
+          "type": "text",
+          "label": "Name 6",
+          "max": 8,
+          "placeholder": "Theo",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 6
+          }
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "hearts",
+    "title": "Count the Hearts Family Fleece Blanket",
+    "pitch": "A cream fleece blanket with one watercolor heart for every person in the family, from two to eight. Type the family name and each name, and the preview lays the hearts out for you.",
+    "templates": [
+      "blanket"
+    ],
+    "price": 39.95,
+    "compare_at_price": 49.95,
+    "tags": {
+      "recipient": [
+        "her",
+        "parents",
+        "grandparents",
+        "family",
+        "mom"
+      ],
+      "occasion": [
+        "mothers",
+        "christmas",
+        "valentine"
+      ],
+      "interest": [],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/hearts-sales.jpg",
+      "img/blanket-count-3.jpg",
+      "img/blanket-count-8.jpg"
+    ],
+    "sample_values": {
+      "heading": "The Parkers",
+      "count": 5,
+      "n1": "Mom",
+      "n2": "Dad",
+      "n3": "Emma",
+      "n4": "Noah",
+      "n5": "Lily",
+      "line": "Est. 2012"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/blanket-count-4.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "layouts": {
+          "field": "count",
+          "by": {
+            "2": {
+              "image": "img/blanket-count-2.jpg",
+              "layers": {
+                "n1": {
+                  "x": 39.5,
+                  "y": 59,
+                  "size": 4.2,
+                  "maxWidth": 19.5
+                },
+                "n2": {
+                  "x": 60.5,
+                  "y": 59,
+                  "size": 4.2,
+                  "maxWidth": 19.5
+                }
+              }
+            },
+            "3": {
+              "image": "img/blanket-count-3.jpg",
+              "layers": {
+                "n1": {
+                  "x": 29,
+                  "y": 59,
+                  "size": 4.2,
+                  "maxWidth": 19.5
+                },
+                "n2": {
+                  "x": 50,
+                  "y": 59,
+                  "size": 4.2,
+                  "maxWidth": 19.5
+                },
+                "n3": {
+                  "x": 71,
+                  "y": 59,
+                  "size": 4.2,
+                  "maxWidth": 19.5
+                }
+              }
+            },
+            "4": {
+              "image": "img/blanket-count-4.jpg",
+              "layers": {
+                "n1": {
+                  "x": 41.31,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n2": {
+                  "x": 58.69,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n3": {
+                  "x": 41.31,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n4": {
+                  "x": 58.69,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                }
+              }
+            },
+            "5": {
+              "image": "img/blanket-count-5.jpg",
+              "layers": {
+                "n1": {
+                  "x": 32.62,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n2": {
+                  "x": 50,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n3": {
+                  "x": 67.38,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n4": {
+                  "x": 41.31,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n5": {
+                  "x": 58.69,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                }
+              }
+            },
+            "6": {
+              "image": "img/blanket-count-6.jpg",
+              "layers": {
+                "n1": {
+                  "x": 32.62,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n2": {
+                  "x": 50,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n3": {
+                  "x": 67.38,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n4": {
+                  "x": 32.62,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n5": {
+                  "x": 50,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n6": {
+                  "x": 67.38,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                }
+              }
+            },
+            "7": {
+              "image": "img/blanket-count-7.jpg",
+              "layers": {
+                "n1": {
+                  "x": 23.93,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n2": {
+                  "x": 41.31,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n3": {
+                  "x": 58.69,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n4": {
+                  "x": 76.07,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n5": {
+                  "x": 32.62,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n6": {
+                  "x": 50,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n7": {
+                  "x": 67.38,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                }
+              }
+            },
+            "8": {
+              "image": "img/blanket-count-8.jpg",
+              "layers": {
+                "n1": {
+                  "x": 23.93,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n2": {
+                  "x": 41.31,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n3": {
+                  "x": 58.69,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n4": {
+                  "x": 76.07,
+                  "y": 49.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n5": {
+                  "x": 23.93,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n6": {
+                  "x": 41.31,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n7": {
+                  "x": 58.69,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                },
+                "n8": {
+                  "x": 76.07,
+                  "y": 69.6,
+                  "size": 3.5,
+                  "maxWidth": 15.879999999999999
+                }
+              }
+            }
+          }
+        },
+        "print_box": {
+          "x": 11.0,
+          "y": 8.0,
+          "w": 78.0,
+          "h": 83.0
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "heading",
+          "type": "text",
+          "label": "Family name",
+          "max": 18,
+          "placeholder": "The Parkers",
+          "layer": {
+            "x": 50,
+            "y": 23,
+            "size": 8.5,
+            "font": "script",
+            "maxWidth": 66,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "count",
+          "type": "count",
+          "label": "How many hearts",
+          "min": 2,
+          "max": 8,
+          "default": 4
+        },
+        {
+          "id": "n1",
+          "type": "text",
+          "label": "Name 1",
+          "max": 8,
+          "placeholder": "Mom",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "n2",
+          "type": "text",
+          "label": "Name 2",
+          "max": 8,
+          "placeholder": "Dad",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "n3",
+          "type": "text",
+          "label": "Name 3",
+          "max": 8,
+          "placeholder": "Emma",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 3
+          }
+        },
+        {
+          "id": "n4",
+          "type": "text",
+          "label": "Name 4",
+          "max": 8,
+          "placeholder": "Noah",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 4
+          }
+        },
+        {
+          "id": "n5",
+          "type": "text",
+          "label": "Name 5",
+          "max": 8,
+          "placeholder": "Lily",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 5
+          }
+        },
+        {
+          "id": "n6",
+          "type": "text",
+          "label": "Name 6",
+          "max": 8,
+          "placeholder": "Jack",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 6
+          }
+        },
+        {
+          "id": "n7",
+          "type": "text",
+          "label": "Name 7",
+          "max": 8,
+          "placeholder": "Ruby",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 7
+          }
+        },
+        {
+          "id": "n8",
+          "type": "text",
+          "label": "Name 8",
+          "max": 8,
+          "placeholder": "Theo",
+          "layer": {
+            "x": 50,
+            "y": 50,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 10,
+            "colorFrom": "ink"
+          },
+          "when": {
+            "field": "count",
+            "min": 8
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line at the bottom",
+          "required": false,
+          "max": 24,
+          "placeholder": "Est. 2012",
+          "layer": {
+            "x": 50,
+            "y": 81,
+            "size": 3.4,
+            "font": "serif",
+            "maxWidth": 60,
+            "tracking": 0.12,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Cocoa",
+              "value": "#4a3a33"
+            },
+            {
+              "label": "Rosewood",
+              "value": "#8a3f4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "babylight",
+    "title": "Sleepy Bear Name Night Light",
+    "pitch": "A clear acrylic night light with a little bear asleep on the moon. Their name glows under it, with a short line of your own.",
+    "templates": [
+      "light"
+    ],
+    "price": 39.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "kids"
+      ],
+      "occasion": [
+        "baby",
+        "birthday",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/babylight-sales.jpg",
+      "img/babylight-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Oliver",
+      "line": "Sweet dreams"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/babylight-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 33.0,
+          "y": 19.0,
+          "w": 34.0,
+          "h": 53.0
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 10,
+          "placeholder": "Oliver",
+          "layer": {
+            "x": 50,
+            "y": 53,
+            "size": 7,
+            "font": "script",
+            "maxWidth": 27,
+            "color": "#fff3d2"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line under the name",
+          "max": 18,
+          "placeholder": "Sweet dreams",
+          "layer": {
+            "x": 50,
+            "y": 61.5,
+            "size": 2.2,
+            "font": "sans",
+            "maxWidth": 27,
+            "tracking": 0.14,
+            "upper": true,
+            "color": "#ffe9b8"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "babyblanket",
+    "title": "Little Elephant Birth Stats Baby Blanket",
+    "pitch": "A soft white baby blanket with a watercolor elephant and its balloon. Add the name, the birth date and the weight and length.",
+    "templates": [
+      "blanket"
+    ],
+    "price": 34.95,
+    "compare_at_price": 44.95,
+    "tags": {
+      "recipient": [
+        "kids"
+      ],
+      "occasion": [
+        "baby",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/babyblanket-sales.jpg",
+      "img/babyblanket-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Amelia Rose",
+      "date": "March 14, 2027",
+      "stats": "7 lb 4 oz  ·  20 in"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/babyblanket-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 16.0,
+          "y": 8.0,
+          "w": 68.0,
+          "h": 84.0
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Baby name",
+          "max": 14,
+          "placeholder": "Amelia Rose",
+          "layer": {
+            "x": 50.5,
+            "y": 49,
+            "size": 9,
+            "font": "script",
+            "maxWidth": 54,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "label": "Birth date",
+          "max": 20,
+          "placeholder": "March 14, 2027",
+          "layer": {
+            "x": 50.5,
+            "y": 58.5,
+            "size": 3,
+            "font": "serif",
+            "maxWidth": 50,
+            "tracking": 0.12,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "stats",
+          "type": "text",
+          "label": "Weight and length",
+          "max": 24,
+          "placeholder": "7 lb 4 oz  ·  20 in",
+          "layer": {
+            "x": 50.5,
+            "y": 64.5,
+            "size": 2.5,
+            "font": "sans",
+            "maxWidth": 46,
+            "tracking": 0.08,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Soft gray",
+              "value": "#6f6a66"
+            },
+            {
+              "label": "Sage",
+              "value": "#5f7a66"
+            },
+            {
+              "label": "Peach",
+              "value": "#c9806a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "babyorn",
+    "title": "Baby's First Christmas Mittens Ornament",
+    "pitch": "A round ceramic ornament with a tiny pair of watercolor mittens. Add the name and the year, and change the top line if you like.",
+    "templates": [
+      "ornament"
+    ],
+    "price": 14.95,
+    "compare_at_price": 18.95,
+    "tags": {
+      "recipient": [
+        "kids",
+        "family",
+        "parents"
+      ],
+      "occasion": [
+        "baby",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/babyorn-sales.jpg",
+      "img/babyorn-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Baby's first Christmas",
+      "name": "Noah",
+      "year": "2026"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/babyorn-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 20,
+          "y": 28,
+          "w": 61,
+          "h": 61
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 24,
+          "placeholder": "Baby's first Christmas",
+          "layer": {
+            "x": 50,
+            "y": 60.5,
+            "size": 2.5,
+            "font": "serif",
+            "maxWidth": 42,
+            "tracking": 0.12,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 10,
+          "placeholder": "Noah",
+          "layer": {
+            "x": 50,
+            "y": 69.5,
+            "size": 8,
+            "font": "script",
+            "maxWidth": 42,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "year",
+          "type": "text",
+          "label": "Year",
+          "max": 4,
+          "placeholder": "2026",
+          "layer": {
+            "x": 50,
+            "y": 78,
+            "size": 3.2,
+            "font": "serif",
+            "maxWidth": 24,
+            "tracking": 0.2,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            },
+            {
+              "label": "Pine",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "petkey",
+    "title": "Paw Print Pet Name Steel Keychain",
+    "pitch": "A brushed steel tag engraved with a paw print, their name and two short lines of your own.",
+    "templates": [
+      "keychain"
+    ],
+    "price": 14.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "pets"
+      ],
+      "occasion": [
+        "memorial",
+        "birthday"
+      ],
+      "interest": [],
+      "style": [
+        "minimalist"
+      ]
+    },
+    "art_image_paths": [
+      "img/petkey-sales.jpg",
+      "img/petkey-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Biscuit",
+      "line": "Best boy ever",
+      "date": "Since 2019"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/petkey-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 36.0,
+          "y": 34.0,
+          "w": 29.0,
+          "h": 50.0
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Pet name",
+          "max": 9,
+          "placeholder": "Biscuit",
+          "layer": {
+            "x": 50,
+            "y": 57,
+            "size": 5.4,
+            "font": "script",
+            "maxWidth": 22,
+            "color": "#3a3a3a"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line under the name",
+          "max": 14,
+          "placeholder": "Best boy ever",
+          "layer": {
+            "x": 50,
+            "y": 65,
+            "size": 1.9,
+            "font": "sans",
+            "maxWidth": 22,
+            "tracking": 0.08,
+            "upper": true,
+            "color": "#444444"
+          },
+          "required": false
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "label": "Last line",
+          "max": 12,
+          "placeholder": "Since 2019",
+          "layer": {
+            "x": 50,
+            "y": 73,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 22,
+            "color": "#3a3a3a"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "couplekey",
+    "title": "The Day We Met Heart Keychain",
+    "pitch": "A round brushed steel keychain engraved with a small heart, both names and the date that matters to you.",
+    "templates": [
+      "keychain"
+    ],
+    "price": 14.95,
+    "compare_at_price": 18.95,
+    "tags": {
+      "recipient": [
+        "couples",
+        "her",
+        "him"
+      ],
+      "occasion": [
+        "valentine",
+        "anniversary"
+      ],
+      "interest": [],
+      "style": [
+        "minimalist"
+      ]
+    },
+    "art_image_paths": [
+      "img/couplekey-sales.jpg",
+      "img/couplekey-blank.jpg"
+    ],
+    "sample_values": {
+      "names": "Emma & Jack",
+      "line": "The day we met",
+      "date": "06.12.2021"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/couplekey-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 27.0,
+          "y": 34.0,
+          "w": 47.0,
+          "h": 47.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 14,
+          "placeholder": "Emma & Jack",
+          "layer": {
+            "x": 50,
+            "y": 56,
+            "size": 5,
+            "font": "script",
+            "maxWidth": 36,
+            "color": "#3a3a3a"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line under the names",
+          "max": 16,
+          "placeholder": "The day we met",
+          "layer": {
+            "x": 50,
+            "y": 63.5,
+            "size": 2,
+            "font": "sans",
+            "maxWidth": 34,
+            "tracking": 0.1,
+            "upper": true,
+            "color": "#444444"
+          },
+          "required": false
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "label": "Date",
+          "max": 10,
+          "placeholder": "06.12.2021",
+          "layer": {
+            "x": 50,
+            "y": 70,
+            "size": 3,
+            "font": "serif",
+            "maxWidth": 28,
+            "tracking": 0.08,
+            "color": "#3a3a3a"
+          }
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "petplaque",
+    "title": "Angel Wings Pet Memorial Plaque",
+    "pitch": "A frosted acrylic plaque with watercolor angel wings and a small paw print. Add their name, the years and a line of your own.",
+    "templates": [
+      "plaque"
+    ],
+    "price": 29.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "pets"
+      ],
+      "occasion": [
+        "memorial"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/petplaque-sales.jpg",
+      "img/petplaque-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Forever in our hearts",
+      "name": "Biscuit",
+      "years": "2012 – 2026"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/petplaque-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 25.0,
+          "y": 16.0,
+          "w": 50.0,
+          "h": 66.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 24,
+          "placeholder": "Forever in our hearts",
+          "layer": {
+            "x": 50,
+            "y": 49,
+            "size": 2.6,
+            "font": "serif",
+            "maxWidth": 40,
+            "tracking": 0.12,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Pet name",
+          "max": 12,
+          "placeholder": "Biscuit",
+          "layer": {
+            "x": 50,
+            "y": 58.5,
+            "size": 9,
+            "font": "script",
+            "maxWidth": 42,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "years",
+          "type": "text",
+          "label": "Years",
+          "max": 14,
+          "placeholder": "2012 – 2026",
+          "layer": {
+            "x": 50,
+            "y": 67.5,
+            "size": 2.8,
+            "font": "sans",
+            "maxWidth": 36,
+            "tracking": 0.14,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Soft gray",
+              "value": "#6b6763"
+            },
+            {
+              "label": "Charcoal",
+              "value": "#2f2c2a"
+            },
+            {
+              "label": "Gold",
+              "value": "#9a7a3a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "faithsign",
+    "title": "Bless This Home Family Wooden Sign",
+    "pitch": "A pine sign with a small painted cross in an olive wreath. Write the blessing, the family name and a verse reference.",
+    "templates": [
+      "sign"
+    ],
+    "price": 32.95,
+    "compare_at_price": 42.95,
+    "tags": {
+      "recipient": [
+        "family",
+        "parents",
+        "couples"
+      ],
+      "occasion": [
+        "housewarming",
+        "wedding",
+        "christmas"
+      ],
+      "interest": [
+        "faith"
+      ],
+      "style": [
+        "rustic"
+      ]
+    },
+    "art_image_paths": [
+      "img/faithsign-sales.jpg",
+      "img/faithsign-blank.jpg"
+    ],
+    "sample_values": {
+      "main": "Bless This Home",
+      "name": "The Henderson Family",
+      "ref": "Joshua 24:15"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/faithsign-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 13.0,
+          "y": 29.0,
+          "w": 75.0,
+          "h": 50.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "main",
+          "type": "text",
+          "label": "Main line",
+          "max": 18,
+          "placeholder": "Bless This Home",
+          "layer": {
+            "x": 50.5,
+            "y": 57,
+            "size": 7.5,
+            "font": "script",
+            "maxWidth": 64,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Family name",
+          "max": 24,
+          "placeholder": "The Henderson Family",
+          "layer": {
+            "x": 50.5,
+            "y": 66,
+            "size": 3,
+            "font": "serif",
+            "maxWidth": 60,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "ref",
+          "type": "text",
+          "label": "Verse reference",
+          "max": 18,
+          "placeholder": "Joshua 24:15",
+          "layer": {
+            "x": 50.5,
+            "y": 72.5,
+            "size": 2.3,
+            "font": "sans",
+            "maxWidth": 40,
+            "tracking": 0.12,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Walnut",
+              "value": "#4a3626"
+            },
+            {
+              "label": "Olive",
+              "value": "#55603c"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "anniv",
+    "title": "Years Together Olive Wreath Canvas",
+    "pitch": "A canvas with a watercolor olive wreath around your names, the number of years and your wedding date. Made for any anniversary, from the first to the fiftieth.",
+    "templates": [
+      "canvas"
+    ],
+    "price": 39.95,
+    "compare_at_price": 49.95,
+    "tags": {
+      "recipient": [
+        "couples",
+        "her",
+        "him",
+        "parents"
+      ],
+      "occasion": [
+        "anniversary",
+        "wedding",
+        "valentine"
+      ],
+      "interest": [],
+      "style": [
+        "botanical",
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/anniv-sales.jpg",
+      "img/anniv-blank.jpg"
+    ],
+    "sample_values": {
+      "years": "Ten years",
+      "names": "Emma & Jack",
+      "date": "June 12, 2017"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/anniv-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 21.0,
+          "y": 10.0,
+          "w": 58.0,
+          "h": 59.0
+        }
+      },
+      "fields": {
+        "names": null
+      },
+      "add": [
+        {
+          "id": "years",
+          "type": "text",
+          "label": "Top line",
+          "max": 16,
+          "placeholder": "Ten years",
+          "layer": {
+            "x": 50.3,
+            "y": 30.5,
+            "size": 2.3,
+            "font": "serif",
+            "maxWidth": 24,
+            "tracking": 0.2,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 14,
+          "placeholder": "Emma & Jack",
+          "layer": {
+            "x": 50.3,
+            "y": 39.5,
+            "size": 5.6,
+            "font": "script",
+            "maxWidth": 33,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "label": "Wedding date",
+          "max": 18,
+          "placeholder": "June 12, 2017",
+          "layer": {
+            "x": 50.3,
+            "y": 47,
+            "size": 2.3,
+            "font": "serif",
+            "maxWidth": 26,
+            "tracking": 0.1,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Olive",
+              "value": "#55684d"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Gold",
+              "value": "#9a7a3a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "couplelight",
+    "title": "Two Hearts Couple Name Night Light",
+    "pitch": "A clear acrylic night light with two joined hearts. Both names glow under them, with a short line such as your date.",
+    "templates": [
+      "light"
+    ],
+    "price": 39.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "couples",
+        "her",
+        "him"
+      ],
+      "occasion": [
+        "valentine",
+        "anniversary"
+      ],
+      "interest": [],
+      "style": [
+        "modern"
+      ]
+    },
+    "art_image_paths": [
+      "img/couplelight-sales.jpg",
+      "img/couplelight-blank.jpg"
+    ],
+    "sample_values": {
+      "names": "Emma & Jack",
+      "line": "Est. 2019"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/couplelight-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 30.0,
+          "y": 15.0,
+          "w": 41.0,
+          "h": 61.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 14,
+          "placeholder": "Emma & Jack",
+          "layer": {
+            "x": 50.2,
+            "y": 52,
+            "size": 6,
+            "font": "script",
+            "maxWidth": 33,
+            "color": "#fff3d2"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line under the names",
+          "max": 18,
+          "placeholder": "Est. 2019",
+          "layer": {
+            "x": 50.2,
+            "y": 60.5,
+            "size": 2.3,
+            "font": "sans",
+            "maxWidth": 32,
+            "tracking": 0.16,
+            "upper": true,
+            "color": "#ffe9b8"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "funnymug",
+    "title": "Favorite Child Funny Name Mug",
+    "pitch": "A white mug that settles the argument. Write who it is from, name the favorite, and add a line for the one who lost.",
+    "templates": [
+      "mug"
+    ],
+    "price": 19.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "parents",
+        "her",
+        "him",
+        "mom",
+        "dad"
+      ],
+      "occasion": [
+        "mothers",
+        "fathers",
+        "birthday"
+      ],
+      "interest": [
+        "funny"
+      ],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/funnymug-sales.jpg",
+      "img/mug-white-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Mom's favorite child",
+      "name": "Jack",
+      "line": "Sorry, Emma"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/mug-white-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": -42.49,
+          "y": 30.24,
+          "w": 120.65,
+          "h": 49.68
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 22,
+          "placeholder": "Mom's favorite child",
+          "layer": {
+            "x": 47.5,
+            "y": 45,
+            "size": 3.3,
+            "font": "sans",
+            "maxWidth": 33,
+            "weight": 700,
+            "tracking": 0.06,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 9,
+          "placeholder": "Jack",
+          "layer": {
+            "x": 47.5,
+            "y": 57,
+            "size": 9,
+            "font": "script",
+            "maxWidth": 32,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Bottom line",
+          "max": 20,
+          "placeholder": "Sorry, Emma",
+          "layer": {
+            "x": 47.5,
+            "y": 67.5,
+            "size": 2.3,
+            "font": "sans",
+            "maxWidth": 30,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "booklight",
+    "title": "Reading Nook Name Night Light",
+    "pitch": "A clear acrylic night light with an open book and a trail of stars. Their name glows under it, with a short line of your own.",
+    "templates": [
+      "light"
+    ],
+    "price": 39.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "kids",
+        "her",
+        "friends"
+      ],
+      "occasion": [
+        "birthday",
+        "christmas"
+      ],
+      "interest": [
+        "books"
+      ],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/booklight-sales.jpg",
+      "img/booklight-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Aria",
+      "line": "Reading nook"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/booklight-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 32.0,
+          "y": 16.0,
+          "w": 37.0,
+          "h": 59.0
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 10,
+          "placeholder": "Aria",
+          "layer": {
+            "x": 50.5,
+            "y": 55,
+            "size": 6.5,
+            "font": "script",
+            "maxWidth": 30,
+            "color": "#fff3d2"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line under the name",
+          "max": 18,
+          "placeholder": "Reading nook",
+          "layer": {
+            "x": 50.5,
+            "y": 63.5,
+            "size": 2.2,
+            "font": "sans",
+            "maxWidth": 30,
+            "tracking": 0.16,
+            "upper": true,
+            "color": "#ffe9b8"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "bookmug",
+    "title": "One More Chapter Book Lover Mug",
+    "pitch": "A white mug with a watercolor stack of books and a teacup. Add the reader's name and change the line above it.",
+    "templates": [
+      "mug"
+    ],
+    "price": 19.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "her",
+        "friends"
+      ],
+      "occasion": [
+        "birthday",
+        "christmas"
+      ],
+      "interest": [
+        "books"
+      ],
+      "style": [
+        "vintage"
+      ]
+    },
+    "art_image_paths": [
+      "img/bookmug-sales.jpg",
+      "img/bookmug-blank.jpg"
+    ],
+    "sample_values": {
+      "line": "Just one more chapter",
+      "name": "Sophie"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/bookmug-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": -61.57,
+          "y": 25.78,
+          "w": 140.76,
+          "h": 57.96
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Top line",
+          "max": 22,
+          "placeholder": "Just one more chapter",
+          "layer": {
+            "x": 44.5,
+            "y": 58,
+            "size": 2.3,
+            "font": "sans",
+            "maxWidth": 33,
+            "tracking": 0.12,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 10,
+          "placeholder": "Sophie",
+          "layer": {
+            "x": 44.5,
+            "y": 68,
+            "size": 7,
+            "font": "script",
+            "maxWidth": 32,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Teal",
+              "value": "#3f6f72"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "gardensign",
+    "title": "Nana's Garden Wooden Sign",
+    "pitch": "A pine sign with a little painted row of garden favorites. Write whose garden it is and a line of your own underneath.",
+    "templates": [
+      "sign"
+    ],
+    "price": 32.95,
+    "compare_at_price": 42.95,
+    "tags": {
+      "recipient": [
+        "grandparents",
+        "mom",
+        "her"
+      ],
+      "occasion": [
+        "mothers",
+        "birthday",
+        "housewarming"
+      ],
+      "interest": [
+        "gardeners"
+      ],
+      "style": [
+        "botanical",
+        "rustic"
+      ]
+    },
+    "art_image_paths": [
+      "img/gardensign-sales.jpg",
+      "img/gardensign-blank.jpg"
+    ],
+    "sample_values": {
+      "main": "Nana's Garden",
+      "line": "Grown with love"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/gardensign-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 14.0,
+          "y": 37.0,
+          "w": 72.0,
+          "h": 37.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "main",
+          "type": "text",
+          "label": "Main line",
+          "max": 18,
+          "placeholder": "Nana's Garden",
+          "layer": {
+            "x": 50,
+            "y": 57,
+            "size": 8,
+            "font": "script",
+            "maxWidth": 60,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line underneath",
+          "max": 24,
+          "placeholder": "Grown with love",
+          "layer": {
+            "x": 50,
+            "y": 66.5,
+            "size": 2.8,
+            "font": "serif",
+            "maxWidth": 56,
+            "tracking": 0.16,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Walnut",
+              "value": "#4a3626"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "kitchensign",
+    "title": "Nana's Kitchen Wooden Sign",
+    "pitch": "A pine sign with a whisk, a rolling pin and a small red heart. Write whose kitchen it is and a line of your own underneath.",
+    "templates": [
+      "sign"
+    ],
+    "price": 32.95,
+    "compare_at_price": 42.95,
+    "tags": {
+      "recipient": [
+        "grandparents",
+        "mom",
+        "her"
+      ],
+      "occasion": [
+        "mothers",
+        "christmas",
+        "housewarming"
+      ],
+      "interest": [
+        "cooks"
+      ],
+      "style": [
+        "rustic"
+      ]
+    },
+    "art_image_paths": [
+      "img/kitchensign-sales.jpg",
+      "img/kitchensign-blank.jpg"
+    ],
+    "sample_values": {
+      "main": "Nana's Kitchen",
+      "line": "Seasoned with love"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/kitchensign-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 17.0,
+          "y": 34.0,
+          "w": 65.0,
+          "h": 44.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "main",
+          "type": "text",
+          "label": "Main line",
+          "max": 18,
+          "placeholder": "Nana's Kitchen",
+          "layer": {
+            "x": 49.5,
+            "y": 60,
+            "size": 7.5,
+            "font": "script",
+            "maxWidth": 54,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line underneath",
+          "max": 24,
+          "placeholder": "Seasoned with love",
+          "layer": {
+            "x": 49.5,
+            "y": 69.5,
+            "size": 2.7,
+            "font": "serif",
+            "maxWidth": 50,
+            "tracking": 0.16,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Charcoal",
+              "value": "#2f2c2a"
+            },
+            {
+              "label": "Walnut",
+              "value": "#4a3626"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "cookorn",
+    "title": "Cookie Crew Gingerbread Ornament",
+    "pitch": "A round ceramic ornament with a watercolor gingerbread cookie and a rolling pin. Add the bakers' names and the year.",
+    "templates": [
+      "ornament"
+    ],
+    "price": 14.95,
+    "compare_at_price": 18.95,
+    "tags": {
+      "recipient": [
+        "grandparents",
+        "family",
+        "kids"
+      ],
+      "occasion": [
+        "christmas"
+      ],
+      "interest": [
+        "cooks"
+      ],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/cookorn-sales.jpg",
+      "img/cookorn-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Nana's cookie crew",
+      "names": "Emma, Noah & Lily",
+      "year": "2026"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/cookorn-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 23.0,
+          "y": 30.0,
+          "w": 54.0,
+          "h": 54.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 22,
+          "placeholder": "Nana's cookie crew",
+          "layer": {
+            "x": 50,
+            "y": 59.5,
+            "size": 2.3,
+            "font": "serif",
+            "maxWidth": 40,
+            "tracking": 0.12,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 20,
+          "placeholder": "Emma, Noah & Lily",
+          "layer": {
+            "x": 50,
+            "y": 67.5,
+            "size": 5.2,
+            "font": "script",
+            "maxWidth": 42,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "year",
+          "type": "text",
+          "label": "Year",
+          "max": 4,
+          "placeholder": "2026",
+          "layer": {
+            "x": 50,
+            "y": 75.5,
+            "size": 2.8,
+            "font": "serif",
+            "maxWidth": 22,
+            "tracking": 0.2,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Gingerbread",
+              "value": "#7a4a2a"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            },
+            {
+              "label": "Pine",
+              "value": "#2f5d4a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "travelcanvas",
+    "title": "Our Adventures Mountain Canvas",
+    "pitch": "A canvas with soft watercolor mountains and a paper plane. Add both names and a line about where you have been, or where you are going.",
+    "templates": [
+      "canvas"
+    ],
+    "price": 39.95,
+    "compare_at_price": 49.95,
+    "tags": {
+      "recipient": [
+        "couples",
+        "her",
+        "him"
+      ],
+      "occasion": [
+        "anniversary",
+        "wedding",
+        "valentine"
+      ],
+      "interest": [
+        "travel"
+      ],
+      "style": [
+        "rustic"
+      ]
+    },
+    "art_image_paths": [
+      "img/travelcanvas-sales.jpg",
+      "img/travelcanvas-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Our adventures",
+      "names": "Emma & Jack",
+      "line": "Twelve countries and counting"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/travelcanvas-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 24.0,
+          "y": 13.0,
+          "w": 52.0,
+          "h": 52.0
+        }
+      },
+      "fields": {
+        "names": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 18,
+          "placeholder": "Our adventures",
+          "layer": {
+            "x": 50.2,
+            "y": 46.5,
+            "size": 2.2,
+            "font": "serif",
+            "maxWidth": 40,
+            "tracking": 0.2,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 14,
+          "placeholder": "Emma & Jack",
+          "layer": {
+            "x": 50.2,
+            "y": 53.5,
+            "size": 5.6,
+            "font": "script",
+            "maxWidth": 42,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line underneath",
+          "max": 30,
+          "placeholder": "Twelve countries and counting",
+          "layer": {
+            "x": 50.2,
+            "y": 59.8,
+            "size": 2,
+            "font": "sans",
+            "maxWidth": 40,
+            "tracking": 0.06,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Deep teal",
+              "value": "#35606a"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Gold",
+              "value": "#9a7a3a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "travelkey",
+    "title": "Go Explore Compass Steel Keychain",
+    "pitch": "A brushed steel tag engraved with a compass rose and three short lines of your own, for someone about to set off.",
+    "templates": [
+      "keychain"
+    ],
+    "price": 14.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "him",
+        "her",
+        "friends"
+      ],
+      "occasion": [
+        "graduation",
+        "birthday"
+      ],
+      "interest": [
+        "travel"
+      ],
+      "style": [
+        "vintage"
+      ]
+    },
+    "art_image_paths": [
+      "img/travelkey-sales.jpg",
+      "img/travelkey-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Go explore",
+      "mid": "But come home safe",
+      "sign": "Love, Mia"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/travelkey-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 35.0,
+          "y": 32.0,
+          "w": 30.0,
+          "h": 53.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 12,
+          "placeholder": "Go explore",
+          "layer": {
+            "x": 50.3,
+            "y": 58,
+            "size": 4.6,
+            "font": "script",
+            "maxWidth": 25,
+            "color": "#3a3a3a"
+          }
+        },
+        {
+          "id": "mid",
+          "type": "text",
+          "label": "Middle line",
+          "max": 18,
+          "placeholder": "But come home safe",
+          "layer": {
+            "x": 50.3,
+            "y": 65.5,
+            "size": 1.8,
+            "font": "sans",
+            "maxWidth": 25,
+            "tracking": 0.08,
+            "upper": true,
+            "color": "#444444"
+          },
+          "required": false
+        },
+        {
+          "id": "sign",
+          "type": "text",
+          "label": "Sign-off",
+          "max": 12,
+          "placeholder": "Love, Mia",
+          "layer": {
+            "x": 50.3,
+            "y": 74,
+            "size": 3,
+            "font": "hand",
+            "maxWidth": 24,
+            "color": "#3a3a3a"
+          },
+          "required": false
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "campsign",
+    "title": "Family Campsite Wooden Sign",
+    "pitch": "A pine sign with a tent, two pines and a campfire. Write the family name and a line of your own underneath.",
+    "templates": [
+      "sign"
+    ],
+    "price": 32.95,
+    "compare_at_price": 42.95,
+    "tags": {
+      "recipient": [
+        "family",
+        "dad",
+        "him"
+      ],
+      "occasion": [
+        "fathers",
+        "housewarming",
+        "christmas"
+      ],
+      "interest": [
+        "camping"
+      ],
+      "style": [
+        "rustic"
+      ]
+    },
+    "art_image_paths": [
+      "img/campsign-sales.jpg",
+      "img/campsign-blank.jpg"
+    ],
+    "sample_values": {
+      "main": "The Miller Campsite",
+      "line": "Happy campers since 2015"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/campsign-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 16.0,
+          "y": 32.0,
+          "w": 67.0,
+          "h": 42.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "main",
+          "type": "text",
+          "label": "Main line",
+          "max": 20,
+          "placeholder": "The Miller Campsite",
+          "layer": {
+            "x": 50,
+            "y": 56.5,
+            "size": 7,
+            "font": "script",
+            "maxWidth": 58,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line underneath",
+          "max": 26,
+          "placeholder": "Happy campers since 2015",
+          "layer": {
+            "x": 50,
+            "y": 65.5,
+            "size": 2.6,
+            "font": "serif",
+            "maxWidth": 54,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Walnut",
+              "value": "#4a3626"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "golfmug",
+    "title": "Best Dad by Par Golf Mug",
+    "pitch": "A white mug with a watercolor golf flag on its own little green. Change the headline, add his name and a line underneath.",
+    "templates": [
+      "mug"
+    ],
+    "price": 19.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "dad",
+        "him",
+        "grandparents"
+      ],
+      "occasion": [
+        "fathers",
+        "birthday",
+        "christmas"
+      ],
+      "interest": [
+        "golf"
+      ],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/golfmug-sales.jpg",
+      "img/golfmug-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Best dad by par",
+      "name": "Michael",
+      "line": "Retired 2026"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/golfmug-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": -41.99,
+          "y": 30.24,
+          "w": 120.65,
+          "h": 49.68
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 18,
+          "placeholder": "Best dad by par",
+          "layer": {
+            "x": 48,
+            "y": 56.5,
+            "size": 2.9,
+            "font": "sans",
+            "maxWidth": 32,
+            "weight": 700,
+            "tracking": 0.08,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 10,
+          "placeholder": "Michael",
+          "layer": {
+            "x": 48,
+            "y": 66,
+            "size": 6.5,
+            "font": "script",
+            "maxWidth": 32,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Bottom line",
+          "max": 18,
+          "placeholder": "Retired 2026",
+          "layer": {
+            "x": 48,
+            "y": 74,
+            "size": 2,
+            "font": "sans",
+            "maxWidth": 28,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Fairway green",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "golftumbler",
+    "title": "Golf Flag Name Skinny Tumbler",
+    "pitch": "A white skinny tumbler with a watercolor golf flag. Add a name and a short line, for the cart or the clubhouse.",
+    "templates": [
+      "tumbler"
+    ],
+    "price": 27.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "dad",
+        "him",
+        "friends"
+      ],
+      "occasion": [
+        "fathers",
+        "birthday"
+      ],
+      "interest": [
+        "golf"
+      ],
+      "style": [
+        "modern"
+      ]
+    },
+    "art_image_paths": [
+      "img/golftumbler-sales.jpg",
+      "img/golftumbler-blank.jpg"
+    ],
+    "sample_values": {
+      "name": "Michael",
+      "line": "Weekend golfer"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/golftumbler-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 13.31,
+          "y": 25.5,
+          "w": 72.59,
+          "h": 64
+        }
+      },
+      "fields": {
+        "name": {
+          "id": "name",
+          "type": "text",
+          "label": "Name",
+          "max": 9,
+          "placeholder": "Michael",
+          "layer": {
+            "x": 50,
+            "y": 54.5,
+            "size": 4.8,
+            "font": "script",
+            "maxWidth": 19,
+            "colorFrom": "ink"
+          }
+        }
+      },
+      "add": [
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line under the name",
+          "max": 14,
+          "placeholder": "Weekend golfer",
+          "layer": {
+            "x": 50,
+            "y": 61.5,
+            "size": 1.6,
+            "font": "sans",
+            "maxWidth": 19,
+            "tracking": 0.1,
+            "upper": true,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Fairway green",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "friendplaque",
+    "title": "Friends Since Coffee Cups Plaque",
+    "pitch": "A frosted acrylic plaque with two watercolor coffee cups clinking. Add both names, the year you met and a line only the two of you get.",
+    "templates": [
+      "plaque"
+    ],
+    "price": 29.95,
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "friends",
+        "her"
+      ],
+      "occasion": [
+        "birthday",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "playful"
+      ]
+    },
+    "art_image_paths": [
+      "img/friendplaque-sales.jpg",
+      "img/friendplaque-blank.jpg"
+    ],
+    "sample_values": {
+      "top": "Friends since 2009",
+      "names": "Mia & Zoe",
+      "line": "Coffee, chaos and us"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/friendplaque-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 25.0,
+          "y": 15.0,
+          "w": 50.0,
+          "h": 68.0
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "top",
+          "type": "text",
+          "label": "Top line",
+          "max": 20,
+          "placeholder": "Friends since 2009",
+          "layer": {
+            "x": 50.2,
+            "y": 47,
+            "size": 2.5,
+            "font": "serif",
+            "maxWidth": 38,
+            "tracking": 0.14,
+            "upper": true,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "label": "Names",
+          "max": 14,
+          "placeholder": "Mia & Zoe",
+          "layer": {
+            "x": 50.2,
+            "y": 56.5,
+            "size": 8,
+            "font": "script",
+            "maxWidth": 42,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "label": "Line underneath",
+          "max": 24,
+          "placeholder": "Coffee, chaos and us",
+          "layer": {
+            "x": 50.2,
+            "y": 66,
+            "size": 2.5,
+            "font": "sans",
+            "maxWidth": 38,
+            "tracking": 0.08,
+            "colorFrom": "ink"
+          },
+          "required": false
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Ink color",
+          "options": [
+            {
+              "label": "Cocoa",
+              "value": "#4a3a33"
+            },
+            {
+              "label": "Rosewood",
+              "value": "#8a3f4a"
+            },
+            {
+              "label": "Charcoal",
+              "value": "#2f2c2a"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  }
+]

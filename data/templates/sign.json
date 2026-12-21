@@ -1,0 +1,47 @@
+{
+  "handle": "sign",
+  "version": 1,
+  "name": "Wooden Hanging Sign",
+  "product_type": "sign",
+  "category_path": "Personalized gifts/Wooden Signs",
+  "print_area": {
+    "x": 12, "y": 12, "w": 76, "h": 76, "width_in": 12, "height_in": 12, "dpi": 300,
+    "shape": "long-side",
+    "sizes": {
+      "12 in": { "width_in": 12, "height_in": 12 },
+      "15 in": { "width_in": 15, "height_in": 15 }
+    }
+  },
+  "option_axes": [
+    { "name": "Size", "values": ["12 in", "15 in"] }
+  ],
+  "pricing": {
+    "currency": "USD",
+    "base_price": 32.95,
+    "option_deltas": {
+      "Size": { "12 in": 0, "15 in": 12 }
+    }
+  },
+  "size_chart": null,
+  "personaliser_config": {
+    "title": "Make it yours",
+    "stage": { "image": "", "ratio": 1, "area": { "x": 0, "y": 0, "w": 100, "h": 100 } },
+    "review": true,
+    "fonts": [
+      { "key": "script", "family": "Great Vibes", "url": "/fonts/great-vibes.woff2" },
+      { "key": "serif", "family": "Playfair Display", "url": "/fonts/playfair-display.woff2" },
+      { "key": "hand", "family": "Caveat", "url": "/fonts/caveat.woff2" },
+      { "key": "sans", "family": "DM Sans", "url": "/fonts/dm-sans.woff2" }
+    ],
+    "fields": [
+      {
+        "id": "name",
+        "type": "text",
+        "label": "Family name",
+        "max": 20,
+        "required": true,
+        "layer": { "x": 50, "y": 50, "size": 6.5, "font": "serif", "color": "#2b2623", "maxWidth": 55 }
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+/* Brand layer. One accent (raspberry red) on plain white, cool neutrals; a bright gift shop,
+   not a boutique. Neutrals carry the weight.
+   Every value here overrides a kit token of the same name. Contrast is measured
+   by check-contrast.mjs, not assumed. */
+
+--color-action-primary: #d81e4a;
+--color-action-primary-hover: #b8163d;
+--color-action-primary-active: #98102f;
+--color-button-primary-bg: #d81e4a;
+--color-button-primary-bg-hover: #b8163d;
+--color-button-primary-bg-active: #98102f;
+--color-button-primary-text: #ffffff;
+--color-text-on-action: #ffffff;
+
+--color-text-primary: #14161a;
+--color-text-secondary: #4b5059;
+--color-text-tertiary: #6b7078;
+--color-text-disabled: #a3a7ae;
+--color-text-link: #c2163f;
+--color-text-link-hover: #98102f;
+
+--color-surface-page: #ffffff;
+--color-surface-card: #ffffff;
+--color-surface-raised: #ffffff;
+--color-surface-sunken: #f5f6f8;
+--color-surface-disabled: #eceef1;
+--color-surface-overlay: rgba(20, 22, 26, 0.55);
+
+--color-border-default: #e3e5e9;
+--color-border-strong: #767b84;
+--color-border-focus: #d81e4a;
+--color-border-disabled: #e3e5e9;
+
+--color-interactive-hover-overlay: rgba(20, 22, 26, 0.05);
+--color-interactive-active-overlay: rgba(20, 22, 26, 0.1);
+--color-interactive-selected-bg: #fdeef2;
+--color-interactive-selected-border: #d81e4a;
+--color-interactive-focus-ring: #d81e4a;
+--shadow-focus-ring: 0px 0px 0px 2px #ffffff, 0px 0px 0px 4px #d81e4a;
+
+--color-input-bg: #ffffff;
+--color-input-bg-disabled: #eceef1;
+--color-input-border: #767b84;
+--color-input-border-hover: #4b5059;
+--color-input-border-focus: #d81e4a;
+--color-input-text: #14161a;
+--color-input-placeholder: #6b7078;
+
+--color-button-disabled-bg: #eceef1;
+--color-button-disabled-text: #666b73;
+
+--color-badge-primary-bg: #fdeef2;
+--color-badge-primary-text: #98102f;
+--color-badge-neutral-bg: #f5f6f8;
+--color-badge-neutral-text: #14161a;
+
+/* Type: the storefront's own fonts lead; these are the fallbacks.
+   Headings are a heavy sans with tight tracking, not a serif. */
+--font-sans: var(--font-body-family, "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+--font-display: var(--font-heading-family, "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+--weight-display: 800;
+--tracking-display: -0.02em;
+
+/* Geometry: touch targets first. */
+--radius-button: 10px;
+--radius-input: 10px;
+--radius-card: 14px;
+--radius-modal: 18px;
+--size-touch: 48px;
+--size-pod-dialog: 560px;
+--z-pod-dock: 30;
+--z-pod-bar: 31;
+--z-pod-helper: 32;

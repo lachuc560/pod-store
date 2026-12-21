@@ -1,0 +1,26 @@
+{
+  "name": "pod-store",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present run dev",
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "lint": "pnpm -r --if-present run lint",
+    "catalog:validate": "node tools/catalog/validate.mjs",
+    "catalog:print-guide": "node tools/catalog/print-guide.mjs",
+    "catalog:attach-art": "node tools/catalog/attach-art.mjs",
+    "catalog:import": "node tools/catalog/import.mjs",
+    "catalog:import:live": "node tools/catalog/import.mjs --live",
+    "demo:seed": "node tools/demo/seed.mjs",
+    "demo:clear": "node tools/demo/clear.mjs",
+    "demo:status": "node tools/demo/status.mjs"
+  },
+  "devDependencies": {
+    "lighthouse": "^13.6.0"
+  }
+}

@@ -1,0 +1,56 @@
+.skeleton {
+  display: block;
+  background-color: var(--color-surface-disabled);
+  border-radius: var(--radius-md);
+  animation: skeletonPulse 1.5s var(--ease-in-out) infinite;
+}
+
+.text {
+  height: var(--space-4);
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.circle {
+  width: var(--space-16);
+  height: var(--space-16);
+  border-radius: var(--radius-full);
+}
+
+.block {
+  width: 100%;
+  height: var(--space-24);
+  border-radius: var(--radius-card);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cardImage {
+  width: 100%;
+  aspect-ratio: var(--size-aspectRatio-square);
+  border-radius: var(--radius-card);
+}
+
+.cardLineWide {
+  width: 85%;
+  height: var(--space-4);
+}
+
+.cardLineShort {
+  width: 45%;
+  height: var(--space-4);
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--opacity-muted);
+  }
+}
