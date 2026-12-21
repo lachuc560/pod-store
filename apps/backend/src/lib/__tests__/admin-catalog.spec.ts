@@ -82,6 +82,14 @@ describe("Admin Catalog Engine & Storage Print Art", () => {
         art_image_paths: ["/static/mockup.jpg"],
         print_art: { mug: "storage:print_123.png" },
         price_override: 18.95,
+        overrides: {
+          stage: {
+            image: "/static/mockup.jpg",
+            ratio: 1,
+            area: { x: 0, y: 0, w: 100, h: 100 },
+            print_box: { x: 15, y: 15, w: 70, h: 70 },
+          },
+        },
       },
       TEMPLATES_MAP,
       ["disney"]

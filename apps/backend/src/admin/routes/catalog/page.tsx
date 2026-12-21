@@ -33,6 +33,13 @@ const SOURCE_LABEL = {
   bulk_import: "Bulk import",
 } as const
 
+function resolvePreviewUrl(raw: string): string {
+  const trimmed = String(raw || "").trim()
+  if (!trimmed) return ""
+  if (trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)) return trimmed
+  return `/${trimmed}`
+}
+
 export default function CatalogPage() {
   const [view, setView] = useState<ViewMode>("list")
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -167,7 +174,7 @@ export default function CatalogPage() {
                       <div className="flex items-center gap-2.5">
                         {d.art_image_paths[0] ? (
                           <img
-                            src={d.art_image_paths[0]}
+                            src={resolvePreviewUrl(d.art_image_paths[0])}
                             alt={d.title}
                             className="h-10 w-10 rounded border border-ui-border-base object-cover"
                           />

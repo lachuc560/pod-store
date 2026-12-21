@@ -78,7 +78,7 @@ export function isSafeColor(raw: unknown): raw is string {
  */
 export function isSafeAssetPath(
   raw: unknown,
-  allowedRoots: readonly string[] = ["img/", "/img/"]
+  allowedRoots: readonly string[] = ["img/", "/img/", "static/", "/static/"]
 ): raw is string {
   if (typeof raw !== "string") return false
   const s = raw.trim()

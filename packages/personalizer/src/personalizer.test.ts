@@ -9,6 +9,7 @@ import {
   cutBackground,
   DEFAULT_TEXT_MAX_LENGTH,
   formatAnswersSummary,
+  isSafeAssetPath,
   resolveAssetUrl,
   resolveEffectiveLayer,
   resolveStageBaseImage,
@@ -549,5 +550,12 @@ describe("packages/personalizer cutout, bounds, and summary", () => {
     expect(svg).toContain("<svg")
     expect(svg).toContain("The Parkers")
     expect(svg).toContain("/img/mug-count-2.jpg")
+  })
+
+  it("allows /static/ mockup paths in isSafeAssetPath while blocking traversal", () => {
+    expect(isSafeAssetPath("/static/catalog-mockup-1.jpg")).toBe(true)
+    expect(isSafeAssetPath("static/catalog-mockup-1.jpg")).toBe(true)
+    expect(isSafeAssetPath("/static/../secret.jpg")).toBe(false)
+    expect(isSafeAssetPath("javascript:alert(1)")).toBe(false)
   })
 })

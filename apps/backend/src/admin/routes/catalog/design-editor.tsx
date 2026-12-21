@@ -25,6 +25,13 @@ function csvTokens(raw: string): string[] {
     .filter(Boolean)
 }
 
+function resolvePreviewUrl(raw: string): string {
+  const trimmed = String(raw || "").trim()
+  if (!trimmed) return ""
+  if (trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)) return trimmed
+  return `/${trimmed}`
+}
+
 export function DesignEditor({ designId, templates, onSaved, onCancel }: DesignEditorProps) {
   const isNew = !designId
   const [loading, setLoading] = useState(!isNew)
@@ -350,7 +357,7 @@ export function DesignEditor({ designId, templates, onSaved, onCancel }: DesignE
               {mockups.map((url, idx) => (
                 <div key={url + idx} className="flex flex-col items-start gap-1">
                   <img
-                    src={url}
+                    src={resolvePreviewUrl(url)}
                     alt={`Mockup ${idx + 1}`}
                     className="h-24 w-24 rounded-md border border-ui-border-base object-cover"
                   />
@@ -373,7 +380,11 @@ export function DesignEditor({ designId, templates, onSaved, onCancel }: DesignE
               </p>
               <div className="flex flex-wrap items-start gap-4">
                 <div className="relative h-40 w-40 overflow-hidden rounded-md border border-ui-border-base">
-                  <img src={mockups[0]} alt="Print box preview" className="h-full w-full object-cover" />
+                  <img
+                    src={resolvePreviewUrl(mockups[0])}
+                    alt="Print box preview"
+                    className="h-full w-full object-cover"
+                  />
                   <div
                     className="pointer-events-none absolute border-2 border-dashed border-ui-tag-blue-text bg-ui-tag-blue-bg/20"
                     style={{
