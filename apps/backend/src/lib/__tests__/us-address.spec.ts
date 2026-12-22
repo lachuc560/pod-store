@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { validateContactAddressInput } from "../checkout-helpers"
 import {
@@ -97,5 +99,37 @@ describe("US address validation and normalization (7.9)", () => {
       province: "us-tx",
       postal_code: "78701-1234",
     })
+  })
+
+  it("accepts real addresses that look unusual", () => {
+    for (const city of ["O\u2019Fallon", "Coeur d\u2019Alene", "Ca\u00F1on City", "Can\u0303on City"]) {
+      expect(validateUsCity(city), city).toBeNull()
+    }
+    expect(validateUsStreetAddress("One Microsoft Way")).toBeNull()
+    expect(validateUsZipForState("83414", "WY")).toBeNull()
+    expect(validateUsZipForState("73960", "TX")).toBeNull()
+    for (const phone of ["512-555-0199 ext 4", "(512) 555-0199 x12", "+1 512 555 0199 #7"]) {
+      expect(validateUsPhone(phone), phone).toBeNull()
+    }
+
+    expect(validateUsStreetAddress("Onedin Street")).toMatch(/street number/)
+    expect(validateUsPhone("ext 4")).toMatch(/10-digit/)
+    expect(validateUsPhone("555-0199 ext 4")).toMatch(/10-digit/)
+  })
+
+  it("sends the supplier a plain apostrophe in the city", () => {
+    const res = validateContactAddressInput({
+      email: "buyer@example.com",
+      shipping_address: {
+        first_name: "Jamie", last_name: "Rivera", address_1: "100 N Main St",
+        city: "O\u2019Fallon", province: "MO", postal_code: "63366",
+      },
+    })
+    expect(res.normalized?.shipping_address.city).toBe("O'Fallon")
+  })
+
+  it("is the same file in the storefront, so both sides give the same answer", () => {
+    const read = (p: string) => readFileSync(join(__dirname, "../../../../..", p), "utf8")
+    expect(read("apps/storefront/src/lib/us-address.ts")).toBe(read("apps/backend/src/lib/us-address.ts"))
   })
 })

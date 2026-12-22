@@ -28,4 +28,20 @@ describe("storefront US address validation (7.9)", () => {
     expect(validateUsPhone("907-555-0100")).toBeNull()
     expect(validateUsPhone("999")).toMatch(/10-digit/)
   })
+
+  it("accepts real addresses that look unusual", () => {
+    for (const city of ["O\u2019Fallon", "Coeur d\u2019Alene", "Ca\u00F1on City", "Can\u0303on City"]) {
+      expect(validateUsCity(city), city).toBeNull()
+    }
+    expect(validateUsStreetAddress("One Microsoft Way")).toBeNull()
+    expect(validateUsZipForState("83414", "WY")).toBeNull()
+    expect(validateUsZipForState("73960", "TX")).toBeNull()
+    for (const phone of ["512-555-0199 ext 4", "(512) 555-0199 x12", "+1 512 555 0199 #7"]) {
+      expect(validateUsPhone(phone), phone).toBeNull()
+    }
+
+    expect(validateUsStreetAddress("Onedin Street")).toMatch(/street number/)
+    expect(validateUsPhone("ext 4")).toMatch(/10-digit/)
+    expect(validateUsPhone("555-0199 ext 4")).toMatch(/10-digit/)
+  })
 })

@@ -86,6 +86,24 @@ export const MAX_SHIPPED_POLL_AGE_MS = 45 * 24 * 60 * 60 * 1000 // 45 days (Item
 export const SUPPLIER_UNREACHABLE_THRESHOLD = 3 // 3 consecutive failures (Item 20)
 export const DEFAULT_HIGH_VALUE_ORDER_REVIEW_USD = 250
 
+const HIGH_VALUE_REVIEW_PREFIX = "High-value order ("
+
+/**
+ * True while the order total itself still needs approval. Every other review reason belongs to a
+ * line and is settled by approving that line.
+ */
+function hasUnapprovedOrderLevelReview(state: {
+  manual_review_reasons?: unknown
+  review_approved_by?: string | null
+  review_approved_at?: Date | string | null
+}): boolean {
+  if (state.review_approved_by && state.review_approved_at) return false
+  return (
+    Array.isArray(state.manual_review_reasons) &&
+    state.manual_review_reasons.some((r) => String(r).startsWith(HIGH_VALUE_REVIEW_PREFIX))
+  )
+}
+
 export function resolveHighValueOrderReviewMinor(
   env: Record<string, string | undefined> = process.env
 ): number | null {
@@ -1791,7 +1809,7 @@ export async function runOrderFulfilment(
     orderTotalMinor >= highValueThresholdMinor &&
     !orderLevelReviewApproved
   if (needsHighValueHold) {
-    const highValueReason = `High-value order ($${(orderTotalMinor / 100).toFixed(2)} >= $${(highValueThresholdMinor / 100).toFixed(2)} review threshold). Check payment and address before printing.`
+    const highValueReason = `${HIGH_VALUE_REVIEW_PREFIX}$${(orderTotalMinor / 100).toFixed(2)} >= $${(highValueThresholdMinor / 100).toFixed(2)} review threshold). Check payment and address before printing.`
     if (!orderReviewReasons.includes(highValueReason)) {
       orderReviewReasons.push(highValueReason)
     }
@@ -2239,9 +2257,8 @@ export async function approveFulfilmentReview(
   // F10: Reload ALL lines for this order and release a held_for_review request ONLY when EVERY
   // active line in that request that needs approval is approved for its current print file.
   const reloadedLines = await fulfilService.listAllOrderLines({ order_id: input.orderId })
-  const approveOrderLevel = !input.lineId
-  const hasUnapprovedOrderLevelReview =
-    Boolean(state.manual_review) && !(state.review_approved_by && state.review_approved_at)
+  // Approving one line says nothing about the order total.
+  const blockedByOrderLevelReview = Boolean(input.lineId) && hasUnapprovedOrderLevelReview(state)
 
   const candidateReqs = requests.filter((r) => {
     if (r.status !== "held_for_review") return false
@@ -2253,7 +2270,6 @@ export async function approveFulfilmentReview(
     const reqActiveLines = reloadedLines.filter((l) => !l.cancelled && l.request_id === r.id)
     const allLinesApprovedForCurrentPrint =
       reqActiveLines.length > 0 && reqActiveLines.every((l) => isLineReviewApprovedForCurrentPrint(l))
-    const blockedByOrderLevelReview = hasUnapprovedOrderLevelReview && !approveOrderLevel
 
     if (!allLinesApprovedForCurrentPrint || blockedByOrderLevelReview) {
       await recordAuditLog(fulfilService, {
@@ -2296,7 +2312,7 @@ export async function approveFulfilmentReview(
     .filter((l) => !l.cancelled)
     .every((l) => isLineReviewApprovedForCurrentPrint(l))
 
-  if (allOrderLinesApproved && approveOrderLevel) {
+  if (allOrderLinesApproved && !blockedByOrderLevelReview) {
     await fulfilService.updateFulfilOrderStates({
       id: state.id,
       review_approved_by: input.actor,
@@ -3384,11 +3400,8 @@ export async function rerouteOrderToSupplier(
 
     for (const [groupKey, groupLines] of replacementGroups.entries()) {
       const [supplierCode, shipFromCountry] = groupKey.split("::")
-      const orderNeedsReview = Boolean(
-        state.manual_review && !(state.review_approved_by && state.review_approved_at)
-      )
       const needsReviewHold =
-        orderNeedsReview || groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
+        hasUnapprovedOrderLevelReview(state) || groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
       const pauseState = await isFulfilmentPaused(container, env)
       const initialStatus: FulfilRequestStatus = needsReviewHold
         ? "held_for_review"

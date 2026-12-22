@@ -260,6 +260,25 @@ describe("7.8 high-value order review hold", () => {
     expect(hHigh.requests[0].review_approved_by).toBe("admin:owner")
     expect(hHigh.states[0].review_approved_by).toBe("admin:owner")
 
+    // Approving the only line does not approve the total; approving the order does.
+    const hLine = makeHarness()
+    const highOpts = { ...common, loadOrder: async () => makeOrder("ord_line", 260) }
+    await runOrderFulfilment(hLine.container, "ord_line", highOpts)
+    const byLine = await approveFulfilmentReview(
+      hLine.container,
+      { orderId: "ord_line", lineId: "li_ord_line", actor: "admin:owner" },
+      highOpts
+    )
+    expect(byLine.submittedCount).toBe(0)
+    expect(hLine.requests[0].status).toBe("held_for_review")
+    expect(hLine.states[0].review_approved_by).toBeFalsy()
+    const byOrder = await approveFulfilmentReview(
+      hLine.container,
+      { orderId: "ord_line", actor: "admin:owner" },
+      highOpts
+    )
+    expect(byOrder.submittedCount).toBe(1)
+
     // 3. Disabled with HIGH_VALUE_ORDER_REVIEW_USD=0 -> $260 submits without hold
     const hOff = makeHarness()
     const offRes = await runOrderFulfilment(hOff.container, "ord_off", {
@@ -269,5 +288,10 @@ describe("7.8 high-value order review hold", () => {
     })
     expect(offRes.submittedCount).toBe(1)
     expect(offRes.heldCount).toBe(0)
+  })
+
+  it("reaches both backend containers in production", () => {
+    const compose = readFileSync(resolve(DATA_DIR, "../infra/docker-compose.prod.yml"), "utf8")
+    expect(compose.match(/HIGH_VALUE_ORDER_REVIEW_USD: \$\{HIGH_VALUE_ORDER_REVIEW_USD:-250\}/g)).toHaveLength(2)
   })
 })

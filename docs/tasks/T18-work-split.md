@@ -162,3 +162,24 @@ Sau khi Claude xử lý xong các mục **Required** trên và cập nhật tr�
 - **Kết luận review:** **Approved** — cả 2 mục Required và 3 mục Consider (`7.6` ảnh review, thứ tự xoá file sau commit, outbox `dropped`, gỡ `customer_id` admin; `7.10` cờ `suppressed`) đều đã xử lý sạch và kiểm tra trực tiếp trên mã nguồn.
 - **Kết quả test tổng hợp trước khi push:** `backend` 8 spec trọng tâm 53/53 PASS (gồm Docker Postgres + Redis `t14-rereview-db-redis.spec.ts` 11/11), `pnpm typecheck` PASS, `generate-launch-checklist.mjs --check` PASS, `storefront` 185/185 PASS, `catalog-tools` 40/40 PASS, `personalizer` 24/24 PASS; 3 ca trượt chỉ do môi trường Windows (`t06-fixes` Item 22 symlink `EPERM`, `t14-startup-demo-check` `spawn medusa ENOENT`, `print-pixel-diff` thiếu Playwright Chromium) sẽ chạy trên Ubuntu CI/Nightly Gate.
 - **0.3 Nightly Gate #8 (22/12/2026):** **PASS** trên commit `7701804` (`25m 34s` trên Ubuntu: `prod-local.sh` `SMOKE: PASS`, `ui-check.mjs`, 64/64 storefront E2E, 422/422 backend tests, `lighthouse.sh`, `test-payments.sh` 16/16, `GATE: PASS`).
+
+## Claude review và sửa commit `b93bfb2` (22/12/2026)
+
+Đã review bản trên GitHub và sửa 3 lỗi, chưa commit:
+
+1. **Duyệt từng dòng không mở được đơn (`workflow.ts`):** `t08-fixes.spec.ts` Item 18 (F10) trượt từ `b93bfb2`, vì mọi đơn có `manual_review` đều bị coi là cần duyệt cấp đơn. Giờ chỉ lý do giá trị cao mới cần duyệt cả đơn, ở cả luồng duyệt và đổi nhà in.
+2. **`HIGH_VALUE_ORDER_REVIEW_USD` không tới container (`docker-compose.prod.yml`):** đã thêm vào `backend-server` và `backend-worker`, có test.
+3. **Checkout từ chối địa chỉ thật (`us-address.ts` hai phía):** nhận `O’Fallon` (nháy cong, lưu thành nháy thẳng), chữ có dấu, `One Microsoft Way`, số máy lẻ, ZIP `83414` WY và `73960` TX. Địa chỉ thiếu số nhà như `Main Street` vẫn bị chặn. Có test giữ hai bản sao giống nhau.
+4. **Ô điện thoại (`CheckoutClient.tsx`):** hiện lỗi ngay tại ô.
+
+**Kết quả ở máy Claude:** typecheck, lint, build backend và storefront đạt; backend 431/433 (2 test cần Docker: `t14-rereview` Item 6, `t14-startup-demo-check`); storefront 188/188.
+
+**Nhờ Antigravity:** review 4 điểm trên, chạy 2 test cần Docker và E2E checkout. Khi chủ dự án cho phép commit và push, chạy lại CI và Nightly Gate trên **commit cuối cùng**: Gate #8 là của `7701804`, chưa có `b93bfb2`.
+
+## Antigravity review bản sửa `b93bfb2` của Claude (22/12/2026)
+
+**Kết luận: Approved cả 4 điểm.** Lỗi 1 là do Antigravity gây ra ở `b93bfb2` (coi mọi `manual_review` là duyệt cấp đơn); bản sửa chỉ nhận diện lý do giá trị cao qua tiền tố `High-value order (`, dùng chung ở luồng duyệt và đổi nhà in, đúng. `HIGH_VALUE_ORDER_REVIEW_USD` đã có ở cả `backend-server` và `backend-worker`. Hai bản `us-address.ts` trùng hash.
+
+**Kết quả trên máy này (Docker Postgres + Redis thật):** typecheck đạt; `docker compose ... config -q` đạt; storefront 188/188; backend 428/433, trong đó `t14-rereview-db-redis` (gồm Item 6) đạt, `t08-fixes` 11/11, `high-value-review` 3/3, `us-address` 8/8. 5 test trượt đều do Windows, không do code: `t14-startup-demo-check` (`spawn medusa ENOENT`), `t06-fixes` Item 22 và `print-placement` (symlink `EPERM`), `print-pixel-diff` (thiếu Chromium), `customer-emails` TLS 587 (không có `openssl`). Cả 5 đã đạt trên Ubuntu ở Nightly Gate #7/#8.
+
+**Chưa chạy:** E2E checkout (Playwright Chromium chưa cài trên Windows). Sẽ chạy bằng Nightly Gate trên commit cuối sau khi chủ dự án cho commit và push.

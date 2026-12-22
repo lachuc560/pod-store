@@ -957,9 +957,17 @@ export function CheckoutClient({
                       autoComplete="tel"
                       value={form.phone}
                       onChange={(e) => updateField("phone", e.target.value)}
-                      className={styles.input}
+                      onBlur={() => handleFieldBlur("phone")}
+                      aria-invalid={fieldErrors.phone ? "true" : undefined}
+                      aria-describedby={fieldErrors.phone ? `${FIELD_IDS.phone}-err` : undefined}
+                      className={`${styles.input} ${fieldErrors.phone ? styles.inputError : ""}`}
                       data-testid="checkout-phone"
                     />
+                    {fieldErrors.phone && (
+                      <p id={`${FIELD_IDS.phone}-err`} className={styles.fieldError}>
+                        {fieldErrors.phone}
+                      </p>
+                    )}
                   </div>
                 </fieldset>
 

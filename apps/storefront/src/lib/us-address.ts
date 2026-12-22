@@ -54,7 +54,7 @@ export const US_STATE_LABELS: Record<string, string> = {
 
 /**
  * Official USPS 5-digit ZIP ranges per state + DC, including non-contiguous IRS/military/boundary ranges
- * (e.g. 00501/06390 NY, 05501 MA, 20100 VA, 20000-20599/56900 DC, 39800 GA, 73301/88500 TX, 75502 AR).
+ * (e.g. 00501/06390 NY, 83414 WY, 73960 TX, 05501 MA, 20100 VA, 20000-20599/56900 DC, 39800 GA, 73301/88500 TX, 75502 AR).
  */
 export const US_STATE_ZIP_RANGES: Record<string, ReadonlyArray<readonly [number, number]>> = {
   AL: [[35000, 36999]],
@@ -100,14 +100,14 @@ export const US_STATE_ZIP_RANGES: Record<string, ReadonlyArray<readonly [number,
   SC: [[29000, 29999]],
   SD: [[57000, 57799]],
   TN: [[37000, 38599]],
-  TX: [[73301, 73344], [75000, 79999], [88500, 88599]],
+  TX: [[73301, 73344], [73960, 73960], [75000, 79999], [88500, 88599]],
   UT: [[84000, 84799]],
   VT: [[5000, 5499], [5600, 5999]],
   VA: [[20100, 20199], [22000, 24699]],
   WA: [[98000, 99499]],
   WV: [[24700, 26899]],
   WI: [[53000, 54999]],
-  WY: [[82000, 83199]],
+  WY: [[82000, 83199], [83414, 83414]],
 }
 
 const STATE_NAME_TO_CODE = new Map<string, string>(
@@ -116,9 +116,18 @@ const STATE_NAME_TO_CODE = new Map<string, string>(
 
 const US_POSTAL_RE = /^\d{5}(-\d{4})?$/
 const MILITARY_CITY_RE = /^(apo|fpo|dpo)$/i
+/** "One Microsoft Way" is a real address with no digit in it. */
+const SPELLED_STREET_NUMBER_RE =
+  /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/i
+const PHONE_EXTENSION_RE = /\s*(?:extension|ext\.?|x|#)\s*\d{1,6}$/i
 
 export function collapseSpaces(value: string): string {
   return value.trim().replace(/\s+/g, " ")
+}
+
+/** Phone keyboards turn the apostrophe in "O'Fallon" into a curly one. */
+export function normalizeUsCity(raw: string): string {
+  return collapseSpaces(raw).normalize("NFC").replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'")
 }
 
 export function normalizeUsStateCode(raw: string): string | null {
@@ -155,28 +164,29 @@ export function validateUsStreetAddress(raw: string): string | null {
   if (/[\x00-\x1f\x7f]/.test(val)) {
     return "Enter a street number and street name (e.g. 742 Evergreen Terrace)."
   }
-  if (!/\d/.test(val) || !/[a-zA-Z]{2,}/.test(val)) {
+  const hasNumber = /\d/.test(val) || SPELLED_STREET_NUMBER_RE.test(val)
+  if (!hasNumber || !/[a-zA-Z]{2,}/.test(val)) {
     return "Enter a street number and street name (e.g. 742 Evergreen Terrace)."
   }
   return null
 }
 
 export function validateUsCity(raw: string): string | null {
-  const val = collapseSpaces(raw)
+  const val = normalizeUsCity(raw)
   if (!val) return "Enter a city."
   if (val.length > 80) return "City name is too long."
   if (MILITARY_CITY_RE.test(val)) {
     return "We cannot ship to APO, FPO, or DPO military addresses yet. Enter a US street address."
   }
-  if (!/^[a-zA-Z][a-zA-Z .'-]*$/.test(val) || (val.match(/[a-zA-Z]/g)?.length ?? 0) < 2) {
+  if (!/^\p{Script=Latin}[\p{Script=Latin} .'-]*$/u.test(val) || (val.match(/\p{Script=Latin}/gu)?.length ?? 0) < 2) {
     return "Enter a valid US city name."
   }
   return null
 }
 
 export function validateUsPhone(raw: string): string | null {
-  const val = raw.trim()
-  if (!val) return null
+  const val = raw.trim().replace(PHONE_EXTENSION_RE, "")
+  if (!raw.trim()) return null
   if (/[^0-9+\-().\s]/.test(val)) {
     return "Enter a 10-digit US phone number, or leave this blank."
   }

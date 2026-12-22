@@ -12,6 +12,7 @@ import {
 } from "./payment-config"
 import {
   collapseSpaces,
+  normalizeUsCity,
   normalizeUsStateCode,
   normalizeUsZip,
   validateUsCity,
@@ -137,7 +138,8 @@ export function validateContactAddressInput(raw: unknown): ContactAddressValidat
 
   const address2 = typeof addr.address_2 === "string" ? collapseSpaces(addr.address_2).slice(0, 120) : ""
 
-  const rawCity = typeof addr.city === "string" ? collapseSpaces(addr.city) : ""
+  const cityInput = typeof addr.city === "string" ? addr.city : ""
+  const rawCity = countryCode === "us" ? normalizeUsCity(cityInput) : collapseSpaces(cityInput)
   if (countryCode === "us") {
     const cityErr = validateUsCity(rawCity)
     if (cityErr) errors.city = cityErr
