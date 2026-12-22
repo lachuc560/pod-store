@@ -2,38 +2,60 @@
   "submitResponse": {
     "success": true,
     "data": {
-      "code": "MZ-ORD-20261203-0001",
       "status": "pending",
-      "fulfillment_status": "pending"
+      "is_deleted": false,
+      "hidden": false,
+      "is_enqueued": false,
+      "_id": "65f1a2b3c4d5e6f708192a3b",
+      "type": "api",
+      "data": {
+        "order_id": "1042",
+        "identifier": "order_test_1:merchize:VN"
+      },
+      "created": "2026-12-22T02:00:00.000Z"
     }
+  },
+  "orderDetailResponse": {
+    "success": true,
+    "data": {
+      "_id": "65f1a2b3c4d5e6f708192a3b",
+      "code": "MZ-ORD-20261203-0001",
+      "external_number": "1042",
+      "identifier": "order_test_1:merchize:VN",
+      "order_status": "fulfilled",
+      "fulfill_manually": false
+    }
+  },
+  "orderNotFoundResponse": {
+    "success": false,
+    "message": "Order does not exist"
   },
   "statusInProductionResponse": {
     "success": true,
     "data": {
       "code": "MZ-ORD-20261203-0001",
-      "fulfillment_status": "processing"
+      "order_status": "processing"
     }
   },
-  "statusShippedResponse": {
+  "trackingShippedResponse": {
     "success": true,
-    "data": {
-      "code": "MZ-ORD-20261203-0001",
-      "fulfillment_status": "shipped",
-      "shipped_at": "2026-12-05T14:20:00Z",
-      "tracking": {
-        "carrier": "USPS",
-        "number": "9400111899223344556677",
-        "url": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111899223344556677"
+    "data": [
+      {
+        "_id": "65f1a2b3c4d5e6f708192a99",
+        "status": "fulfilled",
+        "service": "Merchize",
+        "name": "MZ-ORD-20261203-0001-F1",
+        "tracking_company": "USPS",
+        "tracking_number": "9400111899223344556677",
+        "tracking_url": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111899223344556677",
+        "created": "2026-12-22T05:00:00.000Z",
+        "has_tracking": true
       }
-    }
+    ]
   },
   "cancelResponse": {
     "success": true,
-    "message": "Order cancelled prior to production",
-    "data": {
-      "code": "MZ-ORD-20261203-0001",
-      "status": "cancelled",
-      "cancelled": true
-    }
+    "message": "No errors encountered.",
+    "data": true
   }
 }

@@ -277,7 +277,7 @@ Run `node scripts/generate-launch-checklist.mjs --write` whenever placeholder da
 - [ ] **Real payment provider transaction with webhook replay and refund (needs the owner):** Execute one real Stripe and/or PayPal transaction covering authorization/capture, order creation, duplicate completion, webhook replay, and refund.
 - [ ] **Real supplier order (needs the owner):** Place and verify one live or manual supplier order (with verified SKU rate cards and print asset delivery) before opening to public traffic.
 
-Summary of open launch blockers detected automatically: **60 JSON placeholder item(s)**, **266 placeholder supplier cost row(s)**, **9 DRAFT page(s)**, **2 dry-run supplier(s)**, and **14 unverified supplier API mapping(s)**.
+Summary of open launch blockers detected automatically: **60 JSON placeholder item(s)**, **266 placeholder supplier cost row(s)**, **9 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
 
 ### 1. Placeholder JSON data (`"placeholder": true`)
 
@@ -370,21 +370,7 @@ Summary of open launch blockers detected automatically: **60 JSON placeholder it
 
 ### 5. Unverified supplier API mappings (`UNVERIFIED`)
 
-- [ ] `apps/backend/src/modules/fulfil/adapters/merchize-map.ts` (14 unverified field(s)/endpoint(s)):
-  - `[endpoint] MERCHIZE_ENDPOINTS.createOrder` (assumed: `POST /order/external/orders`)
-  - `[endpoint] MERCHIZE_ENDPOINTS.orderStatus` (assumed: `GET /order/external/orders/:reference`)
-  - `[endpoint] MERCHIZE_ENDPOINTS.cancelOrder` (assumed: `POST /order/external/orders/:reference/cancel`)
-  - `[request] order_id` (assumed: `Top-level external order identifier string`)
-  - `[request] identifier` (assumed: `Idempotency / external reference string`)
-  - `[request] shipping_info.full_name` (assumed: `Recipient full name on shipping_info object`)
-  - `[request] shipping_info.address_1 / address_2 / city / state / postcode / country / phone` (assumed: `Address sub-fields on shipping_info`)
-  - `[request] items[].sku` (assumed: `Supplier variant SKU string`)
-  - `[request] items[].price` (assumed: `Decimal major-unit string or number`)
-  - `[request] items[].print_files[].url / position` (assumed: `Array of { position, url } objects for signed print PNG URLs`)
-  - `[request] items[].attributes` (assumed: `Array of { name, value } personalization metadata pairs`)
-  - `[response] data.order_id / data.code / data._id` (assumed: `Supplier order reference returned in response.data`)
-  - `[response] data.fulfillment_status / data.status` (assumed: `Order lifecycle status string`)
-  - `[response] data.tracking.carrier / data.tracking.number / data.tracking.url` (assumed: `Nested tracking object or shipments[] array`)
+- None remaining.
 
 ### 6. Owner infrastructure and security items required before the first paid order
 

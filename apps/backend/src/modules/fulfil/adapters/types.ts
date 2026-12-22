@@ -114,6 +114,8 @@ export interface FulfilSubmitResult {
 
 export interface FulfilStatusContext {
   order_id?: string
+  order_number?: string | null
+  idempotency_key?: string | null
   supplier_code?: string
   submitted_at?: string | Date | null
   current_status?: FulfilRequestStatus

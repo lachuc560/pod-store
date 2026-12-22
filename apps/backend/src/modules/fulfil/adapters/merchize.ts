@@ -1,19 +1,17 @@
 // Merchize fulfilment adapter.
 //
-// Date documentation read: 2026-12-03
-// Public documentation and integration guides consulted:
-//   - https://seller.merchize.com/login (Seller Dashboard -> Integrations -> API)
-//   - Customily Merchize API Integration Guide (https://www.customily.com/)
-//   - Order Desk Merchize Integration Guide (https://www.orderdesk.com/)
-//   - MerchBridge & Customall Merchize Integration Guides
+// Official documentation verified: 2026-12-22
+//   - https://seller.merchize.com/a/api-documents (Seller Dashboard -> Integrations -> API -> Merchize API documentation)
+//   - Live read-only verification performed against https://bo-group-1-2.merchize.com/duzok6s/bo-api
 //
-// All field mappings and UNVERIFIED markers live in `./merchize-map.ts`.
+// All verified endpoints and field mappings live in `./merchize-map.ts`.
 // Base URL and API key come strictly from environment variables (`MERCHIZE_API_BASE_URL` and
-// `MERCHIZE_API_KEY`); this adapter refuses to construct or run when either is missing,
-// and refuses live mode while `merchize-map.ts` has UNVERIFIED entries unless `MERCHIZE_ALLOW_UNVERIFIED=1`.
+// `MERCHIZE_API_KEY`); this adapter refuses to construct or run when either is missing.
 
 import {
+  mapMerchizeCancelPayload,
   mapMerchizeCancelResponse,
+  mapMerchizeStatusCode,
   mapMerchizeStatusResponse,
   mapMerchizeSubmitResponse,
   mapRequestToMerchizePayload,
@@ -39,6 +37,7 @@ export interface MerchizeAdapterConfig {
   fetchImpl?: typeof fetch
   timeoutMs?: number
   allowUnverified?: boolean
+  unverifiedCountForTest?: number
 }
 
 export const MERCHIZE_REQUIRED_ENV_VARS = [
@@ -119,11 +118,11 @@ export class MerchizeFulfilAdapter implements FulfilAdapter {
       )
     }
 
-    // Item 9 (R11): refuse live mode while merchize-map.ts has any UNVERIFIED entry unless explicitly allowed
+    const unverifiedCount = config.unverifiedCountForTest ?? MERCHIZE_UNVERIFIED_COUNT
     const allowUnverified =
       config.allowUnverified === true || env.MERCHIZE_ALLOW_UNVERIFIED === "1"
-    if (MERCHIZE_UNVERIFIED_COUNT > 0 && !allowUnverified) {
-      throw new MerchizeUnverifiedLiveError(MERCHIZE_UNVERIFIED_COUNT)
+    if (unverifiedCount > 0 && !allowUnverified) {
+      throw new MerchizeUnverifiedLiveError(unverifiedCount)
     }
 
     this.baseUrl = baseUrl
@@ -141,7 +140,7 @@ export class MerchizeFulfilAdapter implements FulfilAdapter {
       supports_status_poll: true,
       supports_cancel: true,
       supports_manual_export: false,
-      supports_idempotency_lookup: false,
+      supports_idempotency_lookup: true,
       lookupIsAuthoritative: false,
       is_dry_run: false,
       required_env_vars: [...MERCHIZE_REQUIRED_ENV_VARS],
@@ -226,22 +225,82 @@ export class MerchizeFulfilAdapter implements FulfilAdapter {
     }
   }
 
-  async findByIdempotencyKey(_idempotencyKey: string): Promise<FulfilIdempotencyLookupResult> {
-    // Merchize's authenticated lookup-by-identifier endpoint is not verified publicly,
-    // so recovery safely parks submit_unknown requests in needs_attention for operator verification.
+  async findByIdempotencyKey(
+    idempotencyKey: string,
+    context?: FulfilStatusContext
+  ): Promise<FulfilIdempotencyLookupResult> {
+    const externalNumber = String(context?.order_number || context?.order_id || "").trim()
+    if (!externalNumber) {
+      return {
+        outcome: "unsupported",
+        reason: "Order number is required for Merchize external_number lookup.",
+      }
+    }
+
+    const raw = await this.requestJson(
+      "GET",
+      MERCHIZE_ENDPOINTS.orderDetailByExternal(externalNumber, idempotencyKey)
+    )
+    if (raw.success === false || !raw.data || typeof raw.data !== "object") {
+      return { outcome: "not_found" }
+    }
+    const data = raw.data as Record<string, unknown>
+    const reference = String(data.code || data._id || "").trim()
+    if (!reference) {
+      return { outcome: "not_found" }
+    }
     return {
-      outcome: "unsupported",
-      reason: "Merchize lookup by idempotency key is unverified; manual reconciliation required.",
+      outcome: "found",
+      reference,
+      status: mapMerchizeStatusCode(data.order_status || data.fulfillment_status || data.status),
+      raw,
     }
   }
 
-  async status(reference: string, _context?: FulfilStatusContext): Promise<FulfilStatusResult> {
-    const raw = await this.requestJson("GET", MERCHIZE_ENDPOINTS.orderStatus(reference))
-    return mapMerchizeStatusResponse(reference, raw)
+  async status(reference: string, context?: FulfilStatusContext): Promise<FulfilStatusResult> {
+    const trimmed = String(reference || "").trim()
+    const looksLikeMongoId = /^[a-f0-9]{24}$/i.test(trimmed)
+    const useExternal = looksLikeMongoId && Boolean(context?.order_number)
+
+    const detailPath = useExternal
+      ? MERCHIZE_ENDPOINTS.orderDetailByExternal(
+          context!.order_number!,
+          context?.idempotency_key || undefined
+        )
+      : MERCHIZE_ENDPOINTS.orderDetailByCode(trimmed)
+
+    const detailRaw = await this.requestJson("GET", detailPath)
+    const detailData =
+      detailRaw.data && typeof detailRaw.data === "object" && !Array.isArray(detailRaw.data)
+        ? (detailRaw.data as Record<string, unknown>)
+        : detailRaw
+    const resolvedCode = String(detailData.code || (!looksLikeMongoId ? trimmed : "")).trim()
+
+    let trackingRaw: Record<string, unknown> | null = null
+    const trackingPath = resolvedCode
+      ? MERCHIZE_ENDPOINTS.orderTrackingByCode(resolvedCode)
+      : context?.order_number
+        ? MERCHIZE_ENDPOINTS.orderTrackingByExternal(
+            context.order_number,
+            context?.idempotency_key || undefined
+          )
+        : null
+
+    if (trackingPath) {
+      try {
+        trackingRaw = await this.requestJson("GET", trackingPath)
+      } catch {
+        // Orders not yet shipped may return 404 or success=false on /tracking; keep order-detail status.
+        trackingRaw = null
+      }
+    }
+
+    return mapMerchizeStatusResponse(resolvedCode || trimmed, detailRaw, trackingRaw)
   }
 
-  async cancel(reference: string, _context?: FulfilStatusContext): Promise<FulfilCancelResult> {
-    const raw = await this.requestJson("POST", MERCHIZE_ENDPOINTS.cancelOrder(reference), {})
+  async cancel(reference: string, context?: FulfilStatusContext): Promise<FulfilCancelResult> {
+    const payload = mapMerchizeCancelPayload(reference, context)
+    const raw = await this.requestJson("POST", MERCHIZE_ENDPOINTS.cancelOrder, payload)
     return mapMerchizeCancelResponse(reference, raw)
   }
 }

@@ -11,7 +11,7 @@ import {
 import { DryRunFulfilAdapter } from "../adapters/dry-run"
 import { ManualFulfilAdapter, parseManualTrackingImportCsv } from "../adapters/manual"
 import { MerchizeFulfilAdapter } from "../adapters/merchize"
-import { MERCHIZE_UNVERIFIED_FIELDS } from "../adapters/merchize-map"
+import { MERCHIZE_UNVERIFIED_COUNT, MERCHIZE_UNVERIFIED_FIELDS } from "../adapters/merchize-map"
 import {
   describeAdapterKeyStatus,
   resolveSupplierRuntimeAdapter,
@@ -281,7 +281,8 @@ describe("routing rules (data/suppliers/routing.json) and adapters (T06 items 1-
     expect(() => new MerchizeFulfilAdapter({}, { MERCHIZE_API_BASE_URL: "https://api.supplier.test" })).toThrow(
       /MERCHIZE_API_KEY/
     )
-    expect(MERCHIZE_UNVERIFIED_FIELDS.length).toBeGreaterThan(0)
+    expect(MERCHIZE_UNVERIFIED_FIELDS).toHaveLength(0)
+    expect(MERCHIZE_UNVERIFIED_COUNT).toBe(0)
 
     const calls: Array<{ url: string; method: string; auth: string | null; body?: unknown }> = []
     const mockFetch: typeof fetch = async (input, init) => {
@@ -295,13 +296,16 @@ describe("routing rules (data/suppliers/routing.json) and adapters (T06 items 1-
         body: init?.body ? JSON.parse(String(init.body)) : undefined,
       })
 
-      if (method === "POST" && url.endsWith("/order/external/orders")) {
+      if (method === "POST" && url.endsWith("/order/external/orders/catalog")) {
         return new Response(JSON.stringify(merchizeFixtures.submitResponse), { status: 200 })
       }
-      if (method === "GET" && url.includes("/order/external/orders/MZ-ORD-20261203-0001")) {
-        return new Response(JSON.stringify(merchizeFixtures.statusShippedResponse), { status: 200 })
+      if (method === "GET" && url.includes("/order/external/orders/order-detail")) {
+        return new Response(JSON.stringify(merchizeFixtures.orderDetailResponse), { status: 200 })
       }
-      if (method === "POST" && url.endsWith("/cancel")) {
+      if (method === "GET" && url.includes("/order/external/orders/tracking")) {
+        return new Response(JSON.stringify(merchizeFixtures.trackingShippedResponse), { status: 200 })
+      }
+      if (method === "POST" && url.endsWith("/order/external/orders/cancel")) {
         return new Response(JSON.stringify(merchizeFixtures.cancelResponse), { status: 200 })
       }
       return new Response(JSON.stringify({ error: "unexpected mock path" }), { status: 404 })
@@ -311,23 +315,23 @@ describe("routing rules (data/suppliers/routing.json) and adapters (T06 items 1-
       {
         baseUrl: "https://api.supplier.test/store-demo/bo-api",
         apiKey: "fixture_test_key_only",
-        allowUnverified: true,
         fetchImpl: mockFetch,
       },
       {}
     )
 
     const submitRes = await adapter.submit(makeSampleRequest())
-    expect(submitRes.reference).toBe("MZ-ORD-20261203-0001")
+    expect(submitRes.reference).toBe("65f1a2b3c4d5e6f708192a3b")
     expect(submitRes.dry_run).toBe(false)
     expect(calls[0].auth).toBe("Bearer fixture_test_key_only")
 
-    const statusRes = await adapter.status(submitRes.reference)
+    const statusRes = await adapter.status(submitRes.reference, { order_number: "1042" })
+    expect(statusRes.reference).toBe("MZ-ORD-20261203-0001")
     expect(statusRes.status).toBe("shipped")
     expect(statusRes.tracking_carrier).toBe("USPS")
     expect(statusRes.tracking_number).toBe("9400111899223344556677")
 
-    const cancelRes = await adapter.cancel(submitRes.reference)
+    const cancelRes = await adapter.cancel(statusRes.reference)
     expect(cancelRes.cancelled).toBe(true)
   })
 })

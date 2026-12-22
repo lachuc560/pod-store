@@ -2473,9 +2473,15 @@ export async function recoverSubmitUnknownRequest(
 
   let lookup
   try {
+    const orderStates = await fulfilService.listFulfilOrderStates(
+      { order_id: req.order_id },
+      { take: 1 }
+    )
     lookup = await withHardTimeout(
       resolved.adapter.findByIdempotencyKey(req.idempotency_key, {
         order_id: req.order_id,
+        order_number: orderStates[0]?.order_number ?? null,
+        idempotency_key: req.idempotency_key,
         supplier_code: req.supplier_code,
         env,
       }),
@@ -4946,9 +4952,15 @@ export async function syncOpenFulfilmentRequests(
     const pg = resolveOptionalPgConnection(container)
     let statusRes
     try {
+      const orderStates = await fulfilService.listFulfilOrderStates(
+        { order_id: req.order_id },
+        { take: 1 }
+      )
       statusRes = await withHardTimeout(
         resolved.adapter.status(req.supplier_reference!, {
           order_id: req.order_id,
+          order_number: orderStates[0]?.order_number ?? null,
+          idempotency_key: req.idempotency_key,
           supplier_code: req.supplier_code,
           submitted_at: req.submitted_at,
           current_status: req.status as FulfilRequestStatus,

@@ -3,6 +3,7 @@ import { buildOrderTrackingPayload } from "../../../lib/order-confirmation-build
 import { FULFIL_MODULE } from "../index"
 import { MerchizeApiError, MerchizeFulfilAdapter, MerchizeUnverifiedLiveError } from "../adapters/merchize"
 import {
+  mapMerchizeCancelPayload,
   mapMerchizeStatusResponse,
   mapRequestToMerchizePayload,
   MERCHIZE_UNVERIFIED_COUNT,
@@ -52,8 +53,8 @@ function makeSampleRequest(templateHandle: string): FulfilSubmitRequest {
   }
 }
 
-describe("Merchize Step 4a hardening (2.1)", () => {
-  it("maps Merchize print positions by template category", () => {
+describe("Merchize Step 4a verified official API & multi-shipment (2.1)", () => {
+  it("maps official /order/external/orders/catalog payload with merchize_sku, design_front, and positions", () => {
     expect(resolveMerchizePrintPosition("mug")).toBe("wrap")
     expect(resolveMerchizePrintPosition("tumbler")).toBe("wrap")
     expect(resolveMerchizePrintPosition("hoodie")).toBe("front")
@@ -62,81 +63,118 @@ describe("Merchize Step 4a hardening (2.1)", () => {
     expect(resolveMerchizePrintPosition("ornament")).toBe("front")
 
     const mugPayload = mapRequestToMerchizePayload(makeSampleRequest("mug"))
-    expect(mugPayload.items[0].print_files[0].position).toBe("wrap")
-
-    const blanketPayload = mapRequestToMerchizePayload(makeSampleRequest("blanket"))
-    expect(blanketPayload.items[0].print_files[0].position).toBe("all_over")
+    expect(mugPayload.order_id).toBe("1099")
+    expect(mugPayload.shipping_info.email).toBe("buyer@example.com")
+    expect(mugPayload.items[0].merchize_sku).toBe("MZ-SAMPLE-1")
+    expect(mugPayload.items[0].design_front).toBe("https://cdn.example.test/print.png")
+    expect(mugPayload.items[0].image).toBe("https://cdn.example.test/print.png")
+    expect(mugPayload.items[0].attributes).toContainEqual({
+      name: "print_position",
+      option: "wrap",
+    })
   })
 
-  it("extracts multi-parcel shipments and deduplicates tracking numbers", () => {
-    const multi = mapMerchizeStatusResponse("MZ-1099", {
-      data: {
-        fulfillment_status: "shipped",
-        shipments: [
+  it("merges official order-detail and multi-package /tracking responses with deduplication", () => {
+    const merged = mapMerchizeStatusResponse(
+      "MZ-1099",
+      {
+        success: true,
+        data: {
+          code: "MZ-1099",
+          order_status: "fulfilled",
+        },
+      },
+      {
+        success: true,
+        data: [
           {
-            carrier: "USPS",
+            status: "fulfilled",
+            tracking_company: "USPS",
             tracking_number: "9400111111111111111111",
             tracking_url: "https://track.example/1",
-            status: "shipped",
+            created: "2026-12-22T03:00:00Z",
           },
           {
-            carrier: "UPS",
+            status: "delivered",
+            tracking_company: "UPS",
             tracking_number: "1Z999AA10123456784",
             tracking_url: "https://track.example/2",
-            status: "delivered",
+            created: "2026-12-22T04:00:00Z",
           },
           {
-            carrier: "UPS",
+            status: "delivered",
+            tracking_company: "UPS",
             tracking_number: "1Z999AA10123456784",
             tracking_url: "https://track.example/2",
-            status: "delivered",
           },
         ],
-      },
-    })
+      }
+    )
 
-    expect(multi.status).toBe("shipped")
-    expect(multi.tracking_number).toBe("9400111111111111111111")
-    expect(multi.shipments).toHaveLength(2)
-    expect(multi.shipments?.[1]).toMatchObject({
+    expect(merged.status).toBe("shipped")
+    expect(merged.tracking_carrier).toBe("USPS")
+    expect(merged.tracking_number).toBe("9400111111111111111111")
+    expect(merged.shipments).toHaveLength(2)
+    expect(merged.shipments?.[1]).toMatchObject({
       carrier: "UPS",
       tracking_number: "1Z999AA10123456784",
       status: "delivered",
     })
-
-    const fulfillmentsFormat = mapMerchizeStatusResponse("MZ-1100", {
-      data: {
-        fulfillments: [
-          { company: "DHL", number: "DHL-001", status: "delivered" },
-        ],
-      },
-    })
-    expect(fulfillmentsFormat.status).toBe("delivered")
-    expect(fulfillmentsFormat.tracking_carrier).toBe("DHL")
-    expect(fulfillmentsFormat.shipments).toHaveLength(1)
   })
 
-  it("classifies 4xx vs 429/5xx HTTP errors via MerchizeApiError and keeps UNVERIFIED guard", async () => {
-    expect(MERCHIZE_UNVERIFIED_COUNT).toBe(14)
+  it("supports findByIdempotencyKey (found + not_found), cancel payload, and MerchizeApiError", async () => {
+    expect(MERCHIZE_UNVERIFIED_COUNT).toBe(0)
     expect(
       () =>
         new MerchizeFulfilAdapter({
           baseUrl: "https://api.supplier.test/bo-api",
           apiKey: "test-key",
+          unverifiedCountForTest: 1,
         })
     ).toThrow(MerchizeUnverifiedLiveError)
+
+    expect(mapMerchizeCancelPayload("RX-1234")).toEqual({ order: { code: "RX-1234" } })
 
     const adapter = new MerchizeFulfilAdapter({
       baseUrl: "https://api.supplier.test/bo-api",
       apiKey: "test-key",
-      allowUnverified: true,
       fetchImpl: async (url) => {
-        if (String(url).includes("rate-limit")) {
+        const u = String(url)
+        if (u.includes("external_number=1099")) {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              data: { code: "RX-1099", order_status: "processing" },
+            }),
+            { status: 200 }
+          )
+        }
+        if (u.includes("external_number=9999")) {
+          return new Response(
+            JSON.stringify({ success: false, message: "Order does not exist" }),
+            { status: 200 }
+          )
+        }
+        if (u.includes("rate-limit")) {
           return new Response(JSON.stringify({ message: "Too many requests" }), { status: 429 })
         }
         return new Response(JSON.stringify({ message: "Invalid SKU" }), { status: 422 })
       },
     })
+
+    const found = await adapter.findByIdempotencyKey("order_4a_1:merchize:VN", {
+      order_number: "1099",
+    })
+    expect(found).toMatchObject({
+      outcome: "found",
+      reference: "RX-1099",
+      status: "in_production",
+    })
+
+    const notFound = await adapter.findByIdempotencyKey("order_missing:merchize:VN", {
+      order_number: "9999",
+    })
+    expect(notFound).toEqual({ outcome: "not_found" })
 
     try {
       await adapter.status("rate-limit")

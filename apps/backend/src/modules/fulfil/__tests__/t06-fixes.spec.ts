@@ -1060,12 +1060,13 @@ describe("T06 fixes verification suite (items 1-28 + R39 font hash)", () => {
     expect(st.status).not.toBe("shipped")
     expect(st.status).not.toBe("delivered")
 
-    // Merchize adapter refuses live while MERCHIZE_UNVERIFIED_COUNT > 0 unless MERCHIZE_ALLOW_UNVERIFIED=1
-    expect(MERCHIZE_UNVERIFIED_COUNT).toBeGreaterThan(0)
+    // Merchize API mapping is now 100% verified (MERCHIZE_UNVERIFIED_COUNT === 0),
+    // and MerchizeUnverifiedLiveError still blocks if any unverified entries are injected.
+    expect(MERCHIZE_UNVERIFIED_COUNT).toBe(0)
     expect(
       () =>
         new MerchizeFulfilAdapter(
-          {},
+          { unverifiedCountForTest: 1 },
           { MERCHIZE_API_BASE_URL: "https://api.example.test", MERCHIZE_API_KEY: "k" }
         )
     ).toThrow(MerchizeUnverifiedLiveError)
@@ -1075,7 +1076,6 @@ describe("T06 fixes verification suite (items 1-28 + R39 font hash)", () => {
       {
         MERCHIZE_API_BASE_URL: "https://api.example.test",
         MERCHIZE_API_KEY: "k",
-        MERCHIZE_ALLOW_UNVERIFIED: "1",
       }
     )
     expect(allowedMerchize.key).toBe("merchize")

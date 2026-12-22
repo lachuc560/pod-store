@@ -10,7 +10,7 @@ test("auditMerchizeReadiness reports exact 4a onboarding gaps without mutating d
   const report = auditMerchizeReadiness(ROOT)
 
   assert.equal(report.total_templates, 14)
-  assert.equal(report.unverified_api_fields, 14)
+  assert.equal(report.unverified_api_fields, 0)
   assert.equal(report.merchize_csv_rows, 133)
   assert.equal(report.merchize_placeholder_rows, 133)
   assert.deepEqual(
