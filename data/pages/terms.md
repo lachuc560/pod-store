@@ -7,7 +7,7 @@ By visiting our store or placing an order, you agree to the terms below.
 ## Ordering and personalization
 
 - You are responsible for reviewing spelling, capitalization, dates, size selections, and photo cropping in the live preview before submitting an order.
-- Orders can be cancelled within 60 minutes of checkout on [Track Order](/track-order) before production starts. Once printing begins, custom items cannot be modified or cancelled.
+- Orders can be canceled within 60 minutes of checkout on [Track Order](/track-order) before production starts. Once printing begins, custom items cannot be modified or canceled.
 
 ## Uploaded photos and intellectual property (DMCA)
 

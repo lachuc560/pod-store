@@ -172,6 +172,7 @@ FULFIL_SUBMISSIONS=active
 PUBLIC_ASSET_BASE_URL=https://localhost:58443
 MERCHIZE_API_BASE_URL=
 MERCHIZE_API_KEY=
+MERCHIZE_WEBHOOK_KEY=
 MERCHIZE_ALLOW_UNVERIFIED=0
 
 LOG_LEVEL=info
@@ -201,24 +202,33 @@ bash "$ROOT/scripts/deploy.sh" deploy \
 load_env_file_strict "$ENV_FILE"
 PK="$NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY"
 
-# Detect the exact gateway IP that Docker uses when host traffic enters Caddy, and add ONLY that /32
+# Detect the exact gateway IP(s) that Docker uses when host traffic enters Caddy, and add ONLY those /32 (/128)
 # (never any container IP on the subnet) so host curl is allowed and another container on the bridge is refused!
-BRIDGE_GW="$(docker network inspect "${PROJECT_NAME}_internal" --format '{{(index .IPAM.Config 0).Gateway}}' 2>/dev/null || true)"
-if [ -n "$BRIDGE_GW" ]; then
+BRIDGE_GWS="$(docker network inspect "${PROJECT_NAME}_internal" --format '{{range .IPAM.Config}}{{if .Gateway}}{{.Gateway}} {{end}}{{end}}' 2>/dev/null || true)"
+if [ -n "${BRIDGE_GWS// /}" ]; then
   node -e '
     const fs = require("fs");
-    const [file, gw] = process.argv.slice(1);
+    const [file, gwsRaw] = process.argv.slice(1);
+    const gws = gwsRaw.trim().split(/\s+/).filter(Boolean);
     const out = fs.readFileSync(file, "utf8").split(/\r?\n/).map((line) => {
       if (line.startsWith("ADMIN_ALLOW_IPS=")) {
-        const cur = line.slice("ADMIN_ALLOW_IPS=".length);
-        if (!cur.includes(gw)) return `ADMIN_ALLOW_IPS=${cur} ${gw}/32`;
+        const parts = line.slice("ADMIN_ALLOW_IPS=".length).trim().split(/\s+/).filter(Boolean);
+        for (const gw of gws) {
+          const cidr = gw.includes(":") ? `${gw}/128` : `${gw}/32`;
+          if (!parts.includes(gw) && !parts.includes(cidr)) {
+            parts.push(cidr);
+          }
+        }
+        return `ADMIN_ALLOW_IPS=${parts.join(" ")}`;
       }
       return line;
     });
     fs.writeFileSync(file, out.join("\n"));
-  ' "$ENV_FILE" "$BRIDGE_GW"
+  ' "$ENV_FILE" "$BRIDGE_GWS"
   chmod 600 "$ENV_FILE"
-  dc up -d --no-deps --wait caddy
+  load_env_file_strict "$ENV_FILE"
+  dc up -d --no-deps --force-recreate --wait caddy
+  echo "INFO  caddy CADDY_ADMIN_ALLOW_IPS=$(dc exec -T caddy printenv CADDY_ADMIN_ALLOW_IPS 2>/dev/null || true)"
 fi
 
 echo "INFO  waiting for Caddy HTTPS on https://localhost:58443..."
@@ -363,6 +373,8 @@ rm -f "$HOME_HEADERS" "$HOME_BODY"
 ADMIN_ALLOWED_CODE="$(curl -k -s -o /dev/null -w '%{http_code}' --max-time 10 --resolve "admin.localhost:58443:127.0.0.1" "https://admin.localhost:58443/app")"
 if [ "$ADMIN_ALLOWED_CODE" != "200" ]; then
   echo "FAIL  expected /app on admin.localhost from allowed host IP to return 200, got $ADMIN_ALLOWED_CODE" >&2
+  dc exec -T caddy printenv CADDY_ADMIN_ALLOW_IPS || true
+  dc logs --tail=20 caddy || true
   exit 1
 fi
 ADMIN_REFUSED_CODE="$(dc exec -T backend-server sh -c 'curl -k -s -o /dev/null -w "%{http_code}" --max-time 10 --resolve "admin.localhost:443:$(getent hosts caddy | awk "{print \$1}")" "https://admin.localhost/app"' 2>/dev/null \

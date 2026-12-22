@@ -44,7 +44,8 @@ jobs:
       - name: Rehearse local production stack
         run: |
           mkdir -p logs
-          bash scripts/prod-local.sh > logs/prod-local.log 2>&1
+          set -o pipefail
+          bash scripts/prod-local.sh 2>&1 | tee logs/prod-local.log
 
       - name: Tear down local production stack
         if: always()
@@ -68,7 +69,15 @@ jobs:
           node scripts/verify-e2e-order-print.mjs
 
       - name: Run full quality gate
-        run: bash scripts/gate.sh
+        run: |
+          if ! bash scripts/gate.sh; then
+            for f in logs/gate-*.log; do
+              [ -s "$f" ] || continue
+              echo "=== $f (last 40 lines) ==="
+              tail -n 40 "$f"
+            done
+            exit 1
+          fi
 
       - name: Stop Docker services
         if: always()

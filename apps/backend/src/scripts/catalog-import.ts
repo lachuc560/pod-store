@@ -159,6 +159,21 @@ export async function runCatalogImport(
   const link = container.resolve(ContainerRegistrationKeys.LINK)
   const query = container.resolve(ContainerRegistrationKeys.QUERY) as unknown as QueryGraphLike
 
+  type KnexTableUpdater = (table: string) => {
+    where(cond: Record<string, unknown>): {
+      update(values: Record<string, unknown>): Promise<unknown>
+    }
+  }
+  let knexTable: KnexTableUpdater | null = null
+  try {
+    const resolved = container.resolve(ContainerRegistrationKeys.PG_CONNECTION) as unknown
+    if (typeof resolved === "function") {
+      knexTable = resolved as KnexTableUpdater
+    }
+  } catch {
+    knexTable = null
+  }
+
   const catalog = loadCatalogFromDir(options.dataDir)
 
   const perEntity: Record<string, EntityCounters> = {
@@ -345,7 +360,21 @@ export async function runCatalogImport(
             id: existing.id,
             ...payload,
           })
-          templateRowByHandle.set(tpl.handle, updated)
+          // Medusa's MikroORM repository uses mergeObjectProperties:true on update, which leaves
+          // deleted nested keys (e.g. removed print_area.sizes entries) in JSONB columns.
+          // Overwrite JSONB columns verbatim so repeated imports remain strictly idempotent.
+          if (knexTable) {
+            await knexTable("pod_template")
+              .where({ id: existing.id })
+              .update({
+                print_area: JSON.stringify(payload.print_area),
+                personaliser_config: JSON.stringify(payload.personaliser_config),
+                option_axes: JSON.stringify(payload.option_axes),
+                size_chart: payload.size_chart === null ? null : JSON.stringify(payload.size_chart),
+                gallery: payload.gallery === null ? null : JSON.stringify(payload.gallery),
+              })
+          }
+          templateRowByHandle.set(tpl.handle, { ...updated, ...payload })
         }
       } else {
         perEntity.templates.unchanged += 1

@@ -16,7 +16,7 @@ Once verified, we will send a free replacement or issue a full refund to your or
 
 You may cancel an order for a full refund within 60 minutes of placing it, before production begins, directly from [Track Order](/track-order) or by contacting support right away.
 
-Once a print workshop begins producing a custom item (after the 60-minute window closes), the order cannot be cancelled, modified, or returned for buyer-entered spelling errors, incorrect dates, or low-resolution photo uploads that were approved in the live preview.
+Once a print workshop begins producing a custom item (after the 60-minute window closes), the order cannot be canceled, modified, or returned for buyer-entered spelling errors, incorrect dates, or low-resolution photo uploads that were approved in the live preview.
 
 ## Apparel sizing and non-personalized errors
 
