@@ -34,7 +34,7 @@ async function withFolders(fn) {
 test("a check changes nothing, --write attaches plain and per-answer files", () =>
   withFolders(async ({ data, from, run, artOf }) => {
     writeFileSync(join(from, "wreath.png"), await png(1200, 1200))
-    writeFileSync(join(from, "bunch-3.png"), await png(2550, 1050))
+    writeFileSync(join(from, "bunch-3.png"), await png(2700, 1200))
     const check = run()
     assert.equal(check.status, 0, check.stderr)
     assert.equal(artOf("wreath"), undefined)

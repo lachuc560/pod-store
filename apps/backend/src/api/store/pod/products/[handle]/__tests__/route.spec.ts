@@ -218,17 +218,17 @@ describe("GET /store/pod/products/:handle", () => {
       price: 12.95,
       compare_at_price: 16.95,
       ship_from: "US",
-      production_days_min: 2,
-      production_days_max: 4,
-      placeholder: true,
+      production_days_min: 1,
+      production_days_max: 3,
+      placeholder: false,
     })
-    expect(body.placeholder).toBe(true)
+    expect(body.placeholder).toBe(false)
     expect(body.shipping).toEqual({
       country: "US",
       ship_from: ["US"],
-      production_days_min: 2,
-      production_days_max: 4,
-      placeholder: true,
+      production_days_min: 1,
+      production_days_max: 3,
+      placeholder: false,
     })
     // Unlinked sibling and wrong-sales-channel sibling must be filtered out
     expect(body.siblings).toHaveLength(1)

@@ -322,7 +322,7 @@ describe("GET /store/pod/search & search document builder", () => {
     expect(body.hits.every((h) => h.product_type === "mug" && h.recipient.includes("dad"))).toBe(
       true
     )
-    expect(body.placeholder).toBe(true)
+    expect(body.placeholder).toBe(false)
     expect(body.total_is_exact).toBe(true)
     // Disjunctive product_type facet includes OTHER product types that have recipient=dad (not just mug!)
     expect(Object.keys(body.facets.product_type).length).toBeGreaterThan(1)

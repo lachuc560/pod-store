@@ -5,17 +5,17 @@ describe("site.json contract (T03-1)", () => {
   it("marks unconfirmed promises with placeholder: true and lists only supported payment marks", () => {
     const { site } = getCatalogSiteData()
 
-    // Ship-from wording and 30-day reprint/refund statements marked placeholder: true
+    // Ship-from wording and 30-day reprint/refund statements have been finalized for Merchize US/VN workshops
     const shipStatement = site.trustStatements.find((s) => /workshops|printed to order/i.test(s.text))
     const guaranteeStatement = site.trustStatements.find((s) => /30-day reprint/i.test(s.text))
-    expect(shipStatement?.placeholder).toBe(true)
-    expect(guaranteeStatement?.placeholder).toBe(true)
+    expect(shipStatement?.placeholder).toBeUndefined()
+    expect(guaranteeStatement?.placeholder).toBeUndefined()
 
-    // Holiday order-by date marked placeholder: true
+    // Holiday order-by date marked placeholder: true until owner confirms holiday calendar
     expect(site.seasonal.placeholder).toBe(true)
 
-    // Payment marks marked placeholder: true and contain ONLY Visa, Mastercard, American Express, PayPal
-    expect(site.paymentMarks.placeholder).toBe(true)
+    // Payment marks contain ONLY Visa, Mastercard, American Express, PayPal
+    expect(site.paymentMarks.placeholder).toBeUndefined()
     expect(site.paymentMarks.items).toEqual([
       "Visa",
       "Mastercard",
