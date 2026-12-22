@@ -3,18 +3,17 @@
  * Syncs `data/suppliers/sources/merchize.csv` against live Merchize catalog data
  * stored in `logs/merchize-onboarding/merchize-catalog-full.json`.
  *
- * Maps ONLY 100% physically exact local template variants to verified Merchize SKUs,
- * Tier-1 USD base costs, real production_min/max, and real ship_from countries
- * (`placeholder=false`). Any variant whose physical size/finish has no exact Merchize
- * equivalent stays `placeholder=true` and is explicitly reported as a lineup gap.
+ * Derives every active template variant from `data/templates/*.json` and maps ONLY
+ * 100% physically exact local template variants to verified Merchize SKUs, Tier-1 USD
+ * base costs, real production_min/max, and real ship_from countries (`placeholder=false`).
  *
  * Usage:
  *   node tools/catalog/merchize-sync-sources.mjs [--write] [--out logs/merchize-onboarding]
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { parseCsvFile } from "./lib.mjs"
+import { buildVariantKey, expandTemplateVariants } from "./lib.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 
@@ -45,12 +44,16 @@ function getAttr(variant, name) {
 
 function parseOptionPairs(optStr) {
   const map = {}
-  for (const part of String(optStr || "").split(";")) {
+  for (const part of String(optStr || "").split("|")) {
     const idx = part.indexOf("=")
     if (idx <= 0) continue
     map[part.slice(0, idx).trim()] = part.slice(idx + 1).trim()
   }
   return map
+}
+
+function toCsvOptionString(optKey) {
+  return String(optKey || "").replace(/\|/g, ";")
 }
 
 function apparelColorToMerchize(localColor) {
@@ -147,9 +150,26 @@ function buildMerchizeMapper() {
     ],
     tumbler: [
       exactSizeMap("TUMBLUS", { "20 oz": "20oz" }, { color: "White" }, "US", 1),
+      {
+        productSku: "TM40US",
+        priority: 1,
+        destOverride: "US",
+        findVariant: (product, opts) => {
+          if (opts.Size !== "40 oz") return null
+          return (product.variants || []).find(
+            (v) => getAttr(v, "color").toLowerCase() === "white"
+          ) || null
+        },
+      },
     ],
     canvas: [
-      exactSizeMap("CANVUS", { "12 x 16 in": "12x16" }, { label: "Vertical" }, "US", 1),
+      exactSizeMap(
+        "CANVUS",
+        { "8 x 12 in": "8x12", "12 x 16 in": "12x16", "16 x 24 in": "16x24" },
+        { label: "Vertical" },
+        "US",
+        1
+      ),
     ],
     keychain: [
       {
@@ -165,20 +185,18 @@ function buildMerchizeMapper() {
       },
     ],
     sign: [
-      exactSizeMap("CSWSVN", { "12 in": "11.8in" }, {}, "US|CA|GB|AU", 1),
+      exactSizeMap("CSWSVN", { "12 in": "11.8in", "16 in": "16in" }, {}, "US|CA|GB|AU", 1),
     ],
-    plaque: [],
+    plaque: [
+      exactSizeMap(
+        "ACPCVN",
+        { "4 x 6 in": "4x6", "6 x 9 in": "6x9" },
+        { label: "Acrylic 0.39in Base" },
+        "US|CA|GB|AU",
+        1
+      ),
+    ],
   }
-}
-
-const LINEUP_GAPS = {
-  "tumbler::Size=30 oz": "Merchize offers 20 oz (TUMBLUS, $10.99) and 40 oz with handle (TM40US, $14.50); no 30 oz.",
-  "canvas::Size=8 x 10 in": "Merchize CANVUS offers 8x12, 12x16, 12x18, 16x24, 24x36; no 8x10.",
-  "canvas::Size=16 x 20 in": "Merchize CANVUS offers 8x12, 12x16, 12x18, 16x24, 24x36; no 16x20.",
-  "keychain::Finish=Gold": "Merchize ESSKVN stainless steel keychain is Silver only (or use ACKCUS clear acrylic); no Gold finish.",
-  "sign::Size=15 in": "Merchize CSWSVN offers 11.8 in (~12 in), 13.7 in, 16 in; no 15 in.",
-  "plaque::Size=5 x 7 in": "Merchize ACPCVN clear acrylic plaque with base offers 4x6 ($11.99) and 6x9 ($13.99); no 5x7.",
-  "plaque::Size=8 x 10 in": "Merchize ACPCVN offers 4x6 and 6x9 (metal plaque 1SPQVN has 8x10); no 8x10 clear acrylic.",
 }
 
 const write = process.argv.includes("--write")
@@ -198,7 +216,7 @@ const catalogData = JSON.parse(readFileSync(catalogPath, "utf8"))
 const catalogBySku = new Map((catalogData.products || []).map((p) => [p.sku, p]))
 
 const merchizeCsvPath = join(ROOT, "data/suppliers/sources/merchize.csv")
-const parsedCsv = parseCsvFile(merchizeCsvPath)
+const templatesDir = join(ROOT, "data/templates")
 const mappers = buildMerchizeMapper()
 
 const header = [
@@ -222,95 +240,84 @@ const matchedSummary = {}
 const gapRows = []
 const templateLinks = {}
 
-for (const { record } of parsedCsv.rows) {
-  const tpl = String(record.template || "").trim()
-  const optStr = String(record.option_values || "").trim()
-  const opts = parseOptionPairs(optStr)
+for (const file of readdirSync(templatesDir).filter((f) => f.endsWith(".json")).sort()) {
+  const tplJson = JSON.parse(readFileSync(join(templatesDir, file), "utf8"))
+  const tpl = tplJson.handle
   const specs = mappers[tpl] || []
+  const combos = expandTemplateVariants(tplJson.option_axes || [])
 
-  let matchedAny = false
-  for (const spec of specs) {
-    const product = catalogBySku.get(spec.productSku)
-    if (!product) {
-      throw new Error(`Merchize product SKU "${spec.productSku}" not found in fetched catalog`)
-    }
-    const variant = spec.findVariant(product, opts)
-    if (!variant) continue
+  for (const combo of combos) {
+    const vKey = buildVariantKey(combo)
+    const optStr = toCsvOptionString(vKey)
+    const opts = parseOptionPairs(vKey)
 
-    const costNum = Number(variant.tiers?.[0]?.price)
-    if (!Number.isFinite(costNum) || costNum <= 0) {
-      throw new Error(`Invalid tier1 price for Merchize variant "${variant.sku}"`)
-    }
-    const shipFrom = normalizeCountry(product.fulfillment_location)
-    const prodMin = Number(product.production_time?.min ?? 1)
-    const prodMax = Number(product.production_time?.max ?? 3)
-    const destinations = spec.destOverride || (shipFrom === "US" ? "US" : "US|CA|GB|AU")
-
-    const usShip = (variant.shipping_prices || []).find(
-      (s) => String(s.to_zone || "").toUpperCase() === "US"
-    )
-    shippingRates[variant.sku] = {
-      product_sku: product.sku,
-      product_title: product.title,
-      template: tpl,
-      option_values: optStr,
-      ship_from: shipFrom,
-      tier1_cost_usd: Number(costNum.toFixed(2)),
-      us_first_item_usd: usShip?.first_item_price != null ? Number(usShip.first_item_price) : 0,
-      us_additional_item_usd: usShip?.additional_item_price != null ? Number(usShip.additional_item_price) : 0,
-      production_min: prodMin,
-      production_max: prodMax,
-    }
-    if (product.mockup_and_templates_link) {
-      templateLinks[product.sku] = {
-        title: product.title,
-        template: tpl,
-        ship_from: shipFrom,
-        mockup_and_templates_link: product.mockup_and_templates_link,
+    let matchedAny = false
+    for (const spec of specs) {
+      const product = catalogBySku.get(spec.productSku)
+      if (!product) {
+        throw new Error(`Merchize product SKU "${spec.productSku}" not found in fetched catalog`)
       }
+      const variant = spec.findVariant(product, opts)
+      if (!variant) continue
+
+      const costNum = Number(variant.tiers?.[0]?.price)
+      if (!Number.isFinite(costNum) || costNum <= 0) {
+        throw new Error(`Invalid tier1 price for Merchize variant "${variant.sku}"`)
+      }
+      const shipFrom = normalizeCountry(product.fulfillment_location)
+      const prodMin = Number(product.production_time?.min ?? 1)
+      const prodMax = Number(product.production_time?.max ?? 3)
+      const destinations = spec.destOverride || (shipFrom === "US" ? "US" : "US|CA|GB|AU")
+
+      const usShip = (variant.shipping_prices || []).find(
+        (s) => String(s.to_zone || "").toUpperCase() === "US"
+      )
+      shippingRates[variant.sku] = {
+        product_sku: product.sku,
+        product_title: product.title,
+        template: tpl,
+        option_values: optStr,
+        ship_from: shipFrom,
+        tier1_cost_usd: Number(costNum.toFixed(2)),
+        us_first_item_usd: usShip?.first_item_price != null ? Number(usShip.first_item_price) : 0,
+        us_additional_item_usd: usShip?.additional_item_price != null ? Number(usShip.additional_item_price) : 0,
+        production_min: prodMin,
+        production_max: prodMax,
+      }
+      if (product.mockup_and_templates_link) {
+        templateLinks[product.sku] = {
+          title: product.title,
+          template: tpl,
+          ship_from: shipFrom,
+          mockup_and_templates_link: product.mockup_and_templates_link,
+        }
+      }
+
+      newRows.push({
+        template: tpl,
+        option_values: optStr,
+        supplier_sku: variant.sku,
+        cost: costNum.toFixed(2),
+        currency: "USD",
+        production_min: String(prodMin),
+        production_max: String(prodMax),
+        ship_from: shipFrom,
+        destinations,
+        priority: String(spec.priority),
+        active: "true",
+        placeholder: "false",
+      })
+      matchedAny = true
+      matchedSummary[tpl] = (matchedSummary[tpl] || 0) + 1
     }
 
-    newRows.push({
-      template: tpl,
-      option_values: optStr,
-      supplier_sku: variant.sku,
-      cost: costNum.toFixed(2),
-      currency: "USD",
-      production_min: String(prodMin),
-      production_max: String(prodMax),
-      ship_from: shipFrom,
-      destinations,
-      priority: String(spec.priority),
-      active: "true",
-      placeholder: "false",
-    })
-    matchedAny = true
-    matchedSummary[tpl] = (matchedSummary[tpl] || 0) + 1
-  }
-
-  if (!matchedAny) {
-    // Preserve unmapped variant as explicit placeholder row (never drop silently or invent SKU)
-    newRows.push({
-      template: tpl,
-      option_values: optStr,
-      supplier_sku: record.supplier_sku,
-      cost: record.cost,
-      currency: record.currency || "USD",
-      production_min: record.production_min,
-      production_max: record.production_max,
-      ship_from: record.ship_from,
-      destinations: record.destinations,
-      priority: record.priority,
-      active: record.active,
-      placeholder: "true",
-    })
-    const key = `${tpl}::${optStr}`
-    gapRows.push({
-      template: tpl,
-      option_values: optStr,
-      current_sku: record.supplier_sku,
-      reason: LINEUP_GAPS[key] || "No exact physical size/finish match on Merchize.",
-    })
+    if (!matchedAny) {
+      gapRows.push({
+        template: tpl,
+        option_values: optStr,
+        reason: "No exact physical size/finish match on Merchize.",
+      })
+    }
   }
 }
 
@@ -350,7 +357,7 @@ if (write) {
 }
 
 console.log(
-  `MERCHIZE_SYNC_${write ? "WRITTEN" : "DRYRUN"}: total_rows=${newRows.length} real=${realCount} placeholder_gaps=${placeholderCount}`
+  `MERCHIZE_SYNC_${write ? "WRITTEN" : "DRYRUN"}: total_rows=${newRows.length} real=${realCount} placeholder_gaps=${gapRows.length}`
 )
 for (const gap of gapRows) {
   console.log(`  GAP ${gap.template} [${gap.option_values}]: ${gap.reason}`)

@@ -9,17 +9,17 @@
     "shape": "long-side",
     "sizes": {
       "12 in": { "width_in": 12, "height_in": 12 },
-      "15 in": { "width_in": 15, "height_in": 15 }
+      "16 in": { "width_in": 16, "height_in": 16 }
     }
   },
   "option_axes": [
-    { "name": "Size", "values": ["12 in", "15 in"] }
+    { "name": "Size", "values": ["12 in", "16 in"] }
   ],
   "pricing": {
     "currency": "USD",
     "base_price": 32.95,
     "option_deltas": {
-      "Size": { "12 in": 0, "15 in": 12 }
+      "Size": { "12 in": 0, "16 in": 12 }
     }
   },
   "size_chart": null,

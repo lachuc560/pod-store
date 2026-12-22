@@ -7,19 +7,17 @@ coverAlt: Family name wreath ceramic ornament personalized with a botanical bord
 tags: [christmas, family, ornament, mug]
 ---
 
-DRAFT: needs owner review
-
 # How to choose a personalized keepsake they will display all year
 
 A thoughtful custom gift does not need a long inscription. Start by picturing where the recipient will keep or use the item once the wrapping comes off.
 
 ## Match the item to a daily habit
 
-If your recipient starts every morning with coffee or tea, a ceramic mug or stainless tumbler gets used right away instead of sitting in a drawer. For someone who decorates a bookshelf, desk, or mantle, an acrylic plaque, wooden sign, or engraved night light fits naturally into the room without adding clutter.
+If your recipient starts every morning with coffee or tea, a ceramic mug or stainless tumbler gets used right away instead of sitting in a drawer. For someone who decorates a bookshelf, desk, or mantle, an acrylic plaque, wooden sign, or LED night light fits naturally into the room without adding clutter.
 
 ## Keep names and dates easy to read
 
-Short lines print cleanly and stay legible from across a room. First names, a family surname, or a single milestone year usually look better than a full paragraph. When you test your wording in the live preview, check how the text wraps on smaller print areas such as ceramic ornaments or keychains.
+Short lines print cleanly and stay legible from across a room. First names, a family surname, or a single milestone year usually look better than a full paragraph. When you test your wording in the live preview, check how the text wraps on smaller print areas such as acrylic ornaments or keychains.
 
 ## Pick a calm style that suits their home
 

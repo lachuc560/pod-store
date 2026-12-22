@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { getAvailableSortOptions, parseListingFilters } from "../filters"
-import { loadAllGiftGuides } from "../guides"
+import { loadAllGiftGuides, parseGiftGuideMarkdown } from "../guides"
 import {
   buildProductTypeTiles,
   buildSeasonalShortcuts,
@@ -238,12 +238,18 @@ describe("T12 promo banner visibility", () => {
 })
 
 describe("T12 gift guides and regions", () => {
-  it("loads the three original draft gift guides with 150-250 words each", () => {
+  it("loads the three finalized gift guides with 150-250 words each and parses DRAFT headers", () => {
+    const sampleDraft = parseGiftGuideMarkdown(
+      "draft-sample",
+      "---\ntitle: Sample\n---\n\nDRAFT: needs owner review\n\n# Sample\n\nBody text.\n"
+    )
+    expect(sampleDraft.isDraft).toBe(true)
+    expect(sampleDraft.draftNotice).toBe("DRAFT: needs owner review")
+
     const guides = loadAllGiftGuides()
     expect(guides).toHaveLength(3)
     for (const g of guides) {
-      expect(g.isDraft).toBe(true)
-      expect(g.draftNotice).toContain("DRAFT: needs owner review")
+      expect(g.isDraft).toBe(false)
       expect(g.cover.startsWith("/img/")).toBe(true)
       expect(g.tags.length).toBeGreaterThan(0)
       expect(g.wordCount).toBeGreaterThanOrEqual(150)

@@ -316,10 +316,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 21.0,
-          "y": 9.0,
-          "w": 57.0,
-          "h": 74.0
+          "x": 21,
+          "y": 9,
+          "w": 57,
+          "h": 74
         }
       },
       "fields": {
@@ -441,10 +441,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 22.0,
-          "y": 7.0,
-          "w": 54.0,
-          "h": 70.0
+          "x": 22,
+          "y": 7,
+          "w": 54,
+          "h": 70
         }
       },
       "fields": {
@@ -553,10 +553,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 9.0,
-          "y": 5.0,
-          "w": 81.0,
-          "h": 90.0
+          "x": 9,
+          "y": 5,
+          "w": 81,
+          "h": 90
         }
       },
       "fields": {
@@ -638,7 +638,7 @@
   {
     "uid": "canvas",
     "title": "The Night We Met Moon Canvas",
-    "pitch": "A square canvas with a full moon over a navy night sky. Add your line, your date and the place.",
+    "pitch": "A vertical gallery-wrap canvas with a full moon over a navy night sky. Add your line, your date and the place.",
     "templates": [
       "canvas"
     ],
@@ -673,7 +673,7 @@
     "overrides": {
       "stage": {
         "image": "img/canvas-moon-blank.jpg",
-        "ratio": 1,
+        "ratio": 0.75,
         "area": {
           "x": 0,
           "y": 0,
@@ -681,10 +681,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 15.0,
-          "y": 7.0,
-          "w": 72.0,
-          "h": 69.0
+          "x": 16,
+          "y": 20,
+          "w": 70,
+          "h": 52
         }
       },
       "fields": {
@@ -699,10 +699,10 @@
           "placeholder": "The night we met",
           "layer": {
             "x": 51,
-            "y": 58,
-            "size": 6,
+            "y": 54,
+            "size": 5.4,
             "font": "script",
-            "maxWidth": 60,
+            "maxWidth": 56,
             "color": "#f6f1e4"
           }
         },
@@ -714,10 +714,10 @@
           "placeholder": "06.12.2021",
           "layer": {
             "x": 51,
-            "y": 66,
-            "size": 3,
+            "y": 60,
+            "size": 2.8,
             "font": "sans",
-            "maxWidth": 50,
+            "maxWidth": 48,
             "tracking": 0.18,
             "upper": true,
             "color": "#e6dfcf"
@@ -731,10 +731,10 @@
           "placeholder": "Brooklyn, New York",
           "layer": {
             "x": 51,
-            "y": 71,
-            "size": 2.4,
+            "y": 64.5,
+            "size": 2.2,
             "font": "sans",
-            "maxWidth": 54,
+            "maxWidth": 50,
             "tracking": 0.14,
             "upper": true,
             "color": "#cfc8b8"
@@ -791,10 +791,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 15.0,
-          "y": 19.0,
-          "w": 68.0,
-          "h": 68.0
+          "x": 15,
+          "y": 19,
+          "w": 68,
+          "h": 68
         }
       },
       "fields": {
@@ -922,10 +922,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 32.0,
-          "y": 32.0,
-          "w": 36.0,
-          "h": 62.0
+          "x": 32,
+          "y": 32,
+          "w": 36,
+          "h": 62
         }
       },
       "fields": {
@@ -1263,10 +1263,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 18.0,
-          "y": 18.0,
-          "w": 66.0,
-          "h": 66.0
+          "x": 18,
+          "y": 18,
+          "w": 66,
+          "h": 66
         }
       },
       "fields": {
@@ -1548,7 +1548,7 @@
   {
     "uid": "tree",
     "title": "Family Tree of Hearts Canvas",
-    "pitch": "A square canvas with a watercolor tree of little hearts. Add your family name and a short line.",
+    "pitch": "A vertical gallery-wrap canvas with a watercolor tree of little hearts. Add your family name and a short line.",
     "templates": [
       "canvas"
     ],
@@ -1583,7 +1583,7 @@
     "overrides": {
       "stage": {
         "image": "img/canvas-tree-blank.jpg",
-        "ratio": 1,
+        "ratio": 0.75,
         "area": {
           "x": 0,
           "y": 0,
@@ -1591,10 +1591,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 20.0,
-          "y": 14.0,
-          "w": 59.0,
-          "h": 57.0
+          "x": 21,
+          "y": 22,
+          "w": 58,
+          "h": 43
         }
       },
       "fields": {
@@ -1609,10 +1609,10 @@
           "placeholder": "The Hendersons",
           "layer": {
             "x": 50,
-            "y": 60.5,
-            "size": 4.6,
+            "y": 57.5,
+            "size": 4.2,
             "font": "script",
-            "maxWidth": 44,
+            "maxWidth": 42,
             "color": "#4a3426"
           }
         },
@@ -1624,10 +1624,10 @@
           "placeholder": "Est. 2019",
           "layer": {
             "x": 50,
-            "y": 66,
-            "size": 1.9,
+            "y": 61.8,
+            "size": 1.8,
             "font": "sans",
-            "maxWidth": 40,
+            "maxWidth": 38,
             "tracking": 0.18,
             "upper": true,
             "color": "#5b4433"
@@ -2322,10 +2322,10 @@
           }
         },
         "print_box": {
-          "x": 11.0,
-          "y": 8.0,
-          "w": 78.0,
-          "h": 83.0
+          "x": 11,
+          "y": 8,
+          "w": 78,
+          "h": 83
         }
       },
       "fields": {
@@ -2583,10 +2583,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 33.0,
-          "y": 19.0,
-          "w": 34.0,
-          "h": 53.0
+          "x": 33,
+          "y": 19,
+          "w": 34,
+          "h": 53
         }
       },
       "fields": {
@@ -2671,10 +2671,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 16.0,
-          "y": 8.0,
-          "w": 68.0,
-          "h": 84.0
+          "x": 16,
+          "y": 8,
+          "w": 68,
+          "h": 84
         }
       },
       "fields": {
@@ -2922,10 +2922,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 36.0,
-          "y": 34.0,
-          "w": 29.0,
-          "h": 50.0
+          "x": 36,
+          "y": 34,
+          "w": 29,
+          "h": 50
         }
       },
       "fields": {
@@ -3028,10 +3028,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 27.0,
-          "y": 34.0,
-          "w": 47.0,
-          "h": 47.0
+          "x": 27,
+          "y": 34,
+          "w": 47,
+          "h": 47
         }
       },
       "fields": {
@@ -3132,10 +3132,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 25.0,
-          "y": 16.0,
-          "w": 50.0,
-          "h": 66.0
+          "x": 25,
+          "y": 16,
+          "w": 50,
+          "h": 66
         }
       },
       "fields": {
@@ -3262,10 +3262,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 13.0,
-          "y": 29.0,
-          "w": 75.0,
-          "h": 50.0
+          "x": 13,
+          "y": 29,
+          "w": 75,
+          "h": 50
         }
       },
       "fields": {
@@ -3384,7 +3384,7 @@
     "overrides": {
       "stage": {
         "image": "img/anniv-blank.jpg",
-        "ratio": 1,
+        "ratio": 0.75,
         "area": {
           "x": 0,
           "y": 0,
@@ -3392,10 +3392,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 21.0,
-          "y": 10.0,
-          "w": 58.0,
-          "h": 59.0
+          "x": 21,
+          "y": 19,
+          "w": 58,
+          "h": 44
         }
       },
       "fields": {
@@ -3409,11 +3409,11 @@
           "max": 16,
           "placeholder": "Ten years",
           "layer": {
-            "x": 50.3,
-            "y": 30.5,
-            "size": 2.3,
+            "x": 50,
+            "y": 36,
+            "size": 2,
             "font": "serif",
-            "maxWidth": 24,
+            "maxWidth": 25,
             "tracking": 0.2,
             "upper": true,
             "colorFrom": "ink"
@@ -3426,11 +3426,11 @@
           "max": 14,
           "placeholder": "Emma & Jack",
           "layer": {
-            "x": 50.3,
-            "y": 39.5,
-            "size": 5.6,
+            "x": 50,
+            "y": 41,
+            "size": 4.2,
             "font": "script",
-            "maxWidth": 33,
+            "maxWidth": 26,
             "colorFrom": "ink"
           }
         },
@@ -3441,11 +3441,11 @@
           "max": 18,
           "placeholder": "June 12, 2017",
           "layer": {
-            "x": 50.3,
-            "y": 47,
-            "size": 2.3,
+            "x": 50,
+            "y": 46,
+            "size": 2.1,
             "font": "serif",
-            "maxWidth": 26,
+            "maxWidth": 25,
             "tracking": 0.1,
             "colorFrom": "ink"
           }
@@ -3517,10 +3517,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 30.0,
-          "y": 15.0,
-          "w": 41.0,
-          "h": 61.0
+          "x": 30,
+          "y": 15,
+          "w": 41,
+          "h": 61
         }
       },
       "fields": {
@@ -3743,10 +3743,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 32.0,
-          "y": 16.0,
-          "w": 37.0,
-          "h": 59.0
+          "x": 32,
+          "y": 16,
+          "w": 37,
+          "h": 59
         }
       },
       "fields": {
@@ -3946,10 +3946,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 14.0,
-          "y": 37.0,
-          "w": 72.0,
-          "h": 37.0
+          "x": 14,
+          "y": 37,
+          "w": 72,
+          "h": 37
         }
       },
       "fields": {
@@ -4059,10 +4059,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 17.0,
-          "y": 34.0,
-          "w": 65.0,
-          "h": 44.0
+          "x": 17,
+          "y": 34,
+          "w": 65,
+          "h": 44
         }
       },
       "fields": {
@@ -4171,10 +4171,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 23.0,
-          "y": 30.0,
-          "w": 54.0,
-          "h": 54.0
+          "x": 23,
+          "y": 30,
+          "w": 54,
+          "h": 54
         }
       },
       "fields": {
@@ -4292,7 +4292,7 @@
     "overrides": {
       "stage": {
         "image": "img/travelcanvas-blank.jpg",
-        "ratio": 1,
+        "ratio": 0.75,
         "area": {
           "x": 0,
           "y": 0,
@@ -4300,10 +4300,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 24.0,
-          "y": 13.0,
-          "w": 52.0,
-          "h": 52.0
+          "x": 24,
+          "y": 22,
+          "w": 52,
+          "h": 39
         }
       },
       "fields": {
@@ -4317,11 +4317,11 @@
           "max": 18,
           "placeholder": "Our adventures",
           "layer": {
-            "x": 50.2,
-            "y": 46.5,
-            "size": 2.2,
+            "x": 50,
+            "y": 47.5,
+            "size": 2,
             "font": "serif",
-            "maxWidth": 40,
+            "maxWidth": 38,
             "tracking": 0.2,
             "upper": true,
             "colorFrom": "ink"
@@ -4334,11 +4334,11 @@
           "max": 14,
           "placeholder": "Emma & Jack",
           "layer": {
-            "x": 50.2,
-            "y": 53.5,
-            "size": 5.6,
+            "x": 50,
+            "y": 52.5,
+            "size": 4.8,
             "font": "script",
-            "maxWidth": 42,
+            "maxWidth": 40,
             "colorFrom": "ink"
           }
         },
@@ -4349,11 +4349,11 @@
           "max": 30,
           "placeholder": "Twelve countries and counting",
           "layer": {
-            "x": 50.2,
-            "y": 59.8,
-            "size": 2,
+            "x": 50,
+            "y": 57,
+            "size": 1.8,
             "font": "sans",
-            "maxWidth": 40,
+            "maxWidth": 38,
             "tracking": 0.06,
             "colorFrom": "ink"
           },
@@ -4429,10 +4429,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 35.0,
-          "y": 32.0,
-          "w": 30.0,
-          "h": 53.0
+          "x": 35,
+          "y": 32,
+          "w": 30,
+          "h": 53
         }
       },
       "fields": {
@@ -4538,10 +4538,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 16.0,
-          "y": 32.0,
-          "w": 67.0,
-          "h": 42.0
+          "x": 16,
+          "y": 32,
+          "w": 67,
+          "h": 42
         }
       },
       "fields": {
@@ -4891,10 +4891,10 @@
           "h": 100
         },
         "print_box": {
-          "x": 25.0,
-          "y": 15.0,
-          "w": 50.0,
-          "h": 68.0
+          "x": 25,
+          "y": 15,
+          "w": 50,
+          "h": 68
         }
       },
       "fields": {

@@ -9,13 +9,13 @@
     "shape": "long-side"
   },
   "option_axes": [
-    { "name": "Finish", "values": ["Silver", "Gold"] }
+    { "name": "Finish", "values": ["Silver"] }
   ],
   "pricing": {
     "currency": "USD",
     "base_price": 14.95,
     "option_deltas": {
-      "Finish": { "Silver": 0, "Gold": 2 }
+      "Finish": { "Silver": 0 }
     }
   },
   "size_chart": null,

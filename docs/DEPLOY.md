@@ -277,7 +277,7 @@ Run `node scripts/generate-launch-checklist.mjs --write` whenever placeholder da
 - [ ] **Real payment provider transaction with webhook replay and refund (needs the owner):** Execute one real Stripe and/or PayPal transaction covering authorization/capture, order creation, duplicate completion, webhook replay, and refund.
 - [ ] **Real supplier order (needs the owner):** Place and verify one live or manual supplier order (with verified SKU rate cards and print asset delivery) before opening to public traffic.
 
-Summary of open launch blockers detected automatically: **60 JSON placeholder item(s)**, **140 placeholder supplier cost row(s)**, **9 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
+Summary of open launch blockers detected automatically: **45 JSON placeholder item(s)**, **132 placeholder supplier cost row(s)**, **3 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
 
 ### 1. Placeholder JSON data (`"placeholder": true`)
 
@@ -306,22 +306,11 @@ Summary of open launch blockers detected automatically: **60 JSON placeholder it
   - `rates.AU`
   - `methods[0]` -- Standard Shipping
   - `methods[1]` -- Premium Shipping
-- [ ] `data/site.json` (28 item(s)):
+- [ ] `data/site.json` (13 item(s)):
   - `timezone`
-  - `trust[0]`
-  - `trust[2]`
-  - `trustStatements[0]` -- Printed to order in the US and vetted partner workshops
-  - `trustStatements[2]` -- 30-day reprint or refund if anything arrives wrong
   - `seasonal` -- Gifts made to keep
-  - `paymentMarks`
   - `freeShippingThreshold`
-  - `returnsStatement` -- 30-day reprint or refund if anything arrives damaged or misprinted.
-  - `returnsPolicy`
-  - `guarantee` -- Free reprint or full refund within 30 days if anything arrives damaged or misprinted.
-  - `delivery`
   - `payLater`
-  - `cancellationWindow`
-  - `support`
   - `marketingEmail.postalAddress` -- Store legal name and postal address (required by law in marketing email; none is sent in p
   - `cartReminder` -- Cart reminder timing: one per cart, only to people who ticked marketing email at checkout
   - `badges.seasonal`
@@ -331,10 +320,6 @@ Summary of open launch blockers detected automatically: **60 JSON placeholder it
   - `holidays[3]` -- Father's Day
   - `holidays[4]` -- Christmas
   - `promo` -- Save 10% on eligible items with code WELCOME10 at checkout.
-  - `brandStory` -- Made to order, previewed before you buy
-  - `orderFaqs[1]`
-  - `orderFaqs[2]`
-  - `orderFaqs[3]`
 - [ ] `data/tax.json` (9 item(s)):
   - `$` -- Placeholder US sales tax rate table for development and test checkout. Replace with verifi
   - `regions[0].default_rate` -- Estimated US Sales Tax (Placeholder)
@@ -348,20 +333,13 @@ Summary of open launch blockers detected automatically: **60 JSON placeholder it
 
 ### 2. Placeholder supplier rate cards (`placeholder=true` CSV rows)
 
-- [ ] `data/suppliers/sources/merchize.csv`: 7 of 139 active rows still marked `placeholder=true`. Replace with verified supplier SKUs, costs, production days, and ship-from countries.
-- [ ] `data/suppliers/sources/sample-us.csv`: 133 of 133 active rows still marked `placeholder=true`. Replace with verified supplier SKUs, costs, production days, and ship-from countries.
+- [ ] `data/suppliers/sources/sample-us.csv`: 132 of 132 active rows still marked `placeholder=true`. Replace with verified supplier SKUs, costs, production days, and ship-from countries.
 
 ### 3. Draft store pages (`DRAFT:`)
 
-- [ ] `data/guides/checking-names-dates-and-photos-before-ordering.md` (line 10): `DRAFT: needs owner review`
-- [ ] `data/guides/how-to-choose-a-personalized-keepsake.md` (line 10): `DRAFT: needs owner review`
-- [ ] `data/guides/matching-gift-materials-to-the-occasion.md` (line 10): `DRAFT: needs owner review`
-- [ ] `data/pages/about.md` (line 1): `DRAFT: needs owner review`
-- [ ] `data/pages/contact.md` (line 1): `DRAFT: needs owner review`
-- [ ] `data/pages/privacy.md` (line 1): `DRAFT: needs owner review`
-- [ ] `data/pages/returns.md` (line 1): `DRAFT: needs owner review`
-- [ ] `data/pages/shipping.md` (line 1): `DRAFT: needs owner review`
-- [ ] `data/pages/terms.md` (line 1): `DRAFT: needs owner review`
+- [ ] `data/pages/contact.md` (line 1): `DRAFT: needs owner legal entity, brand name, and postal address (E, F)`
+- [ ] `data/pages/privacy.md` (line 1): `DRAFT: needs owner legal entity, brand name, and postal address (E, F)`
+- [ ] `data/pages/terms.md` (line 1): `DRAFT: needs owner legal entity, brand name, and postal address (E, F)`
 
 ### 4. Active dry-run suppliers (`data/suppliers/suppliers.json`)
 

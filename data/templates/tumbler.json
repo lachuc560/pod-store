@@ -14,17 +14,17 @@
     "dpi": 300,
     "sizes": {
       "20 oz": { "width_in": 9.3, "height_in": 8.2 },
-      "30 oz": { "width_in": 9.8, "height_in": 9.2 }
+      "40 oz": { "width_in": 11.5, "height_in": 9.5 }
     }
   },
   "option_axes": [
-    { "name": "Size", "values": ["20 oz", "30 oz"] }
+    { "name": "Size", "values": ["20 oz", "40 oz"] }
   ],
   "pricing": {
     "currency": "USD",
     "base_price": 27.95,
     "option_deltas": {
-      "Size": { "20 oz": 0, "30 oz": 4 }
+      "Size": { "20 oz": 0, "40 oz": 10 }
     }
   },
   "size_chart": null,

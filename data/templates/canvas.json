@@ -7,19 +7,19 @@
   "print_area": {
     "x": 10, "y": 10, "w": 80, "h": 80, "width_in": 12, "height_in": 16, "dpi": 300,
     "sizes": {
-      "8 x 10 in": { "width_in": 8, "height_in": 10 },
+      "8 x 12 in": { "width_in": 8, "height_in": 12 },
       "12 x 16 in": { "width_in": 12, "height_in": 16 },
-      "16 x 20 in": { "width_in": 16, "height_in": 20 }
+      "16 x 24 in": { "width_in": 16, "height_in": 24 }
     }
   },
   "option_axes": [
-    { "name": "Size", "values": ["8 x 10 in", "12 x 16 in", "16 x 20 in"] }
+    { "name": "Size", "values": ["8 x 12 in", "12 x 16 in", "16 x 24 in"] }
   ],
   "pricing": {
     "currency": "USD",
     "base_price": 39.95,
     "option_deltas": {
-      "Size": { "8 x 10 in": 0, "12 x 16 in": 10, "16 x 20 in": 22 }
+      "Size": { "8 x 12 in": 0, "12 x 16 in": 10, "16 x 24 in": 25 }
     }
   },
   "size_chart": null,

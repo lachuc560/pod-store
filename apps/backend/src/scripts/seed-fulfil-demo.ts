@@ -102,8 +102,8 @@ export default async function seedFulfilDemo({ container }: ExecArgs) {
       {
         id: "li_demo_fix_plq_1",
         title: "Personalized Acrylic Song Plaque",
-        variant_title: "5 x 7 in",
-        variant_id: "var_demo_plq_5x7",
+        variant_title: "4 x 6 in",
+        variant_id: "var_demo_plq_4x6",
         quantity: 1,
         unit_price: 29.95,
         subtotal: 29.95,
@@ -123,7 +123,7 @@ export default async function seedFulfilDemo({ container }: ExecArgs) {
     loadVariantInfo: async (vid) =>
       vid === "var_demo_orn_3in"
         ? { templateHandle: "ornament", variantKey: "Size=3 in", printMode: "text-only" }
-        : { templateHandle: "plaque", variantKey: "Size=5 x 7 in", printMode: "text-only" },
+        : { templateHandle: "plaque", variantKey: "Size=4 x 6 in", printMode: "text-only" },
   })
 
   console.log(

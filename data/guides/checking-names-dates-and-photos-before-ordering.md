@@ -7,8 +7,6 @@ coverAlt: Wildflower custom name ceramic mug for Mom
 tags: [mom, botanical, mug, pets]
 ---
 
-DRAFT: needs owner review
-
 # Checking names, dates, and photos before you order
 
 Because personalized gifts are printed directly from the options you confirm at checkout, taking one extra minute to review your preview prevents the most common mistakes.

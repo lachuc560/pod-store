@@ -5,20 +5,20 @@
   "product_type": "plaque",
   "category_path": "Personalized gifts/Plaques",
   "print_area": {
-    "x": 10, "y": 10, "w": 80, "h": 80, "width_in": 5, "height_in": 7, "dpi": 300,
+    "x": 10, "y": 10, "w": 80, "h": 80, "width_in": 4, "height_in": 6, "dpi": 300,
     "sizes": {
-      "5 x 7 in": { "width_in": 5, "height_in": 7 },
-      "8 x 10 in": { "width_in": 8, "height_in": 10 }
+      "4 x 6 in": { "width_in": 4, "height_in": 6 },
+      "6 x 9 in": { "width_in": 6, "height_in": 9 }
     }
   },
   "option_axes": [
-    { "name": "Size", "values": ["5 x 7 in", "8 x 10 in"] }
+    { "name": "Size", "values": ["4 x 6 in", "6 x 9 in"] }
   ],
   "pricing": {
     "currency": "USD",
     "base_price": 29.95,
     "option_deltas": {
-      "Size": { "5 x 7 in": 0, "8 x 10 in": 10 }
+      "Size": { "4 x 6 in": 0, "6 x 9 in": 10 }
     }
   },
   "size_chart": null,

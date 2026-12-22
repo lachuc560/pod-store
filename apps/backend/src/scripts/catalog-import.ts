@@ -825,6 +825,89 @@ export async function runCatalogImport(
             if (linksNeedChange && desiredStatus === "published") {
               productNeedsPublishAfterLinks = true
             }
+            const syncProductOptions = async (phase: "add" | "prune") => {
+              const svc = productService as unknown as {
+                listProducts?: (
+                  f: { id: string[] },
+                  cfg?: { relations?: string[] }
+                ) => Promise<
+                  Array<{
+                    id: string
+                    options?: Array<{
+                      id: string
+                      title: string
+                      values?: Array<{ id: string; value: string }>
+                    }>
+                  }>
+                >
+                listProductOptions?: (
+                  f: { id: string },
+                  cfg?: { relations?: string[] }
+                ) => Promise<Array<{ id: string; values?: Array<{ id: string; value: string }> }>>
+                updateProductOptions?: (
+                  selector: { id: string },
+                  data: { values: string[] }
+                ) => Promise<unknown>
+                updateProductOptionValuesOnProduct?: (
+                  data: Array<{
+                    product_id: string
+                    product_option_id: string
+                    add?: string[]
+                    remove?: string[]
+                  }>
+                ) => Promise<unknown>
+              }
+              if (
+                typeof svc.listProducts !== "function" ||
+                typeof svc.listProductOptions !== "function" ||
+                typeof svc.updateProductOptions !== "function" ||
+                typeof svc.updateProductOptionValuesOnProduct !== "function"
+              ) {
+                return
+              }
+              const prods = await svc.listProducts(
+                { id: [existing.id] },
+                { relations: ["options.values"] }
+              )
+              const currentOpts = prods[0]?.options || []
+              for (const axis of tpl.option_axes) {
+                const opt = currentOpts.find((o) => o.title === axis.name)
+                if (!opt) continue
+                if (phase === "add") {
+                  let fullOpt = (await svc.listProductOptions({ id: opt.id }, { relations: ["values"] }))[0]
+                  const existingOptionVals = (fullOpt?.values || []).map((v) => v.value)
+                  const unionVals = [...new Set([...existingOptionVals, ...axis.values])]
+                  if (unionVals.length > existingOptionVals.length) {
+                    await svc.updateProductOptions({ id: opt.id }, { values: unionVals })
+                    fullOpt = (await svc.listProductOptions({ id: opt.id }, { relations: ["values"] }))[0]
+                  }
+                  const allowedIds = new Set((opt.values || []).map((v) => v.id))
+                  const toAdd = (fullOpt?.values || [])
+                    .filter((v) => axis.values.includes(v.value) && !allowedIds.has(v.id))
+                    .map((v) => v.id)
+                  if (toAdd.length > 0) {
+                    await svc.updateProductOptionValuesOnProduct([
+                      { product_id: existing.id, product_option_id: opt.id, add: toAdd },
+                    ])
+                  }
+                } else {
+                  const toRemove = (opt.values || [])
+                    .filter((v) => !axis.values.includes(v.value))
+                    .map((v) => v.id)
+                  if (toRemove.length > 0) {
+                    await svc.updateProductOptionValuesOnProduct([
+                      { product_id: existing.id, product_option_id: opt.id, remove: toRemove },
+                    ])
+                  }
+                  try {
+                    await svc.updateProductOptions({ id: opt.id }, { values: [...axis.values] })
+                  } catch {
+                    // Non-fatal if option is shared with another product or historical order variant
+                  }
+                }
+              }
+            }
+            await syncProductOptions("add")
             await updateProductsWorkflow(container).run({
               input: {
                 selector: { id: existing.id },
@@ -852,6 +935,7 @@ export async function runCatalogImport(
                 },
               },
             })
+            await syncProductOptions("prune")
           }
         } else {
           perEntity.products.unchanged += 1

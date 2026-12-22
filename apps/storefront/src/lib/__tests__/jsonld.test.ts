@@ -8,7 +8,7 @@ import {
   serializeJsonLd,
 } from "../jsonld"
 import type { ProductDetailPayload } from "../product"
-import { loadStaticPage, STATIC_PAGE_SLUGS } from "../static-pages"
+import { loadStaticPage, parseStaticPageMarkdown, STATIC_PAGE_SLUGS } from "../static-pages"
 
 const baseProductDetail: ProductDetailPayload = {
   product: {
@@ -274,11 +274,18 @@ describe("structured data (JSON-LD)", () => {
 })
 
 describe("static markdown pages", () => {
-  it("loads all 6 static pages from data/pages/ with DRAFT header parsed cleanly", () => {
+  it("parses DRAFT headers cleanly and loads all 6 static pages from data/pages/", () => {
+    const parsedDraft = parseStaticPageMarkdown(
+      "about",
+      "DRAFT: needs owner review\n\n# Draft Heading\n\nFirst paragraph.\n\n## Section\n\n- Item one\n"
+    )
+    expect(parsedDraft.isDraft).toBe(true)
+    expect(parsedDraft.draftNotice).toBe("DRAFT: needs owner review")
+
+    const expectedFinalized = new Set(["about", "shipping", "returns"])
     for (const slug of STATIC_PAGE_SLUGS) {
       const page = loadStaticPage(slug)
-      expect(page.isDraft).toBe(true)
-      expect(page.draftNotice).toBe("DRAFT: needs owner review")
+      expect(page.isDraft).toBe(!expectedFinalized.has(slug))
       expect(page.title.length).toBeGreaterThan(2)
       expect(page.blocks.length).toBeGreaterThan(2)
     }

@@ -7,9 +7,8 @@
   "trust": [
     {
       "icon": "printer",
-      "lead": "Printed in the US",
-      "detail": "and vetted partner workshops",
-      "placeholder": true
+      "lead": "Printed to order",
+      "detail": "in US and vetted partner workshops"
     },
     {
       "icon": "eye",
@@ -19,21 +18,18 @@
     {
       "icon": "shield-check",
       "lead": "30-day reprint or refund",
-      "detail": "if anything arrives wrong",
-      "placeholder": true
+      "detail": "if anything arrives wrong"
     }
   ],
   "trustStatements": [
     {
-      "text": "Printed to order in the US and vetted partner workshops",
-      "placeholder": true
+      "text": "Printed to order in the US and vetted partner workshops"
     },
     {
       "text": "Live preview before you buy on personalized gifts"
     },
     {
-      "text": "30-day reprint or refund if anything arrives wrong",
-      "placeholder": true
+      "text": "30-day reprint or refund if anything arrives wrong"
     }
   ],
   "seasonal": {
@@ -223,8 +219,7 @@
       "Mastercard",
       "American Express",
       "PayPal"
-    ],
-    "placeholder": true
+    ]
   },
   "freeShippingThreshold": {
     "amount": 75,
@@ -232,27 +227,23 @@
     "placeholder": true
   },
   "returnsStatement": {
-    "text": "30-day reprint or refund if anything arrives damaged or misprinted.",
-    "placeholder": true
+    "text": "30-day reprint or refund if anything arrives damaged or misprinted."
   },
   "returnsPolicy": {
     "linkLabel": "30-day reprint or refund",
     "summary": "If your item arrives damaged, misprinted, or different from your preview, send a photo within 30 days of delivery for a free reprint or full refund. Custom personalized items cannot be returned for buyer-entered spelling errors once printing starts.",
     "eligibilityLine": "30-day reprint or refund if anything arrives damaged or misprinted.",
     "windowDays": 30,
-    "href": "/returns",
-    "placeholder": true
+    "href": "/returns"
   },
   "guarantee": {
     "title": "Quality print guarantee",
     "text": "Free reprint or full refund within 30 days if anything arrives damaged or misprinted.",
-    "href": "/returns",
-    "placeholder": true
+    "href": "/returns"
   },
   "delivery": {
     "onTimeShare": null,
-    "premiumBenefit": "Priority production queue and faster tracked shipping.",
-    "placeholder": true
+    "premiumBenefit": "Priority production queue and faster tracked shipping."
   },
   "payLater": {
     "installments": 4,
@@ -262,12 +253,10 @@
     "placeholder": true
   },
   "cancellationWindow": {
-    "minutes": 60,
-    "placeholder": true
+    "minutes": 60
   },
   "support": {
-    "replyTime": "We aim to reply within 1 business day.",
-    "placeholder": true
+    "replyTime": "We aim to reply within 1 business day."
   },
   "marketingEmail": {
     "postalAddress": {
@@ -333,8 +322,7 @@
       "30-day reprint or refund if an item arrives damaged or misprinted"
     ],
     "ctaLabel": "Read more about our shop",
-    "ctaHref": "/about",
-    "placeholder": true
+    "ctaHref": "/about"
   },
   "orderFaqs": [
     {
@@ -343,18 +331,15 @@
     },
     {
       "question": "How long do production and shipping take?",
-      "answer": "Every item is printed to order. Check the delivery estimate on the product page for current production, dispatch, and arrival windows for your country.",
-      "placeholder": true
+      "answer": "Every item is printed to order. Check the delivery estimate on the product page for current production, dispatch, and arrival windows for your country."
     },
     {
-      "question": "Can I change my personalization after placing an order?",
-      "answer": "Contact us within 2 hours of ordering so we can update details before production starts. Once printing begins, custom items cannot be modified.",
-      "placeholder": true
+      "question": "Can I change or cancel my personalization after placing an order?",
+      "answer": "Cancel within 60 minutes of ordering on Track Order or contact us immediately before production starts. Once printing begins, custom items cannot be modified."
     },
     {
       "question": "What if my order arrives damaged or misprinted?",
-      "answer": "Send a photo of the issue within 30 days of delivery and we will send a free reprint or issue a refund.",
-      "placeholder": true
+      "answer": "Send a photo of the issue within 30 days of delivery and we will send a free reprint or issue a refund."
     },
     {
       "question": "Can I order multiple sizes of the same shirt or hoodie?",

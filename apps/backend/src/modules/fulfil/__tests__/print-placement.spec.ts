@@ -141,13 +141,13 @@ describe("print placement: the file matches the product the customer saw", () =>
       const s = resolvePrintSpec(config, tpl.print_area, size)
       return [s.widthPx, s.heightPx]
     }
-    expect(px("8 x 10 in")).toEqual([2400, 3000])
+    expect(px("8 x 12 in")).toEqual([2400, 3600])
     expect(px("12 x 16 in")).toEqual([3600, 4800])
-    expect(px("16 x 20 in")).toEqual([4800, 6000])
-    expect(sizeFromVariantKey("Color=Sand|Size=16 x 20 in")).toBe("16 x 20 in")
+    expect(px("16 x 24 in")).toEqual([4800, 7200])
+    expect(sizeFromVariantKey("Color=Sand|Size=16 x 24 in")).toBe("16 x 24 in")
     expect(sizeFromVariantKey("Color=Sand")).toBeNull()
-    const small = await build("canvas", {}, { variantKey: "Size=8 x 10 in" })
-    expect(small.widthPx / small.heightPx).toBeCloseTo(0.8, 2)
+    const small = await build("canvas", {}, { variantKey: "Size=8 x 12 in" })
+    expect(small.widthPx / small.heightPx).toBeCloseTo(8 / 12, 2)
   })
 
   it("holds a line for review when the box would cut the customer's text", async () => {
