@@ -53,7 +53,7 @@ SERVER_PID=$!
 
 docker rm -f "$PROXY_NAME" >/dev/null 2>&1 || true
 printf '{\n\tauto_https disable_redirects\n\tservers {\n\t\tprotocols h1 h2\n\t}\n}\nlocalhost {\n\ttls internal\n\tencode {\n\t\tgzip 9\n\t}\n\treverse_proxy host.docker.internal:%s\n}\n' "$NEXT_PORT" >"$LH_DIR/Caddyfile"
-docker run -d --rm --name "$PROXY_NAME" -p "${PORT}:443" \
+docker run -d --rm --name "$PROXY_NAME" --add-host=host.docker.internal:host-gateway -p "${PORT}:443" \
   -v "$LH_DIR/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine >/dev/null
 
 READY=0
