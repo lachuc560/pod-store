@@ -112,15 +112,15 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 
 *Bắt đầu `1.1`–`1.3`, `1.5` ngay khi có **A**; làm `1.4`, `1.6`, `1.8` sau Bước 2.*
 
-- [ ] **1.1 (P0):** Nạp khóa Sandbox Stripe & PayPal vào `.env`, chạy `pnpm --filter backend run seed:checkout`, khởi động lại backend; rà soát phương thức Stripe tương thích `capture: false` (hoặc đặt `STRIPE_AUTOMATIC_PAYMENT_METHODS=0`).
+- [x] **1.1 (P0):** Đã nạp khóa Sandbox Stripe & PayPal vào `apps/backend/.env` local (git-ignored), đặt `STRIPE_AUTOMATIC_PAYMENT_METHODS=0`, chạy `pnpm --filter backend run seed:checkout` liên kết `[pp_stripe_stripe, pp_paypal_paypal, pp_manual-test_dev]` vào US Region, và xác nhận `/checkout` hiển thị cả Stripe (`test_mode=true`) lẫn PayPal (`test_mode=true`).
   - *Xong khi:* Trang `/checkout` hiển thị cả Stripe và PayPal.
-- [ ] **1.2 (P0):** Test Stripe Sandbox đủ 5 kịch bản: thẻ thường, thẻ từ chối, thẻ cần 3DS, đóng tab giữa chừng sau khi duyệt, bấm đặt 2 lần liên tiếp.
+- [ ] **1.2 (P0):** Test Stripe Sandbox đủ 5 kịch bản: thẻ thường, thẻ từ chối, thẻ cần 3DS, đóng tab giữa chừng sau khi duyệt, bấm đặt 2 lần liên tiếp. *(Đã pass qua API Sandbox trên đơn `#19`: thẻ thường `pm_card_visa` `manual -> requires_capture -> succeeded` `\$54.08`, thẻ từ chối `pm_card_chargeDeclined` bị chặn `402` không tạo đơn, và bấm đặt 2 lần cùng `Idempotency-Key` không tạo đơn/thu tiền trùng; còn kiểm tra lại thẻ 3DS & đóng tab trên trình duyệt).*
   - *Xong khi:* Mỗi kịch bản sinh đúng 1 đơn hoặc 0 đơn; không bao giờ trừ tiền khi không có đơn.
-- [ ] **1.3 (P0):** Test PayPal Sandbox đủ 4 kịch bản: duyệt thành công, hủy tại PayPal, quay lại trang muộn, thanh toán treo (`PENDING`) rồi chuyển `COMPLETED` hoặc `DENIED`.
+- [ ] **1.3 (P0):** Test PayPal Sandbox đủ 4 kịch bản: duyệt thành công, hủy tại PayPal, quay lại trang muộn, thanh toán treo (`PENDING`) rồi chuyển `COMPLETED` hoặc `DENIED`. *(Đã xác thực OAuth Sandbox & tạo đơn PayPal Sandbox thật trả `https://www.sandbox.paypal.com/checkoutnow?token=...`; còn test đăng nhập Sandbox Buyer duyệt/hủy/`PENDING` trên trình duyệt).*
   - *Xong khi:* Đơn `PENDING` không vào nhà in; khi `DENIED` đơn bị hủy sạch; khi `COMPLETED` mới thu tiền & đẩy fulfilment.
 - [ ] **1.4 (P0):** Đăng ký đủ sự kiện webhook Stripe & PayPal (theo [DEPLOY.md](DEPLOY.md) mục 1.3) trỏ về Staging HTTPS; gửi replay cùng sự kiện tuần tự và song song.
   - *Xong khi:* Sự kiện lặp trả `200 duplicate` / `409 in_progress`; không tạo đơn lần 2, không capture lần 2; fulfilment chạy nền ở worker.
-- [ ] **1.5 (P0):** Test hủy đơn & hoàn tiền từ Admin (toàn phần & hoàn một phần nhiều lần) + test khách tự hủy trong cửa sổ 60 phút.
+- [ ] **1.5 (P0):** Test hủy đơn & hoàn tiền từ Admin (toàn phần & hoàn một phần nhiều lần) + test khách tự hủy trong cửa sổ 60 phút. *(Đã pass hoàn tiền 1 phần `\$5.00` = `500` cents + hủy & hoàn phần còn lại `\$54.08` = `5408` cents trên đơn `#19` khớp 100% với Stripe Sandbox; còn test thêm khách tự hủy 60 phút & hoàn PayPal Sandbox sau khi có đơn PayPal hoàn tất).*
   - *Xong khi:* Số tiền khớp từng cent giữa Admin và Dashboard Stripe/PayPal; không cho hoàn vượt số tiền đã thu.
 - [ ] **1.6 (P0 — Nâng từ P1):** Giả lập webhook Dispute (`charge.dispute.created`, `CUSTOMER.DISPUTE.CREATED`), Out-of-band Refund (`charge.refunded`, `PAYMENT.CAPTURE.REFUNDED`), và Auth hết hạn (`payment_intent.canceled`) về Staging.
   - *Xong khi:* Đơn chưa gửi nhà in tự chuyển `held_for_review` + `needs_attention` và phát cảnh báo ngay.
