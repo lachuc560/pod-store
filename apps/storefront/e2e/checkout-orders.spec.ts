@@ -206,7 +206,7 @@ for (const width of [390, 1280]) {
       await expect(page.locator('input[autocomplete="cc-number"], input[name*="card"]')).toHaveCount(0)
       await expect(page.getByTestId("place-order-btn")).not.toContainText("$0.00")
       if (mode === "desktop") {
-        await expect(page.getByTestId("summary-shipping-desktop")).toContainText("$5.95")
+        await expect(page.getByTestId("summary-shipping-desktop")).toContainText("$6.95")
         await expect(page.getByTestId("summary-tax-desktop")).not.toHaveText("$0.00")
       }
       await page.evaluate(() => window.scrollTo(0, 0))

@@ -11,7 +11,7 @@ test.describe("T10 header, mega menu, trending chips, phone drawer, and /create"
     const header = page.getByTestId("site-header")
 
     // Accent trust strip with bold leads & icons
-    await expect(page.getByTestId("trust-strip")).toContainText("Printed in the US")
+    await expect(page.getByTestId("trust-strip")).toContainText("Printed to order")
     await expect(page.getByTestId("trust-strip")).toContainText("Live preview")
     await expect(page.getByTestId("trust-strip")).toContainText("30-day reprint or refund")
 

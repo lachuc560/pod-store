@@ -32,14 +32,14 @@
 
 .middleItem {
   flex: 0 1 auto;
-  min-width: 0;
+  min-width: 3rem;
   max-width: 7rem;
   overflow: hidden;
 }
 
 .lastItem {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 3rem;
+  min-width: 3rem;
   overflow: hidden;
 }
 
@@ -54,9 +54,11 @@
 .link {
   display: inline-flex;
   align-items: center;
+  flex: 1 1 auto;
   min-height: var(--size-control-sm);
   max-width: 100%;
-  min-width: 0;
+  min-width: 24px;
+  overflow: hidden;
   padding: var(--space-0) var(--space-1);
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
@@ -97,7 +99,13 @@
 
   .middleItem {
     max-width: none;
+    min-width: 0;
     flex: 0 0 auto;
+  }
+
+  .lastItem {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .link,

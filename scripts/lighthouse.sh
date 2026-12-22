@@ -47,7 +47,7 @@ echo "INFO  building storefront in production mode..."
 echo "INFO  starting production storefront on port ${PORT}..."
 (
   cd "$ROOT/apps/storefront"
-  NODE_ENV=production NEXT_COMPRESS=0 exec ./node_modules/.bin/next start -p "$NEXT_PORT"
+  HOSTNAME=0.0.0.0 NODE_ENV=production NEXT_COMPRESS=0 exec ./node_modules/.bin/next start -p "$NEXT_PORT"
 ) >"$LH_DIR/server.log" 2>&1 </dev/null &
 SERVER_PID=$!
 
