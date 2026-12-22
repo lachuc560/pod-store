@@ -390,17 +390,21 @@ if [ "$PUB_ADMIN_REFUSED_CODE" != "403" ]; then
 fi
 echo "OK    admin IP restriction verified without X-Forwarded-For (allowed host=200, non-allowed container=403)"
 
+SMOKE_TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "${SMOKE_TMP_DIR:-}"' EXIT
+
 # 7. Search returns products using search-only Meilisearch key (via storefront BFF /api/search)
-SEARCH_JSON="$(curl -k -fsS --max-time 10 "https://localhost:58443/api/search?q=")"
+curl -k -fsS --max-time 10 -o "$SMOKE_TMP_DIR/search.json" "https://localhost:58443/api/search?q="
 VARIANT_INFO="$(node -e '
-  const data = JSON.parse(process.argv[1]);
+  const fs = require("fs");
+  const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
   if (!(data.total >= 30) || !Array.isArray(data.hits) || data.hits.length === 0) {
     console.error("FAIL  search returned insufficient products:", data.total);
     process.exit(1);
   }
   const nonPersonalised = data.hits.find((h) => h.product_type === "hoodie" || h.product_type === "sweatshirt" || h.product_type === "poster") || data.hits[0];
   console.log(nonPersonalised.handle + " " + "/" + nonPersonalised.handle + "-p" + nonPersonalised.id);
-' "$SEARCH_JSON")"
+' "$SMOKE_TMP_DIR/search.json")"
 VARIANT_HANDLE="$(awk '{print $1}' <<<"$VARIANT_INFO")"
 VARIANT_HREF="$(awk '{print $2}' <<<"$VARIANT_INFO")"
 echo "OK    search returned 30+ products via storefront /api/search (selected handle=$VARIANT_HANDLE)"
@@ -425,16 +429,18 @@ echo "OK    N16 direct /store/pod/* calls refused (Caddy=403, direct backend wit
 
 # 7b. Clean production shop (DEMO_DATA=0): verify no rating markup or demo pill appears
 PROD_PAGE_HREF="$(node -e '
-  const data = JSON.parse(process.argv[1]);
+  const fs = require("fs");
+  const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
   const hit = data.hits[0];
   if (!hit || !hit.handle || !hit.id) process.exit(1);
   console.log("/" + hit.handle + "-p" + hit.id);
-' "$SEARCH_JSON")"
-PROD_PAGE_HTML="$(curl -k -fsS --max-time 10 "https://localhost:58443${PROD_PAGE_HREF}")"
-HOME_CHECK_HTML="$(curl -k -fsS --max-time 10 "https://localhost:58443/")"
+' "$SMOKE_TMP_DIR/search.json")"
+curl -k -fsS --max-time 10 -o "$SMOKE_TMP_DIR/prod-page.html" "https://localhost:58443${PROD_PAGE_HREF}"
+curl -k -fsS --max-time 10 -o "$SMOKE_TMP_DIR/home-check.html" "https://localhost:58443/"
 node -e '
-  const prodHtml = process.argv[1];
-  const homeHtml = process.argv[2];
+  const fs = require("fs");
+  const prodHtml = fs.readFileSync(process.argv[1], "utf8");
+  const homeHtml = fs.readFileSync(process.argv[2], "utf8");
   for (const [label, html] of [["product page", prodHtml], ["home page", homeHtml]]) {
     if (/AggregateRating/i.test(html)) {
       console.error(`FAIL  ${label} contains AggregateRating with DEMO_DATA=0!`);
@@ -454,27 +460,29 @@ node -e '
     }
   }
   console.log("OK    clean production shop has zero rating markup, zero AggregateRating/Review JSON-LD, and no demo pill");
-' "$PROD_PAGE_HTML" "$HOME_CHECK_HTML"
+' "$SMOKE_TMP_DIR/prod-page.html" "$SMOKE_TMP_DIR/home-check.html"
 
 # 8. Checkout session & /checkout HTML placeholder check (Item 13) + manual-test refusal in production
-VARIANT_PAGE_HTML="$(curl -k -fsS --max-time 10 "https://localhost:58443${VARIANT_HREF}")"
+curl -k -fsS --max-time 10 -o "$SMOKE_TMP_DIR/variant-page.html" "https://localhost:58443${VARIANT_HREF}"
 VARIANT_ID="$(node -e '
-  const html = process.argv[1];
+  const fs = require("fs");
+  const html = fs.readFileSync(process.argv[1], "utf8");
   const m = html.match(/variant_[A-Za-z0-9]{10,}/);
   if (!m) {
     console.error("FAIL  no variant id found in storefront product page HTML");
     process.exit(1);
   }
   console.log(m[0]);
-' "$VARIANT_PAGE_HTML")"
+' "$SMOKE_TMP_DIR/variant-page.html")"
 
 COOKIE_JAR="$(mktemp)"
-CART_JSON="$(curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X POST \
+curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X POST \
   -H "Origin: https://localhost:58443" \
   -H "Content-Type: application/json" \
   -d "{\"variant_id\":\"${VARIANT_ID}\",\"quantity\":1}" \
-  "https://localhost:58443/api/cart/items")"
-CART_ID="$(node -e 'const d=JSON.parse(process.argv[1]); const id=d.cart?.id||d.id||""; if(!id)process.exit(1); console.log(id);' "$CART_JSON")"
+  -o "$SMOKE_TMP_DIR/cart.json" \
+  "https://localhost:58443/api/cart/items"
+CART_ID="$(node -e 'const fs=require("fs"); const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); const id=d.cart?.id||d.id||""; if(!id)process.exit(1); console.log(id);' "$SMOKE_TMP_DIR/cart.json")"
 
 curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X POST \
   -H "Origin: https://localhost:58443" \
@@ -482,14 +490,15 @@ curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X POST \
   -d '{"email":"smoke@example.com","shipping_address":{"first_name":"Smoke","last_name":"Tester","address_1":"123 Main St","city":"Austin","province":"US-TX","postal_code":"78701","country_code":"us"}}' \
   "https://localhost:58443/api/checkout/contact-address" >/dev/null
 
-SESSION_JSON="$(curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "https://localhost:58443/api/checkout/session")"
-CHECKOUT_HTML="$(curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "https://localhost:58443/checkout")"
+curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -o "$SMOKE_TMP_DIR/session.json" "https://localhost:58443/api/checkout/session"
+curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -o "$SMOKE_TMP_DIR/checkout.html" "https://localhost:58443/checkout"
 
 # Item 13: No serialized or text "placeholder" in /checkout HTML or /api/checkout/session JSON
 # (ignoring standard HTML <input placeholder="..."> attributes)
 node -e '
-  const sessionRaw = process.argv[1];
-  const htmlRaw = process.argv[2];
+  const fs = require("fs");
+  const sessionRaw = fs.readFileSync(process.argv[1], "utf8");
+  const htmlRaw = fs.readFileSync(process.argv[2], "utf8");
   if (/placeholder/i.test(sessionRaw)) {
     console.error("FAIL  /api/checkout/session JSON contains placeholder in production!");
     process.exit(1);
@@ -504,10 +513,11 @@ node -e '
     process.exit(1);
   }
   console.log("OK    /checkout HTML and checkout session JSON contain zero placeholder metadata in production");
-' "$SESSION_JSON" "$CHECKOUT_HTML"
+' "$SMOKE_TMP_DIR/session.json" "$SMOKE_TMP_DIR/checkout.html"
 
 SHIPPING_OPT_ID="$(node -e '
-  const d = JSON.parse(process.argv[1]);
+  const fs = require("fs");
+  const d = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
   const s = d.checkout || d;
   const allowLocalManual = process.env.ALLOW_LOCAL_MANUAL_TEST_PAYMENT === "1";
   const providers = s.payment_providers || [];
@@ -521,7 +531,7 @@ SHIPPING_OPT_ID="$(node -e '
     process.exit(1);
   }
   console.log(opt.id);
-' "$SESSION_JSON")"
+' "$SMOKE_TMP_DIR/session.json")"
 
 curl -k -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X POST \
   -H "Origin: https://localhost:58443" \
