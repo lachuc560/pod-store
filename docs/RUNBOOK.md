@@ -60,9 +60,9 @@ Thực hiện cuối mỗi ngày (hoặc sáng hôm sau theo giờ US):
 
 1. **Chạy kiểm tra cảnh báo hệ thống:**
    ```bash
-   node scripts/check-problems-alert.mjs --dry-run
+   docker compose -p podstore-prod -f infra/docker-compose.prod.yml --env-file infra/.env.prod exec -T backend-worker node /app/scripts/check-problems-alert.mjs --dry-run
    ```
-   Xác nhận tất cả 5 chỉ số (`uncaptured_payments`, `unrefunded_canceled_orders`, `failed_post_order_tasks`, `failed_emails`, `orders_needs_attention`) đều bằng `0` (hoặc đã có người xử lý).
+   Xác nhận tất cả 6 chỉ số (`uncaptured_payments`, `unrefunded_canceled_orders`, `failed_post_order_tasks`, `failed_emails`, `orders_needs_attention`, `orders_stalled_at_supplier`) đều bằng `0` (hoặc đã có người xử lý).
 2. **Đối chiếu 3 chiều:**
    - **Stripe + PayPal Dashboard:** Tổng số giao dịch `Succeeded` / `Captured`, tổng tiền `Refunded`, số lượng `Dispute` phát sinh trong ngày.
    - **Medusa Admin (`Orders` & `Problems`):** Tổng đơn đã tạo và đã capture khớp 100% số giao dịch ở cổng thanh toán; không có đơn nào mất kết nối giữa tiền và đơn.

@@ -1,5 +1,7 @@
 # File in: anh cần đưa gì và đưa thế nào
 
+> **Chưa giao cho designer.** Khổ in chưa được so với file mẫu của Merchize (việc 2.4, 2.5), nên kích thước còn có thể đổi.
+
 ## Danh sách file cần có
 
 ```bash
@@ -17,7 +19,7 @@ Lệnh tạo ra trong `logs/print-guide/`:
 - PNG nền trong suốt, đúng tỉ lệ khung, đủ px như trong `files.csv`.
 - Chỉ có hình vẽ. Tên, ngày, câu chữ của khách do web tự in đè lên, nên để trống chỗ đó.
 - Mẫu nhiều size dùng chung một file. Web tự cắt phần cần cho từng size. Canvas và chăn có size dài hơn ảnh, nên nền phải kéo tới mép khung.
-- Cốc: file là vòng in quanh thân, 8.5 x 3.5 in. Mặt khách thấy trên ảnh nằm ở khoảng 3/4 chiều ngang, không phải chính giữa.
+- Cốc: file là vòng in quanh thân, 8.5 x 3.5 in cho 11 oz và 9 x 4 in cho 15 oz. Mặt khách thấy trên ảnh nằm ở khoảng 3/4 chiều ngang, không phải chính giữa.
 - Cốc hoa và chăn trái tim: mỗi số lượng là một file, ví dụ `bunch-1.png` đến `bunch-6.png`, `hearts-2.png` đến `hearts-8.png`.
 
 ## Gắn file vào web

@@ -516,7 +516,9 @@ describe("T14 re-review fixes (real Postgres + real Redis)", () => {
         },
       })
       expect(built.pngBuffer.length).toBeGreaterThan(100)
-      expect(built.manualReview).toBe(false)
+      // A customer photo is always looked at before printing, and that is the only reason here.
+      expect(built.manualReviewReasons).toHaveLength(1)
+      expect(built.manualReviewReasons[0]).toMatch(/^Customer photo/)
     } finally {
       await pg.raw(`delete from "pod_upload" where "id" = any(?)`, [allIds])
     }

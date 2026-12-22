@@ -132,12 +132,25 @@ describe("PayPal provider", () => {
   })
 
   it("really refunds, for the asked amount, and reports PayPal's refusal", async () => {
-    replies["POST /v2/payments/captures/CAPTURE1/refund"] = [{ body: { id: "R1" } }, issue(422, "REFUND_NOT_ALLOWED")]
+    replies["POST /v2/payments/captures/CAPTURE1/refund"] = [
+      { body: { id: "R1" } },
+      { body: { id: "R2" } },
+      issue(422, "REFUND_NOT_ALLOWED"),
+    ]
     const data = { ...session, capture_id: "CAPTURE1" }
     await provider().refundPayment({ data, amount: 10, context: { idempotency_key: "ref_1" } })
     expect(calls[0]).toMatchObject({
       body: { amount: { currency_code: "USD", value: "10.00" } },
       requestId: "refund-ref_1",
+    })
+    await provider().refundPayment({
+      data,
+      amount: { value: "5", precision: 20 } as unknown as number,
+      context: { idempotency_key: "ref_2" },
+    })
+    expect(calls[1]).toMatchObject({
+      body: { amount: { currency_code: "USD", value: "5.00" } },
+      requestId: "refund-ref_2",
     })
     await expect(provider().refundPayment({ data, amount: 10, context: {} })).rejects.toThrow(/refund/i)
   })

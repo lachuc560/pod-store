@@ -74,7 +74,7 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 ### Bước 1 — Khóa kho mã nguồn & Dựng hàng rào CI Linux (GĐ0 — P0)
 
 - [x] **0.2 (P0 — Local Windows):** Đã cài đặt, migrate DB, seed dữ liệu, build storefront/backend, mở được web (`localhost:58000`) và admin (`localhost:59000/app/catalog`). *(Cần xác nhận lại trên máy dev Linux/WSL sạch khi nhận repo).*
-- [x] **0.1 (P0):** Đã khởi tạo Git repo trên nhánh `main` và đẩy lên `github.com/lachuc560/pod-store` (commit sạch không chứa `.env`/artifacts). *(Chủ dự án xác nhận thêm trên GitHub Settings: chế độ Private, Branch protection cho `main`, Secret scanning).*
+- [ ] **0.1 (P0):** Đã khởi tạo Git repo trên nhánh `main` và đẩy lên `github.com/lachuc560/pod-store` (commit sạch không chứa `.env`/artifacts). *(Chủ dự án xác nhận thêm trên GitHub Settings: chế độ Private, Branch protection cho `main`, Secret scanning).* **Mở lại 22/12:** repo trên GitHub đang public, chủ dự án cần chuyển sang private.
   - *Xong khi:* Clone sang máy/thư mục mới cài được theo [README.md](../README.md); lịch sử git sạch 0 secret.
 - [ ] **0.3 (P0):** Chạy `bash scripts/prod-local.sh` rồi `bash scripts/gate.sh` trên Linux/WSL hoặc macOS. *(Đã bổ sung `--add-host` trong [lighthouse.sh](../scripts/lighthouse.sh), [capture-gate-screens.mjs](../scripts/capture-gate-screens.mjs) và [verify-e2e-order-print.mjs](../scripts/verify-e2e-order-print.mjs) vào [nightly-gate.yml](../.github/workflows/nightly-gate.yml) — chờ chạy `Nightly Gate` trên GitHub Actions xác nhận xanh).*
   - *Xong khi:* In `GATE: PASS`, không có bước `SKIPPED`.
@@ -97,15 +97,15 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
   - *Xong khi:* URL gốc S3 trả `403`; signed URL tải được; job quét file mồ côi chỉ xóa file thừa, giữ nguyên file gắn đơn.
 - [ ] **4.4 (P0):** Cấu hình SMTP thật + bản ghi DNS `SPF`, `DKIM`, `DMARC` + hộp thư nhận phản hồi `support@` / `orders@`.
   - *Xong khi:* Thư xác nhận đơn & reset mật khẩu vào Inbox chính của cả Gmail và Outlook với `SPF=PASS`, `DKIM=PASS`, `DMARC=PASS`.
-- [ ] **4.5 (P0):** Hoàn thiện bảo mật Admin (rate-limit `/auth/user*` & RBAC đã có trong mã nguồn): khóa `ADMIN_DOMAIN` theo IP tĩnh hoặc VPN (Tailscale/WireGuard), bật 2FA (TOTP / Cloudflare Access / Authelia).
+- [ ] **4.5 (P0):** Hoàn thiện bảo mật Admin (rate-limit `/auth/user*` & RBAC đã có trong mã nguồn): khóa `ADMIN_DOMAIN` theo IP tĩnh hoặc VPN (Tailscale/WireGuard), bật 2FA (TOTP / Cloudflare Access / Authelia). **Cập nhật 22/12:** `/admin` chặn mặc định theo vai trò, tài khoản mời sau chưa có quyền cho tới khi được gán vai trò (DEPLOY mục 8). Còn 2FA và IP hoặc VPN trên máy chủ thật.
   - *Xong khi:* IP lạ vào `ADMIN_DOMAIN` trả `403`; đăng nhập sai liên tiếp bị chặn `429`; bắt buộc qua 2FA mới vào được `/app`.
 - [ ] **4.6 (P0):** Thiết lập cron backup hằng ngày (`03:15 UTC`) với `BACKUP_ENCRYPTION_KEY_FILE` (AES-256-CBC PBKDF2 trong [backup.sh](../scripts/backup.sh)), đẩy off-site lên `BACKUP_S3_BUCKET`, rồi **khôi phục thử** bằng [restore.sh](../scripts/restore.sh).
   - *Xong khi:* File `.enc` trên S3 không đọc được trực tiếp; `restore.sh` giải mã và khôi phục sang DB thử khớp 100% `manifest.json` và tự đặt `submissions_paused = paused`.
-- [ ] **4.7 (P0):** Nối nhà cung cấp báo lỗi thật (Sentry / GlitchTip) vào `ErrorReporter`, bật giám sát tài nguyên host (Disk/RAM/CPU/OOM), và cài cron chạy [scripts/check-problems-alert.mjs](../scripts/check-problems-alert.mjs) (đã tạo sẵn) bắn cảnh báo tự động tới `ALERT_WEBHOOK_URL` khi `Admin > Problems` phát sinh mục lỗi.
+- [ ] **4.7 (P0):** Nối nhà cung cấp báo lỗi thật (Sentry / GlitchTip) vào `ErrorReporter`, bật giám sát tài nguyên host (Disk/RAM/CPU/OOM), và cài cron chạy [scripts/check-problems-alert.mjs](../scripts/check-problems-alert.mjs) (đã tạo sẵn) bắn cảnh báo tự động tới `ALERT_WEBHOOK_URL` khi `Admin > Problems` phát sinh mục lỗi. **Cập nhật 22/12:** script cảnh báo thoát lỗi khi không truy vấn được, chạy trong container worker, có thêm mục đơn kẹt ở nhà in. Còn đặt `ALERT_WEBHOOK_URL` và cron trên máy chủ.
   - *Xong khi:* Cố ý tạo 4 loại lỗi (tắt service, exception, payment uncaptured, đơn `needs_attention`) -> người trực nhận tin báo trong `< 5 phút`.
 - [ ] **4.9 (P0 — Nâng từ P1):** Chốt thời hạn (TTL) signed link file in phù hợp SLA tải file của Merchize (mặc định 7 ngày trong [signed-assets.ts](../apps/backend/src/modules/fulfil/signed-assets.ts)) và quy trình xoay `ASSET_SIGNING_SECRET` / `ASSET_SIGNING_SECRET_PREVIOUS`.
   - *Xong khi:* Merchize tải được file trong cửa sổ hợp lệ; link hết hạn trả `403`; xoay khóa không làm gãy link đang còn hạn.
-- [ ] **4.10-lõi (P0 — Nâng từ P1):** Chạy test dựng đồng thời **5–10 đơn chăn** trên Staging Ubuntu để xác nhận `backend-server` (`1536m`) và `backend-worker` (`3g`) + `largeRenderQueue` không bị OOMKill và web không chậm.
+- [ ] **4.10-lõi (P0 — Nâng từ P1):** Chạy test dựng đồng thời **5–10 đơn chăn** trên Staging Ubuntu để xác nhận `backend-server` (`1536m`) và `backend-worker` (`3g`) + `largeRenderQueue` không bị OOMKill và web không chậm. **Cập nhật 22/12:** `docker-compose.prod.yml` trước đây để worker 1536m, đã nâng lên `3g` cho khớp mục này. Đo trên Linux: một file chăn lên tới 1,4 đến 1,5 GB, chưa kể Medusa.
   - *Xong khi:* `docker inspect` báo `OOMKilled: false`, 0 đơn lỗi, storefront phản hồi bình thường.
 
 ### Bước 3 — Kiểm thử thanh toán trên Sandbox & Staging (GĐ1 — P0)
@@ -114,15 +114,15 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 
 - [x] **1.1 (P0):** Đã nạp khóa Sandbox Stripe & PayPal vào `apps/backend/.env` local (git-ignored), đặt `STRIPE_AUTOMATIC_PAYMENT_METHODS=0`, chạy `pnpm --filter backend run seed:checkout` liên kết `[pp_stripe_stripe, pp_paypal_paypal, pp_manual-test_dev]` vào US Region, và xác nhận `/checkout` hiển thị cả Stripe (`test_mode=true`) lẫn PayPal (`test_mode=true`).
   - *Xong khi:* Trang `/checkout` hiển thị cả Stripe và PayPal.
-- [x] **1.2 (P0):** Test Stripe Sandbox đủ 5 kịch bản: thẻ thường (`#19`, `manual -> requires_capture -> succeeded`, `\$54.08`), thẻ từ chối (`pm_card_chargeDeclined` bị chặn `402`), thẻ cần 3DS (`pm_card_authenticationRequired` -> `requires_action`, chưa xong 3DS bị chặn `402`), đóng tab giữa chừng (`requires_capture` giữ `\$0` thu, hủy sạch PI), và bấm đặt 2 lần liên tiếp (cùng `Idempotency-Key` không tạo đơn/thu tiền trùng).
+- [x] **1.2 (P0):** Test Stripe Sandbox đủ 5 kịch bản: thẻ thường (`#19`, `manual -> requires_capture -> succeeded`, `\$54.08`), thẻ từ chối (`pm_card_chargeDeclined` bị chặn `402`), thẻ cần 3DS (`pm_card_authenticationRequired` -> `requires_action`, chưa xong 3DS bị chặn `402`), đóng tab giữa chừng (`requires_capture` giữ `\$0` thu, hủy sạch PI), và bấm đặt 2 lần liên tiếp (cùng `Idempotency-Key` không tạo đơn/thu tiền trùng). **Cập nhật 22/12:** production giờ mặc định `STRIPE_AUTOMATIC_PAYMENT_METHODS=0`, đúng cấu hình đã test. Muốn bật thêm cách trả thì test lại mục này.
   - *Xong khi:* Mỗi kịch bản sinh đúng 1 đơn hoặc 0 đơn; không bao giờ trừ tiền khi không có đơn.
 - [ ] **1.3 (P0):** Test PayPal Sandbox đủ 4 kịch bản: duyệt thành công, hủy tại PayPal, quay lại trang muộn, thanh toán treo (`PENDING`) rồi chuyển `COMPLETED` hoặc `DENIED`. *(Đã xác thực OAuth Sandbox, tạo đơn PayPal Sandbox thật trả `https://www.sandbox.paypal.com/checkoutnow`, chặn đơn chưa duyệt với `402`, và pass `paypal-attempt.spec.ts` `5/5` + `webhooks.spec.ts` `7/7`; còn đăng nhập PayPal Sandbox Buyer bấm duyệt/`PENDING` trên trình duyệt).*
   - *Xong khi:* Đơn `PENDING` không vào nhà in; khi `DENIED` đơn bị hủy sạch; khi `COMPLETED` mới thu tiền & đẩy fulfilment.
 - [ ] **1.4 (P0):** Đăng ký đủ sự kiện webhook Stripe & PayPal (theo [DEPLOY.md](DEPLOY.md) mục 1.3) trỏ về Staging HTTPS; gửi replay cùng sự kiện tuần tự và song song. *(Đã pass bộ test unit/integration `webhooks.spec.ts` `7/7` + `p0-security-and-webhooks.spec.ts` `7/7`; còn test bắn webhook thật từ Dashboard về Staging HTTPS).*
   - *Xong khi:* Sự kiện lặp trả `200 duplicate` / `409 in_progress`; không tạo đơn lần 2, không capture lần 2; fulfilment chạy nền ở worker.
-- [ ] **1.5 (P0):** Test hủy đơn & hoàn tiền từ Admin (toàn phần & hoàn một phần nhiều lần) + test khách tự hủy trong cửa sổ 60 phút. *(Stripe Sandbox pass toàn bộ: hoàn 1 phần `\$5.00` + hoàn nốt `\$54.08` trên `#19`, khách tự hủy trong 60 phút qua `/api/orders/cancel` trên `#22` tự động hoàn `\$54.08`, và chặn hoàn vượt mức `400`; còn test hoàn tiền PayPal Sandbox sau khi có đơn PayPal duyệt xong).*
+- [x] **1.5 (P0):** Test hủy đơn & hoàn tiền từ Admin (toàn phần & hoàn một phần nhiều lần) + test khách tự hủy trong cửa sổ 60 phút. *(Stripe Sandbox pass toàn bộ: hoàn 1 phần `\$5.00` + hoàn nốt `\$54.08` trên `#19`, khách tự hủy trong 60 phút qua `/api/orders/cancel` trên `#22` tự động hoàn `\$54.08`, và chặn hoàn vượt mức `400`; PayPal Sandbox pass trên `#32`: hoàn 1 phần `\$5.00`, chặn hoàn vượt mức `400`, hoàn nốt `\$16.14`).*
   - *Xong khi:* Số tiền khớp từng cent giữa Admin và Dashboard Stripe/PayPal; không cho hoàn vượt số tiền đã thu.
-- [ ] **1.6 (P0 — Nâng từ P1):** Giả lập webhook Dispute (`charge.dispute.created`, `CUSTOMER.DISPUTE.CREATED`), Out-of-band Refund (`charge.refunded`, `PAYMENT.CAPTURE.REFUNDED`), và Auth hết hạn (`payment_intent.canceled`) về Staging.
+- [ ] **1.6 (P0 — Nâng từ P1):** Giả lập webhook Dispute (`charge.dispute.created`, `CUSTOMER.DISPUTE.CREATED`), Out-of-band Refund (`charge.refunded`, `PAYMENT.CAPTURE.REFUNDED`), và Auth hết hạn (`payment_intent.canceled`) về Staging. **Cập nhật 22/12:** webhook PayPal đã đọc đúng mã giao dịch của khiếu nại và hoàn tiền; còn thử bằng sự kiện sandbox thật.
   - *Xong khi:* Đơn chưa gửi nhà in tự chuyển `held_for_review` + `needs_attention` và phát cảnh báo ngay.
 - [ ] **1.7 & 1.8-chốt-nhãn (P0 nếu chưa bật thật):** Nếu chưa bật trả góp (`payLater`) và chưa xong test ví thật Apple Pay / Google Pay trước ngày mở bán: gỡ `payLater` trong `data/site.json` và đổi nhãn Stripe trong [payment-config.ts](../apps/backend/src/lib/payment-config.ts) thành `"Credit or Debit Card"`. Nếu bật ngay: thêm file `/.well-known/apple-developer-merchantid-domain-association` và test trên iPhone + Android thật.
   - *Xong khi:* Web không quảng cáo phương thức chưa chạy thật; `bash scripts/test-payments.sh` đạt.
@@ -131,13 +131,13 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 
 #### Tiểu chặng 4a: Khóa API & Thông số kỹ thuật từ Merchize (cần **B**, **D**)
 
-- [x] **2.1 (P0):** Đã đối chiếu toàn bộ 14 mục `UNVERIFIED` trong [merchize-map.ts](../apps/backend/src/modules/fulfil/adapters/merchize-map.ts) với tài liệu API chính thức của Merchize (`https://seller.merchize.com/a/api-documents`, 22/12/2026) và kiểm tra kết nối đọc thật tới `https://bo-group-1-2.merchize.com/duzok6s/bo-api` (`GET /order/external/orders/order-detail` & kéo 1,109 sản phẩm qua `GET /product/catalog`): `MERCHIZE_UNVERIFIED_COUNT === 0`, cập nhật đúng đường dẫn `/order/external/orders/catalog`, `/order-detail`, `/tracking`, `/cancel`, hỗ trợ đa kiện hàng (`shipments_json`), hiện thực hóa `findByIdempotencyKey`, phân loại lỗi `MerchizeApiError`, và toàn bộ test adapter/workflow đều pass.
+- [ ] **2.1 (P0):** Đã đối chiếu toàn bộ 14 mục `UNVERIFIED` trong [merchize-map.ts](../apps/backend/src/modules/fulfil/adapters/merchize-map.ts) với tài liệu API chính thức của Merchize (`https://seller.merchize.com/a/api-documents`, 22/12/2026) và kiểm tra kết nối đọc thật tới `https://bo-group-1-2.merchize.com/duzok6s/bo-api` (`GET /order/external/orders/order-detail` & kéo 1,109 sản phẩm qua `GET /product/catalog`): `MERCHIZE_UNVERIFIED_COUNT === 0`, cập nhật đúng đường dẫn `/order/external/orders/catalog`, `/order-detail`, `/tracking`, `/cancel`, hỗ trợ đa kiện hàng (`shipments_json`), hiện thực hóa `findByIdempotencyKey`, phân loại lỗi `MerchizeApiError`, và toàn bộ test adapter/workflow đều pass. **Mở lại 22/12:** mới đối chiếu tài liệu. Dữ liệu test là số tự đặt, chưa có đơn nào được tạo, huỷ hay nhận webhook thật. Đóng lại cùng 2.8.
   - *Xong khi:* `MERCHIZE_UNVERIFIED_COUNT === 0`; không dùng `MERCHIZE_ALLOW_UNVERIFIED`; unit test snapshot thật pass 100%.
 - [x] **2.2 (P0):** Đã chốt và đồng bộ 100% danh sách hàng mở bán đợt 1 (14 mẫu, 132 biến thể) với SKU thật của Merchize qua `pnpm catalog:merchize-sync --write` (`tumbler` `20 oz`/`40 oz`, `canvas` `8x12`/`12x16`/`16x24`, `plaque` `4x6`/`6x9`, `sign` `12 in`/`16 in`, `keychain` `Silver`).
   - *Xong khi:* Danh sách hàng mở bán có mã nhà in thật 100%.
-- [x] **2.3 (P0):** Đã thay toàn bộ 138 dòng trong [merchize.csv](../data/suppliers/sources/merchize.csv) bằng SKU thật, giá vốn Tier-1 USD thật, ngày sản xuất thật và `ship_from` thật (`placeholder=false`, `0` dòng tạm). *(Giữ `sample-us.csv` cho chế độ dev dry-run; khi chuyển sang Production chỉ cần tắt `sample-us` ở `suppliers.json` hoặc tắt `ALLOW_DRY_FULFIL=0`).*
+- [x] **2.3 (P0):** Đã thay toàn bộ 138 dòng trong [merchize.csv](../data/suppliers/sources/merchize.csv) bằng SKU thật, giá vốn Tier-1 USD thật, ngày sản xuất thật và `ship_from` thật (`placeholder=false`, `0` dòng tạm). *(Giữ `sample-us.csv` cho chế độ dev dry-run; khi chuyển sang Production chỉ cần tắt `sample-us` ở `suppliers.json` hoặc tắt `ALLOW_DRY_FULFIL=0`).* **Cập nhật 22/12:** chăn và gối từng chọn nhà in mẫu `sample-us`. Đã hạ ưu tiên toàn bộ dòng mẫu; `validate.mjs --strict` chỉ còn 37 lỗi thiếu file in của 2.7.
   - *Xong khi:* `node tools/catalog/validate.mjs --strict` thoát code `0`, 0 cảnh báo nguồn tạm.
-- [x] **2.4 (P0):** Đã tách `print_area.sizes` theo từng size trong `data/templates/*.json` cho toàn bộ các mẫu có trục `Size` (`missing_per_size=0` theo `pnpm catalog:merchize-audit --strict`).
+- [ ] **2.4 (P0):** Đã tách `print_area.sizes` theo từng size trong `data/templates/*.json` cho toàn bộ các mẫu có trục `Size` (`missing_per_size=0` theo `pnpm catalog:merchize-audit --strict`). **Mở lại 22/12:** size nào cũng có số, nhưng dữ liệu API của Merchize không chứa khổ in. Phải so với file mẫu trong link Drive của từng sản phẩm (`logs/merchize-onboarding/merchize-mapping-report.json`); cốc `CMCCUS` không có link, phải hỏi.
   - *Xong khi:* Kích thước pixel tạo ra khớp 100% bảng của Merchize.
 - [ ] **2.5 (P0):** Xác nhận quy ước quấn hình quanh cốc với Merchize (mép quai hay chính giữa) và cập nhật `data/templates/mug.json` / `print-spec.ts` nếu cần.
   - *Xong khi:* Có xác nhận từ tài liệu/kỹ thuật Merchize.
@@ -159,7 +159,7 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 
 - [ ] **3.1 (P0):** Tính lại giá bán và chiết khấu bậc số lượng (`data/pricing.json`, `data/templates/*.json`) theo giá vốn thật, phí Stripe/PayPal, chênh lệch ship, mã giảm giá `WELCOME10`; chạy kiểm tra bằng `pnpm catalog:check-margins --strict` ([tools/catalog/check-margins.mjs](../tools/catalog/check-margins.mjs) đã tạo sẵn). *(Đã chạy `check-margins` với giá vốn & phí ship US thật của Merchize: `532/532` kịch bản có lãi `0` lỗ; chờ chủ dự án chốt bảng giá bán & 7 biến thể ở `2.2` để bỏ `placeholder` trong `pricing.json`).*
   - *Xong khi:* Script xác nhận **0 món bán lỗ** ở mọi tổ hợp khuyến mãi; chủ dự án duyệt.
-- [ ] **3.2 (P0):** Cập nhật phí & thời gian giao thật (`data/shipping.json`) theo `ship_from` của Merchize; chốt ngưỡng freeship `$75` tính trước hay sau giảm giá; bỏ `placeholder: true`.
+- [ ] **3.2 (P0):** Cập nhật phí & thời gian giao thật (`data/shipping.json`) theo `ship_from` của Merchize; chốt ngưỡng freeship `$75` tính trước hay sau giảm giá; bỏ `placeholder: true`. *(Đã có giá đi Mỹ `6.95`/`14.95`, chờ chủ dự án duyệt. Còn `placeholder` ở Canada, Anh, Úc, gói Premium và ngưỡng freeship; còn chốt cách tính `$75`.)*
   - *Xong khi:* Ngày giao hiển thị trên web khớp SLA thật của Merchize.
 - [ ] **3.3 (P0):** Thay bảng thuế tạm `data/tax.json` bằng dịch vụ tính thuế Mỹ (Stripe Tax / TaxJar / Avalara) hoặc bảng đã được chuyên gia thuế Mỹ ký xác nhận.
   - *Xong khi:* Có văn bản xác nhận của người chịu trách nhiệm thuế Mỹ; 0 `placeholder` trong `tax.json`.
@@ -190,6 +190,23 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
   - *Xong khi:* Trọn 7 ngày không có đơn kẹt vô thừa nhận, 0 lệch tiền đối soát, 0 OOM/5xx chưa xử lý.
 
 > **MỐC QUYẾT ĐỊNH (GO / NO-GO):** Chỉ chạy quảng cáo công khai khi **100% P0 từ Bước 1 đến Bước 6 đã xong** và **đơn thật ở `5.3` đã giao tới tay người nhận**.
+
+### Việc bổ sung sau review 22/12/2026
+
+Chia việc giữa Claude và Antigravity: [T18-work-split.md](tasks/T18-work-split.md).
+
+- [x] **7.1 (P0):** Lịch nghỉ Tết 2027 của xưởng Việt Nam trong ngày giao dự kiến (`workshopClosures` trong `data/site.json`). Đang dùng lịch nghỉ nhà nước 4 đến 10/2, sửa lại khi Merchize báo lịch thật.
+- [x] **7.2 (P0):** Cảnh báo đơn đã gửi nhà in mà 4 ngày chưa in, hoặc 14 ngày chưa giao.
+- [ ] **7.3 (P0):** Ví Merchize: ai nạp, ngưỡng báo hết tiền.
+- [ ] **7.4 (P0):** Xác nhận với Merchize: ornament `ACORUS` và bình `TM40US` có bán cho shop riêng không (danh sách kho `seller_shipping` trống), thuế nhập khẩu hàng từ Việt Nam đã nằm trong giá chưa, áo in DTF hay DTG.
+- [x] **7.5 (P0):** Chữ khách nhập có tên thương hiệu (`blocked-terms.txt`) hoặc từ thù ghét (`data/review-terms.txt`), và mọi đơn có ảnh khách, bị giữ lại để người duyệt trong Admin > Fulfilment trước khi in. *(Chủ dự án bổ sung thêm từ vào `review-terms.txt`.)*
+- [ ] **7.6 (P0):** Đã có lệnh xoá dữ liệu khách theo yêu cầu (`customer:erase`, DEPLOY mục 8). Còn chốt thời hạn tự xoá ảnh đã gắn đơn; hiện chưa sản phẩm nào nhận ảnh khách.
+- [ ] **7.7 (P0):** Quy trình hàng lỗi: ai trả lời, ai trả tiền in lại, hạn khiếu nại của Merchize.
+- [ ] **7.8 (P0):** Quy tắc Stripe Radar và giữ lại đơn giá trị cao để xem.
+- [ ] **7.9 (P1):** Kiểm địa chỉ Mỹ ở checkout.
+- [x] **7.10 (P1):** Hoàn tiền từ Admin không còn làm đơn bị giữ lại; chỉ khoản hoàn mà hệ thống không tự tạo mới báo động. *(Còn thử bằng webhook sandbox thật.)*
+- [ ] **7.11 (P0):** Pháp nhân (**F**) phải có trước khi mở tài khoản Stripe thật, chuyển lên Đợt 1.
+
 
 ---
 

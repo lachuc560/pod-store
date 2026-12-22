@@ -52,6 +52,9 @@ COPY --from=builder --chown=node:node /app/packages/personalizer ./packages/pers
 COPY --from=builder --chown=node:node /app/data ./data
 COPY --from=builder --chown=node:node /app/tools/catalog ./tools/catalog
 COPY --from=builder --chown=node:node /app/apps/backend/.medusa/server ./apps/backend
+# Problem alerts run inside this image: Postgres is not reachable from the host.
+COPY --chown=node:node scripts/check-problems-alert.mjs ./scripts/check-problems-alert.mjs
+COPY --chown=node:node tools/demo/lib.mjs ./tools/demo/lib.mjs
 
 RUN mkdir -p /app/apps/backend/uploads /app/data/private/print /app/data/private/private /app/data/private/manual /app/data/private/uploads /app/logs/fulfil /app/logs/mail \
   && chown -R node:node /app/apps/backend/uploads /app/data/private /app/logs

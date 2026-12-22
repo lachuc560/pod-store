@@ -74,7 +74,9 @@ export function toPayPalAmount(amount: unknown, currency: string): string {
   const raw =
     amount && typeof amount === "object" && "numeric" in amount
       ? (amount as { numeric: unknown }).numeric
-      : amount
+      : amount && typeof amount === "object" && "value" in amount
+        ? (amount as { value: unknown }).value
+        : amount
   const n = Number(raw)
   if (!Number.isFinite(n) || n <= 0) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "PayPal needs a positive amount.")

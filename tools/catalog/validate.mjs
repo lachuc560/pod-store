@@ -109,6 +109,17 @@ export function validateCatalog(dataDir = DEFAULT_DATA_DIR, options = {}) {
           }
         }
       }
+      for (const [country, days] of Object.entries(site.workshopClosures ?? {})) {
+        const ok =
+          /^[A-Z]{2}$/.test(country) &&
+          Array.isArray(days) &&
+          days.every((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+        if (!ok) {
+          errors.push(
+            `${sitePath}: workshopClosures.${country} must map a two-letter country to YYYY-MM-DD dates`
+          )
+        }
+      }
     }
   }
 

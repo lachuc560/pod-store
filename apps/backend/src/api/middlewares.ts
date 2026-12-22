@@ -21,7 +21,7 @@ import {
   createRateLimitMiddleware,
   DEFAULT_RATE_LIMITS,
 } from "./rate-limit"
-import { requireAdminRoles } from "../lib/admin-rbac"
+import { enforceAdminRolePolicy } from "../lib/admin-rbac"
 
 export const MAX_PHOTO_UPLOAD_BYTES = MAX_UPLOAD_BYTES
 export const MAX_PHOTO_REQUEST_BYTES = MAX_PHOTO_UPLOAD_BYTES + 1024 * 1024 // 20 MB file + 1 MB multipart overhead
@@ -107,7 +107,11 @@ function enforceGeneralRequestLimit(
   next: MedusaNextFunction
 ) {
   const path = req.path || req.originalUrl || ""
-  if (path.startsWith("/store/pod/uploads")) {
+  // These two enforce their own 20 MB limit.
+  if (
+    path.startsWith("/store/pod/uploads") ||
+    (req.method === "POST" && path === "/admin/pod/catalog/media")
+  ) {
     next()
     return
   }
@@ -438,7 +442,7 @@ export default defineMiddlewares({
     },
     {
       matcher: "/admin*",
-      middlewares: [enforceAdminAccessPolicy],
+      middlewares: [enforceAdminAccessPolicy, enforceAdminRolePolicy],
     },
     {
       matcher: "/auth/user*",
@@ -450,48 +454,10 @@ export default defineMiddlewares({
       middlewares: [adminAuthRateLimit],
     },
     {
-      matcher: "/admin/fulfil/settings/pause",
-      method: "POST",
-      middlewares: [requireAdminRoles(["owner", "ops"])],
-    },
-    {
-      matcher: "/admin/fulfil/suppliers/import",
-      method: "POST",
-      middlewares: [requireAdminRoles(["owner", "ops"])],
-    },
-    {
-      matcher: "/admin/fulfil/orders/:id/cancel",
-      method: "POST",
-      middlewares: [requireAdminRoles(["owner", "ops"])],
-    },
-    {
-      matcher: "/admin/fulfil/orders/:id/reroute",
-      method: "POST",
-      middlewares: [requireAdminRoles(["owner", "ops"])],
-    },
-    {
-      matcher: "/admin/fulfil/orders/:id/retry",
-      method: "POST",
-      middlewares: [requireAdminRoles(["owner", "ops"])],
-    },
-    {
-      matcher: "/admin/newsletter/export",
-      method: "GET",
-      middlewares: [requireAdminRoles(["owner"])],
-    },
-    {
       matcher: "/admin/pod/catalog/media",
       method: "POST",
       bodyParser: false,
-      middlewares: [
-        requireAdminRoles(["owner", "catalog"]),
-        enforceUploadRequestLimit,
-        handlePhotoMultipart,
-      ],
-    },
-    {
-      matcher: "/admin/pod/catalog*",
-      middlewares: [requireAdminRoles(["owner", "catalog"])],
+      middlewares: [enforceUploadRequestLimit, handlePhotoMultipart],
     },
     {
       matcher: "/store/pod*",

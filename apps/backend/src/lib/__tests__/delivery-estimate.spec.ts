@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   addBusinessDays,
@@ -31,6 +33,36 @@ describe("delivery-estimate", () => {
 
     const xmas = new Date("2026-12-25T00:00:00Z")
     expect(formatIsoDate(subtractBusinessDays(xmas, 5))).toBe("2026-12-18")
+  })
+
+  it("counts production, but not transit, around a workshop closure", () => {
+    const estimate = (workshopClosures?: Record<string, string[]>) =>
+      computeDeliveryEstimate({
+        shipFrom: "VN",
+        destinationCountry: "US",
+        productionDaysMin: 1,
+        productionDaysMax: 3,
+        now: new Date("2027-02-02T01:00:00Z"), // Tuesday morning in Vietnam
+        shippingTable: { ...SAMPLE_TABLE, transit_days: { VN: { US: { min: 7, max: 12 } } } },
+        nonWorkingDays: [],
+        holidays: [{ name: "Mother's Day", date: "2027-05-09", placeholder: true }],
+        workshopClosures,
+      })!
+    const tet = ["2027-02-04", "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10"]
+
+    const open = estimate({})
+    const closed = estimate({ VN: tet })
+    expect(open.shipped_dates).toEqual({ start: "2027-02-03", end: "2027-02-05" })
+    expect(closed.shipped_dates).toEqual({ start: "2027-02-03", end: "2027-02-12" })
+    // The first parcel is on its way before the closure, so its arrival does not move.
+    expect(closed.arrival_dates.start).toBe(open.arrival_dates.start)
+    expect(closed.arrival_dates.end).toBe("2027-03-02")
+    expect(closed.next_holiday!.order_by_date).toBe(open.next_holiday!.order_by_date)
+    // Leaving closures out must fall back to data/site.json, never to "always open".
+    const site = JSON.parse(readFileSync(join(__dirname, "../../../../../data/site.json"), "utf8"))
+    expect(estimate()).toEqual(estimate(site.workshopClosures))
+    // Another country's closure changes nothing.
+    expect(estimate({ CN: tet })).toEqual(open)
   })
 
   it("computes dates in supplier timezone with daily cutoff hour and holiday order-by strictly before holiday (A39, A40)", () => {

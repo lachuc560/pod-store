@@ -117,8 +117,16 @@ export function slugifyUid(input: string): string {
   return s.length >= 2 ? s : `design-${s || "item"}`
 }
 
+/** Words in a shopper's own text that a person must look at before it is printed. */
+export function loadReviewTerms(dataDir = resolveRepoDataDir()): string[] {
+  return loadTermList(join(dataDir, "review-terms.txt"))
+}
+
 export function loadBlockedTerms(dataDir = resolveRepoDataDir()): string[] {
-  const filePath = join(dataDir, "blocked-terms.txt")
+  return loadTermList(join(dataDir, "blocked-terms.txt"))
+}
+
+function loadTermList(filePath: string): string[] {
   if (!existsSync(filePath)) return []
   return readFileSync(filePath, "utf8")
     .split(/\r?\n/)

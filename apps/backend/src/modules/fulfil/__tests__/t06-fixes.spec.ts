@@ -1813,8 +1813,16 @@ describe("T06 fixes verification suite (items 1-28 + R39 font hash)", () => {
       loadOrder: async () => ordPhoto,
       loadVariantInfo: async () => ({ templateHandle: "ornament", variantKey: "Size=3 in", printMode: "text-only" as const }),
     }
-    await runOrderFulfilment(hRetryPhoto.container, ordPhoto.id, retryPhotoOpts)
+    const heldPhoto = await runOrderFulfilment(hRetryPhoto.container, ordPhoto.id, retryPhotoOpts)
     expect(hRetryPhoto.lines[0].print_file_key).toBeTruthy()
+    // Nothing with a customer photo reaches a supplier before a person approves it.
+    expect(heldPhoto.status).toBe("held_for_review")
+    expect(observedPhotoUrls).toHaveLength(0)
+    await approveFulfilmentReview(
+      hRetryPhoto.container,
+      { orderId: ordPhoto.id, actor: "admin:test" },
+      retryPhotoOpts
+    )
     await retryOrderFulfilment(hRetryPhoto.container, ordPhoto.id, retryPhotoOpts)
     expect(observedPhotoUrls).toHaveLength(2)
     expect(observedPhotoUrls[1].photo).toContain("podupl_1234567890abcd")

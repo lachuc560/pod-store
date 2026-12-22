@@ -299,6 +299,9 @@
     "2027-11-25",
     "2027-12-25"
   ],
+  "workshopClosures": {
+    "VN": ["2027-02-04", "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10"]
+  },
   "holidays": [
     { "name": "Christmas", "date": "2026-12-25", "placeholder": true },
     { "name": "Valentine's Day", "date": "2027-02-14", "placeholder": true },

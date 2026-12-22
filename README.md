@@ -2,7 +2,7 @@
 
 Web bán hàng in theo yêu cầu, tự vận hành. Medusa 2.23 (backend + admin) và Next.js 16.4 (giao diện khách).
 
-Đọc theo thứ tự: file này, [docs/HANDOVER.md](docs/HANDOVER.md) (hệ thống chạy thế nào), [docs/DEV-PLAN.md](docs/DEV-PLAN.md) (việc cần làm).
+Đọc theo thứ tự: file này, [docs/HANDOVER.md](docs/HANDOVER.md) (hệ thống chạy thế nào), [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md) (việc cần làm).
 
 ## Cần có
 

@@ -1,13 +1,13 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { describe, expect, it, vi } from "vitest"
-import { enforceAdminAccessPolicy } from "../../api/middlewares"
+import middlewareConfig, { enforceAdminAccessPolicy } from "../../api/middlewares"
 import { DEFAULT_RATE_LIMITS } from "../../api/rate-limit"
-import { processPayPalWebhook } from "../../api/webhooks/paypal/route"
+import { payPalAlertCaptureIds, processPayPalWebhook } from "../../api/webhooks/paypal/route"
 import { processStripeWebhook } from "../../api/webhooks/stripe/route"
 import { FULFIL_MODULE } from "../../modules/fulfil"
 import { POD_MODULE } from "../../modules/pod"
-import { requireAdminRoles } from "../admin-rbac"
+import { adminRolesFor, enforceAdminRolePolicy } from "../admin-rbac"
 import { recordPaymentAlert } from "../payment-alerts"
 import { buildPaymentProvidersConfig } from "../payment-config"
 import { buildPayPalSigningString, signStripePayload } from "../webhook-verify"
@@ -28,8 +28,13 @@ function makeRes() {
   return { res, state }
 }
 
-function makeMockAdminReq(roleValue: unknown): MedusaRequest {
+function makeMockAdminReq(
+  roleValue: unknown,
+  extra: { isFirst?: boolean; method?: string; originalUrl?: string } = {}
+): MedusaRequest {
   return {
+    method: extra.method ?? "GET",
+    originalUrl: extra.originalUrl ?? "/admin/orders",
     auth_context: { actor_id: "usr_1" },
     scope: {
       resolve(key: string) {
@@ -37,7 +42,12 @@ function makeMockAdminReq(roleValue: unknown): MedusaRequest {
           return {
             async raw() {
               return {
-                rows: [{ metadata: roleValue === undefined ? {} : { pod_role: roleValue } }],
+                rows: [
+                  {
+                    metadata: roleValue === undefined ? {} : { pod_role: roleValue },
+                    is_first: extra.isFirst ?? false,
+                  },
+                ],
               }
             },
           }
@@ -84,43 +94,67 @@ describe("P0 security hardening, RBAC, and async payment alerts", () => {
     }
   })
 
-  it("requireAdminRoles enforces owner/catalog/ops permissions and fails closed on unknown roles", async () => {
-    const ownerCheck = requireAdminRoles(["owner"])
-    const catalogCheck = requireAdminRoles(["owner", "catalog"])
+  it("the admin policy is the only role check and still covers every route that had its own", async () => {
+    const call = async (role: unknown, method: string, originalUrl: string, isFirst = false) => {
+      const next = vi.fn()
+      const { res, state } = makeRes()
+      await enforceAdminRolePolicy(makeMockAdminReq(role, { method, originalUrl, isFirst }), res, next)
+      return next.mock.calls.length === 1 ? 200 : state.statusCode
+    }
+    const mounted = middlewareConfig.routes?.find((r) => r.matcher === "/admin*")
+    expect(mounted?.middlewares).toContain(enforceAdminRolePolicy)
 
-    // Unset pod_role defaults to owner for bootstrap compatibility
-    {
-      const next = vi.fn()
-      const { res, state } = makeRes()
-      await ownerCheck(makeMockAdminReq(undefined), res, next)
-      expect(next).toHaveBeenCalledTimes(1)
-      expect(state.statusCode).toBeNull()
+    const routes: Array<[string, string, string[]]> = [
+      ["POST", "/admin/fulfil/settings/pause", ["owner", "ops"]],
+      ["POST", "/admin/fulfil/suppliers/import", ["owner", "ops"]],
+      ["POST", "/admin/fulfil/orders/order_1/cancel", ["owner", "ops"]],
+      ["POST", "/admin/fulfil/orders/order_1/reroute", ["owner", "ops"]],
+      ["POST", "/admin/fulfil/orders/order_1/retry", ["owner", "ops"]],
+      ["GET", "/admin/newsletter/export", ["owner"]],
+      ["POST", "/admin/pod/catalog/media", ["owner", "catalog"]],
+      ["GET", "/admin/pod/catalog", ["owner", "catalog"]],
+      ["POST", "/admin/pod/catalog/bulk", ["owner", "catalog"]],
+    ]
+    for (const [method, path, allowed] of routes) {
+      for (const role of ["owner", "ops", "support", "catalog", "intern", undefined]) {
+        const expected = allowed.includes(String(role)) ? 200 : 403
+        expect(await call(role, method, path), `${role} ${method} ${path}`).toBe(expected)
+      }
+      // Without a role, only the first admin account is the owner.
+      expect(await call(undefined, method, path, true)).toBe(200)
+    }
+  })
+
+  it("admin policy is owner-only unless a rule says otherwise", async () => {
+    for (const [method, path] of [
+      ["POST", "/admin/users/usr_2"],
+      ["POST", "/admin/users/me"],
+      ["GET", "/admin/users"],
+      ["POST", "/admin/invites"],
+      ["POST", "/admin/api-keys"],
+      ["DELETE", "/admin/products-export"],
+      ["GET", "/admin/a-route-added-later"],
+      ["GET", "/admin/newsletter"],
+    ]) {
+      expect(adminRolesFor(method, path), `${method} ${path}`).toEqual(["owner"])
+    }
+    expect(adminRolesFor("POST", "/admin/invites/accept?token=x")).toBe("public")
+    expect(adminRolesFor("GET", "/admin/users/me")).toContain("support")
+    for (const path of ["/admin/payments/pay_1/refund", "/ADMIN/Payments/pay_1/refund/"]) {
+      expect(adminRolesFor("POST", path)).toEqual(["owner", "ops"])
     }
 
-    // Catalog role allowed on catalog route, refused on owner-only route
-    {
+    const call = async (role: unknown, method: string, originalUrl: string) => {
       const next = vi.fn()
       const { res, state } = makeRes()
-      await catalogCheck(makeMockAdminReq("catalog"), res, next)
-      expect(next).toHaveBeenCalledTimes(1)
-      expect(state.statusCode).toBeNull()
+      await enforceAdminRolePolicy(makeMockAdminReq(role, { method, originalUrl }), res, next)
+      return next.mock.calls.length === 1 ? 200 : state.statusCode
     }
-    {
-      const next = vi.fn()
-      const { res, state } = makeRes()
-      await ownerCheck(makeMockAdminReq("catalog"), res, next)
-      expect(next).not.toHaveBeenCalled()
-      expect(state.statusCode).toBe(403)
-    }
-
-    // Unknown role fails closed
-    {
-      const next = vi.fn()
-      const { res, state } = makeRes()
-      await catalogCheck(makeMockAdminReq("intern"), res, next)
-      expect(next).not.toHaveBeenCalled()
-      expect(state.statusCode).toBe(403)
-    }
+    expect(await call("support", "GET", "/admin/orders/order_1")).toBe(200)
+    expect(await call("support", "POST", "/admin/payments/pay_1/refund")).toBe(403)
+    expect(await call("catalog", "GET", "/admin/customers")).toBe(403)
+    expect(await call("ops", "POST", "/admin/payments/pay_1/refund")).toBe(200)
+    expect(await call(undefined, "GET", "/admin/orders")).toBe(403)
   })
 
   it("allows disabling Stripe automaticPaymentMethods via STRIPE_AUTOMATIC_PAYMENT_METHODS=0", () => {
@@ -235,15 +269,35 @@ describe("P0 security hardening, RBAC, and async payment alerts", () => {
     }
 
     const alerts: string[] = []
-    for (const [idx, eventType] of [
-      "CUSTOMER.DISPUTE.CREATED",
-      "PAYMENT.CAPTURE.REFUNDED",
-      "PAYMENT.CAPTURE.REVERSED",
-    ].entries()) {
+    // Shapes from PayPal's API reference: our custom_id holds the payment session, never the order.
+    const cases = [
+      [
+        "CUSTOMER.DISPUTE.CREATED",
+        {
+          dispute_id: "PP-D-1",
+          reason: "UNAUTHORISED",
+          disputed_transactions: [{ buyer_transaction_id: "buyer_1", seller_transaction_id: "CAP99" }],
+        },
+      ],
+      [
+        "PAYMENT.CAPTURE.REFUNDED",
+        {
+          id: "REFUND1",
+          custom_id: "payses_1",
+          links: [
+            { rel: "self", href: "https://api.paypal.com/v2/payments/refunds/REFUND1" },
+            { rel: "up", href: "https://api.paypal.com/v2/payments/captures/CAP99" },
+          ],
+        },
+      ],
+      // A PayPal order ID in order_id is not one of our orders.
+      ["PAYMENT.CAPTURE.REVERSED", { id: "CAP99", custom_id: "payses_1", order_id: "5O190127TN364715T" }],
+    ] as const
+    for (const [idx, [eventType, resource]] of cases.entries()) {
       const body = JSON.stringify({
         id: `WH-PP-${idx}`,
         event_type: eventType,
-        resource: { id: "cap_99", custom_id: "order_pp_1" },
+        resource,
       })
       const sigStr = buildPayPalSigningString({
         transmissionId: `tx-${idx}`,
@@ -274,10 +328,34 @@ describe("P0 security hardening, RBAC, and async payment alerts", () => {
       expect(res.body.alert_recorded).toBe(true)
     }
     expect(alerts).toEqual([
-      "dispute:order_pp_1:cap_99",
-      "refund:order_pp_1:cap_99",
-      "refund:order_pp_1:cap_99",
+      "dispute:null:CAP99",
+      "refund:null:CAP99",
+      "refund:null:CAP99",
     ])
+  })
+
+  it("finds the capture in payloads recorded from the PayPal Sandbox", () => {
+    expect(
+      payPalAlertCaptureIds("CUSTOMER.DISPUTE.CREATED", {
+        dispute_id: "PP-000-042-663-135",
+        disputed_transactions: [{ seller_transaction_id: "00D10444LD479031K", items: [] }],
+        links: [
+          { rel: "self", href: "https://api.sandbox.paypal.com/v1/customer/disputes/PP-000-042-663-135" },
+        ],
+      })
+    ).toEqual(["00D10444LD479031K"])
+
+    const refund = {
+      id: "8VC964970N548345V",
+      links: [
+        { rel: "self", href: "https://api.sandbox.paypal.com/v1/payments/refund/8VC964970N548345V" },
+        { rel: "capture", href: "https://api.sandbox.paypal.com/v1/payments/capture/5LK72275CG489890D" },
+      ],
+    }
+    expect(payPalAlertCaptureIds("PAYMENT.CAPTURE.REFUNDED", refund)).toEqual(["5LK72275CG489890D"])
+    expect(
+      payPalAlertCaptureIds("PAYMENT.CAPTURE.REFUNDED", { id: refund.id, capture_id: "5LK72275CG489890D" })
+    ).toEqual(["5LK72275CG489890D"])
   })
 
   it("recordPaymentAlert holds pending fulfilment requests and flags order state", async () => {
@@ -339,5 +417,49 @@ describe("P0 security hardening, RBAC, and async payment alerts", () => {
       status: "needs_attention",
     })
     expect(auditLogs).toHaveLength(1)
+  })
+
+  it("ignores refunds the shop made itself and holds the order for any other refund", async () => {
+    const run = async (ourRefunds: number, refundedTotal: number | null) => {
+      let looked = false
+      const container = {
+        resolve(key: string) {
+          if (key === ContainerRegistrationKeys.PG_CONNECTION) {
+            return {
+              async raw(sql: string) {
+                return sql.includes('from "refund"') ? { rows: [{ total: String(ourRefunds) }] } : { rows: [] }
+              },
+            }
+          }
+          if (key === FULFIL_MODULE) {
+            looked = true
+            return {
+              listFulfilRequests: async () => [],
+              listFulfilOrderStates: async () => [],
+              createFulfilAuditLogs: async () => ({}),
+            }
+          }
+          throw new Error(`Unexpected resolve: ${key}`)
+        },
+      }
+      const outcome = await recordPaymentAlert(container, {
+        provider: "paypal",
+        kind: "refund",
+        eventId: "e",
+        eventType: "PAYMENT.CAPTURE.REFUNDED",
+        orderId: "order_1",
+        paymentRef: "CAP1",
+        reason: "r",
+        refundedTotal,
+      })
+      expect(Boolean(outcome.suppressed)).toBe(!looked)
+      return looked ? "alert" : "ignored"
+    }
+    expect(await run(5, 5)).toBe("ignored")
+    expect(await run(21.14, 21.14)).toBe("ignored")
+    expect(await run(5, 21.14)).toBe("alert")
+    expect(await run(0, 5)).toBe("alert")
+    // Unknown total: a false alarm is cheaper than printing a refunded order.
+    expect(await run(5, null)).toBe("alert")
   })
 })

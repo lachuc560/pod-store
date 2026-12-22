@@ -141,8 +141,9 @@
 			path /app /app/* /admin /admin/* /auth/* /health /ready
 		}
 		handle @admin_only {
+			# Print files are up to 20 MB; the backend keeps every other admin request at 2 MB.
 			request_body {
-				max_size 10MB
+				max_size 25MB
 			}
 			reverse_proxy backend-server:59000 {
 				import proxy_headers

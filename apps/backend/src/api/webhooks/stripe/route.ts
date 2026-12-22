@@ -142,13 +142,18 @@ export async function processStripeWebhook(
           orderId,
           paymentRef,
           reason: `Stripe ${eventType}: ${reasonText}`,
+          // The shop sells in USD only, so Stripe's smallest unit is always the cent.
+          ...(alertKind === "refund" && typeof obj?.amount_refunded === "number"
+            ? { refundedTotal: obj.amount_refunded / 100 }
+            : {}),
         }
         if (params.onPaymentAlert) {
           await params.onPaymentAlert(alertPayload)
+          alertRecorded = true
         } else {
-          await recordPaymentAlert(container, { provider: "stripe", ...alertPayload })
+          const result = await recordPaymentAlert(container, { provider: "stripe", ...alertPayload })
+          alertRecorded = !result.suppressed
         }
-        alertRecorded = true
       }
 
       return {

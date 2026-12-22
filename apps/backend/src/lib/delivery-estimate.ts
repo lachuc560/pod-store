@@ -86,6 +86,8 @@ export interface ComputeDeliveryInput {
   shippingTable?: ShippingTable
   holidays?: SiteHoliday[]
   nonWorkingDays?: string[]
+  /** Days the workshop in one ship-from country is closed (data/site.json workshopClosures). */
+  workshopClosures?: Record<string, string[]>
   now?: Date
 }
 
@@ -108,6 +110,7 @@ let cachedSiteDelivery: {
   mtimeMs: number
   holidays: SiteHoliday[]
   nonWorkingDays: string[]
+  workshopClosures: Record<string, string[]>
 } | null = null
 
 export function clearDeliveryCaches(): void {
@@ -131,6 +134,7 @@ export function loadShippingTable(dataDir = getDefaultDataDir()): ShippingTable 
 function loadSiteDeliveryData(dataDir = getDefaultDataDir()): {
   holidays: SiteHoliday[]
   nonWorkingDays: string[]
+  workshopClosures: Record<string, string[]>
 } {
   const filePath = join(dataDir, "site.json")
   const mtimeMs = statSync(filePath).mtimeMs
@@ -142,20 +146,29 @@ function loadSiteDeliveryData(dataDir = getDefaultDataDir()): {
     return {
       holidays: cachedSiteDelivery.holidays,
       nonWorkingDays: cachedSiteDelivery.nonWorkingDays,
+      workshopClosures: cachedSiteDelivery.workshopClosures,
     }
   }
   const site = JSON.parse(readFileSync(filePath, "utf8")) as {
     holidays?: SiteHoliday[]
     nonWorkingDays?: string[]
+    workshopClosures?: Record<string, unknown>
   }
   const holidays = Array.isArray(site.holidays) ? site.holidays : []
   const nonWorkingDays = Array.isArray(site.nonWorkingDays)
     ? site.nonWorkingDays.filter((d): d is string => typeof d === "string" && ISO_DATE_RE.test(d))
     : []
-  if (dataDir === getDefaultDataDir()) {
-    cachedSiteDelivery = { mtimeMs, holidays, nonWorkingDays }
+  const workshopClosures: Record<string, string[]> = {}
+  for (const [country, days] of Object.entries(site.workshopClosures ?? {})) {
+    if (!Array.isArray(days)) continue
+    workshopClosures[country.toUpperCase()] = days.filter(
+      (d): d is string => typeof d === "string" && ISO_DATE_RE.test(d)
+    )
   }
-  return { holidays, nonWorkingDays }
+  if (dataDir === getDefaultDataDir()) {
+    cachedSiteDelivery = { mtimeMs, holidays, nonWorkingDays, workshopClosures }
+  }
+  return { holidays, nonWorkingDays, workshopClosures }
 }
 
 export function loadSiteHolidays(dataDir = getDefaultDataDir()): SiteHoliday[] {
@@ -314,39 +327,50 @@ function effectiveOrderBaseDate(
 
 /**
  * Finds the last calendar day whose latest arrival (when ordered before daily cutoff on that day)
- * is strictly at least one day before `holidayDate`.
+ * is strictly at least one day before `holidayDate`. Production days are counted on the workshop's
+ * calendar, transit days on the shop's.
  */
 export function computeHolidayOrderByDate(
   holidayDate: Date,
-  totalMaxBusinessDays: number,
-  nonWorkingDays: ReadonlySet<string>
+  days: { productionMax: number; transitMax: number },
+  nonWorkingDays: ReadonlySet<string>,
+  workshopDaysOff: ReadonlySet<string> = nonWorkingDays
 ): Date {
   const holidayMs = toUtcDateOnly(holidayDate).getTime()
   const probe = toUtcDateOnly(holidayDate)
   probe.setUTCDate(probe.getUTCDate() - 1)
 
   for (let i = 0; i < 120; i += 1) {
-    const base = effectiveOrderBaseDate(probe, 0, 24, nonWorkingDays)
-    const latestArrival = addBusinessDays(base, totalMaxBusinessDays, nonWorkingDays)
+    const base = effectiveOrderBaseDate(probe, 0, 24, workshopDaysOff)
+    const latestShipped = addBusinessDays(base, days.productionMax, workshopDaysOff)
+    const latestArrival = addBusinessDays(latestShipped, days.transitMax, nonWorkingDays)
     if (latestArrival.getTime() < holidayMs) {
       return toUtcDateOnly(probe)
     }
     probe.setUTCDate(probe.getUTCDate() - 1)
   }
-  return subtractBusinessDays(holidayDate, totalMaxBusinessDays + 1, nonWorkingDays)
+  return subtractBusinessDays(holidayDate, days.productionMax + days.transitMax + 1, workshopDaysOff)
 }
 
 export function computeDeliveryEstimate(input: ComputeDeliveryInput): DeliveryEstimate | null {
   const table = input.shippingTable ?? loadShippingTable()
   const siteData =
-    input.holidays !== undefined && input.nonWorkingDays !== undefined
-      ? { holidays: input.holidays, nonWorkingDays: input.nonWorkingDays }
+    input.holidays !== undefined &&
+    input.nonWorkingDays !== undefined &&
+    input.workshopClosures !== undefined
+      ? {
+          holidays: input.holidays,
+          nonWorkingDays: input.nonWorkingDays,
+          workshopClosures: input.workshopClosures,
+        }
       : loadSiteDeliveryData()
   const holidays = input.holidays ?? siteData.holidays
   const nonWorkingDays = new Set(input.nonWorkingDays ?? siteData.nonWorkingDays)
 
   const shipFrom = input.shipFrom.trim().toUpperCase()
   const country = input.destinationCountry.trim().toUpperCase()
+  const closures = input.workshopClosures ?? siteData.workshopClosures
+  const workshopDaysOff = new Set([...nonWorkingDays, ...(closures[shipFrom] ?? [])])
 
   const prodRange = validateDayRange(
     { min: input.productionDaysMin, max: input.productionDaysMax },
@@ -374,14 +398,14 @@ export function computeDeliveryEstimate(input: ComputeDeliveryInput): DeliveryEs
   const { date: localToday, hour: localHour } = getLocalDateAndHour(input.now ?? new Date(), tz)
 
   // Effective order processing day in supplier's local timezone after applying cutoff
-  const orderBase = effectiveOrderBaseDate(localToday, localHour, cutoffHour, nonWorkingDays)
+  const orderBase = effectiveOrderBaseDate(localToday, localHour, cutoffHour, workshopDaysOff)
 
-  const prodStart = addBusinessDays(orderBase, 1, nonWorkingDays)
-  const prodEnd = addBusinessDays(orderBase, prodRange.max, nonWorkingDays)
-  const shipStart = addBusinessDays(orderBase, prodRange.min, nonWorkingDays)
-  const shipEnd = addBusinessDays(orderBase, prodRange.max, nonWorkingDays)
-  const arrivalStart = addBusinessDays(orderBase, prodRange.min + transit.min, nonWorkingDays)
-  const arrivalEnd = addBusinessDays(orderBase, prodRange.max + transit.max, nonWorkingDays)
+  const prodStart = addBusinessDays(orderBase, 1, workshopDaysOff)
+  const prodEnd = addBusinessDays(orderBase, prodRange.max, workshopDaysOff)
+  const shipStart = addBusinessDays(orderBase, prodRange.min, workshopDaysOff)
+  const shipEnd = addBusinessDays(orderBase, prodRange.max, workshopDaysOff)
+  const arrivalStart = addBusinessDays(shipStart, transit.min, nonWorkingDays)
+  const arrivalEnd = addBusinessDays(shipEnd, transit.max, nonWorkingDays)
 
   const rateEntry = table.rates?.[country]
   const shippingRate =
@@ -425,8 +449,8 @@ export function computeDeliveryEstimate(input: ComputeDeliveryInput): DeliveryEs
         mTransitMin,
         transit.max + Math.trunc(m.transit_delta_max || 0)
       )
-      const mArrivalStart = addBusinessDays(orderBase, prodRange.min + mTransitMin, nonWorkingDays)
-      const mArrivalEnd = addBusinessDays(orderBase, prodRange.max + mTransitMax, nonWorkingDays)
+      const mArrivalStart = addBusinessDays(shipStart, mTransitMin, nonWorkingDays)
+      const mArrivalEnd = addBusinessDays(shipEnd, mTransitMax, nonWorkingDays)
       deliveryOptions.push({
         code: m.code,
         name: m.name,
@@ -453,8 +477,12 @@ export function computeDeliveryEstimate(input: ComputeDeliveryInput): DeliveryEs
 
   if (upcoming.length > 0) {
     const h = upcoming[0]
-    const totalMaxDays = prodRange.max + transit.max
-    const orderBy = computeHolidayOrderByDate(h.dt, totalMaxDays, nonWorkingDays)
+    const orderBy = computeHolidayOrderByDate(
+      h.dt,
+      { productionMax: prodRange.max, transitMax: transit.max },
+      nonWorkingDays,
+      workshopDaysOff
+    )
     nextHoliday = {
       name: h.name,
       holiday_date: formatIsoDate(h.dt),

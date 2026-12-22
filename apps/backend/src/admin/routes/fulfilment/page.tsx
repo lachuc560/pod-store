@@ -8,7 +8,7 @@ import { EmptyNote, ErrorNote, LoadingRows, PageHeader, Pager, Panel, SearchBox,
 import { adminApi, errorText, useAdminData, useDebounced } from "../../lib/api"
 import { ago, fulfilmentStatus, moneyMinor } from "../../lib/format"
 
-type QueueTab = "all" | "needs_attention" | "not_sent" | "new" | "in_production" | "shipped" | "cancelled" | "cancelled_active"
+type QueueTab = "all" | "needs_attention" | "not_sent" | "new" | "in_production" | "shipped" | "cancelled" | "cancelled_active" | "stalled"
 
 interface QueueOrder {
   order_id: string
@@ -47,6 +47,7 @@ const TABS: Array<{ value: QueueTab; label: string; empty: string }> = [
   { value: "shipped", label: "Shipped", empty: "No order has shipped yet." },
   { value: "cancelled", label: "Canceled", empty: "No order was canceled." },
   { value: "cancelled_active", label: "Canceled, still in production", empty: "No canceled order is still being made." },
+  { value: "stalled", label: "Stalled at supplier", empty: "No order is stuck at a supplier." },
 ]
 
 export default function FulfilmentQueuePage() {
@@ -127,7 +128,7 @@ export default function FulfilmentQueuePage() {
       <Segmented
         label="Order state"
         value={tab}
-        options={TABS.filter((t) => t.value !== "cancelled_active" || tab === t.value || (data?.counts.cancelled_active ?? 0) > 0).map((t) => ({
+        options={TABS.filter((t) => !["cancelled_active", "stalled"].includes(t.value) || tab === t.value || (data?.counts[t.value] ?? 0) > 0).map((t) => ({
           value: t.value,
           label: t.label,
           count: data?.counts[t.value],

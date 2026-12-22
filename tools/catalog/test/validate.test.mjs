@@ -323,9 +323,14 @@ describe("catalog validator", () => {
   })
 
   it("T02-10: fails --strict when sellable variants depend on placeholder sources", () => {
-    const strictRes = validateCatalog(REAL_DATA_DIR, { strict: true })
-    assert.equal(strictRes.ok, false)
-    assert.ok(strictRes.errors.some((e) => e.includes("strict mode:") && e.includes("placeholder")))
+    withTempDataCopy((dir) => {
+      // The real supplier now wins every variant, so mark its rows as samples to test the rule.
+      const p = join(dir, "suppliers/sources/merchize.csv")
+      writeFileSync(p, readFileSync(p, "utf8").replaceAll(",false\n", ",true\n"))
+      const strictRes = validateCatalog(dir, { strict: true })
+      assert.equal(strictRes.ok, false)
+      assert.ok(strictRes.errors.some((e) => e.includes("depends on placeholder supply source")))
+    })
 
     withTempDataCopy((dir) => {
       for (const f of ["sample-us.csv", "merchize.csv"]) {
@@ -339,6 +344,21 @@ describe("catalog validator", () => {
       writeFileSync(kp, JSON.stringify(kDesigns, null, 2))
       const cleanStrict = validateCatalog(dir, { strict: true })
       assert.equal(cleanStrict.ok, true, `Unexpected errors:\n${cleanStrict.errors.join("\n")}`)
+    })
+  })
+
+  it("sample suppliers never win a sellable variant from a real one", () => {
+    const res = validateCatalog(REAL_DATA_DIR, { strict: true })
+    assert.deepEqual(res.errors.filter((e) => e.includes("depends on placeholder supply source")), [])
+  })
+
+  it("rejects malformed workshopClosures", () => {
+    withTempDataCopy((dir) => {
+      const p = join(dir, "site.json")
+      const site = JSON.parse(readFileSync(p, "utf8"))
+      site.workshopClosures = { VN: ["04/02/2027"] }
+      writeFileSync(p, JSON.stringify(site))
+      assert.ok(validateCatalog(dir).errors.some((e) => e.includes("workshopClosures.VN")))
     })
   })
 

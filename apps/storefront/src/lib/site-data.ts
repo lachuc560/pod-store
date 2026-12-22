@@ -203,6 +203,7 @@ export interface SiteData {
     placeholder?: boolean
   } | null
   nonWorkingDays?: string[]
+  workshopClosures?: Record<string, string[]>
   holidays?: SiteHoliday[]
   promo?: SitePromoConfig | null
   brandStory?: BrandStoryConfig | null

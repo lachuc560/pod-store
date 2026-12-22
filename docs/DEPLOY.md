@@ -228,8 +228,18 @@ Restoring an older database loses local records of payments captured and supplie
   - Backend: `/backend/health` (liveness) and `/backend/ready` (Postgres, Redis, Meilisearch checks).
 - **Container hardening**: containers run with `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, `read_only: true` with `tmpfs` for `/tmp` (and Next.js cache), memory limits, and Docker JSON log rotation (`max-size: 10m`, `max-file: 5`).
 - **Uptime monitor**: schedule `scripts/uptime-check.sh --base-url https://<DOMAIN> --json` from cron or an external runner; set `UPTIME_WEBHOOK_URL` to receive failure alerts.
+- **Problem alerts**: set `ALERT_WEBHOOK_URL` in `infra/.env.prod`, then add this to `deploy`'s crontab. It must run in the worker container, because Postgres is not published on the host:
+  ```cron
+  */5 * * * * cd /opt/pod-store && docker compose -p podstore-prod -f infra/docker-compose.prod.yml --env-file infra/.env.prod exec -T backend-worker node /app/scripts/check-problems-alert.mjs >> /var/backups/podstore/problems.log 2>&1
+  ```
+  When the check itself fails it says so on the same webhook. If the worker is down there is no alert, so keep the uptime monitor as well.
+- **Admin roles**: the first admin account is the owner. Anyone invited later has no access until the owner gives them a role (`owner`, `ops`, `support`, `catalog`): `docker compose -p podstore-prod -f infra/docker-compose.prod.yml --env-file infra/.env.prod exec -e ADMIN_EMAIL=person@example.com -e ADMIN_ROLE=support backend-server ./node_modules/.bin/medusa exec ./src/scripts/set-admin-role.js`. The rules are in `apps/backend/src/lib/admin-rbac.ts`.
+- **Customer data deletion requests**: this shows what would be deleted and changes nothing. Add `-e ERASE_CONFIRM=person@example.com` to delete for good. It refuses while an order is unfinished or inside the 30-day reprint window, and keeps the order record (email and address) for tax and disputes. If it ends by naming print files still in storage, delete those by hand. Review photos can stay in browser and CDN caches for up to an hour:
+  ```bash
+  docker compose -p podstore-prod -f infra/docker-compose.prod.yml --env-file infra/.env.prod exec -e CUSTOMER_EMAIL=person@example.com backend-server ./node_modules/.bin/medusa exec ./src/scripts/erase-customer.js
+  ```
 - **Structured logs**: both apps emit JSON logs with sensitive keys redacted. On production boot, backend logs print one `[startup-switch]` line per safety switch showing its effective value. Inspect logs with `docker compose -p podstore-prod -f infra/docker-compose.prod.yml logs -f --tail=200`.
-- **Error reporting**: behind the `ErrorReporter` interface (`apps/backend/src/lib/error-reporter.ts`, `apps/storefront/src/lib/error-reporter.ts`), defaulting to `ERROR_REPORTER=none` (no third-party vendor enabled). Set `ERROR_REPORTER=log` to emit captured exceptions to structured JSON logs.
+- **Error reporting**: behind the `ErrorReporter` interface (`apps/backend/src/lib/error-reporter.ts`, `apps/storefront/src/lib/error-reporter.ts`), with no third-party vendor enabled. Production compose defaults to `ERROR_REPORTER=log`, which writes captured exceptions to the structured JSON logs.
 - **Local production rehearsal**: run `bash scripts/prod-local.sh` on a developer machine to exercise `scripts/deploy.sh` in the isolated `podstore-prodlocal` project on ports `58080` and `58443` with a self-signed certificate; run `bash scripts/prod-local.sh down` to tear down `podstore-prodlocal` cleanly. `prod-local.sh` refuses to run if `podstore-prod` exists or `DOMAIN` is not `localhost`.
 
 ## 8b. Session Cookies, Token Lifetimes, and Proxy Trust
@@ -277,7 +287,7 @@ Run `node scripts/generate-launch-checklist.mjs --write` whenever placeholder da
 - [ ] **Real payment provider transaction with webhook replay and refund (needs the owner):** Execute one real Stripe and/or PayPal transaction covering authorization/capture, order creation, duplicate completion, webhook replay, and refund.
 - [ ] **Real supplier order (needs the owner):** Place and verify one live or manual supplier order (with verified SKU rate cards and print asset delivery) before opening to public traffic.
 
-Summary of open launch blockers detected automatically: **45 JSON placeholder item(s)**, **132 placeholder supplier cost row(s)**, **3 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
+Summary of open launch blockers detected automatically: **42 JSON placeholder item(s)**, **132 placeholder supplier cost row(s)**, **3 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
 
 ### 1. Placeholder JSON data (`"placeholder": true`)
 
@@ -297,14 +307,11 @@ Summary of open launch blockers detected automatically: **45 JSON placeholder it
   - `quantityBreaks.tumbler`
   - `quantityBreaks.pillow`
   - `quantityBreaks.poster`
-- [ ] `data/shipping.json` (8 item(s)):
-  - `$`
+- [ ] `data/shipping.json` (5 item(s)):
   - `free_shipping_threshold`
-  - `rates.US`
   - `rates.CA`
   - `rates.GB`
   - `rates.AU`
-  - `methods[0]` -- Standard Shipping
   - `methods[1]` -- Premium Shipping
 - [ ] `data/site.json` (13 item(s)):
   - `timezone`

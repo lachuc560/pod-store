@@ -1,5 +1,7 @@
 # Plan cho dev: từ bản chạy trên máy tới bán thật
 
+> **Bản lưu ngày 21/12/2026, không cập nhật nữa.** Tiến độ và thứ tự hiện tại nằm ở [EXECUTION-PLAN.md](EXECUTION-PLAN.md).
+
 Bản chốt 21/12/2026. Chủ dự án: Minsu.
 
 **Đích:** khách Mỹ đặt và trả tiền thật, đơn tự sang nhà in với file in đúng, khách nhận mã vận đơn, hoàn tiền được, và có người biết ngay khi có lỗi.

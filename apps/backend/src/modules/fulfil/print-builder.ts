@@ -30,6 +30,7 @@ import { basename, extname, join, relative, resolve } from "node:path"
 import sharp from "sharp"
 import { POD_MODULE } from "../pod"
 import type PodModuleService from "../pod/service"
+import { findBlockedTerms, loadBlockedTerms, loadReviewTerms } from "../../lib/admin-catalog"
 import { resolvePrivatePrintDir } from "./adapters/dry-run"
 import {
   buildSignedPrintAssetUrl,
@@ -869,6 +870,14 @@ export async function buildPrintFileFromSnapshot(
       manualReviewReasons.push("Uploaded photo is below the template minimum resolution.")
     }
 
+    // A person looks at brand names, hateful text and every photo before anything is printed.
+    const typed = Object.values(answers).flatMap((v) =>
+      typeof v === "string" ? [v] : Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []
+    )
+    for (const term of findBlockedTerms(typed, [...loadBlockedTerms(dataDir), ...loadReviewTerms(dataDir)])) {
+      manualReviewReasons.push(`Customer text contains "${term}". Check it before printing.`)
+    }
+
     // Resolve any uploaded photos from the private upload store
     for (const field of config.fields || []) {
       if (field.type !== "photo") continue
@@ -884,6 +893,7 @@ export async function buildPrintFileFromSnapshot(
           : null
 
       if (loaded) {
+        manualReviewReasons.push(`Customer photo for "${field.label}". Check it before printing.`)
         photoDataUris[photo.id] = `data:${loaded.contentType};base64,${loaded.buffer.toString("base64")}`
         if (
           field.minPx &&

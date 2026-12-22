@@ -7,6 +7,8 @@
     "start": "medusa start -p 59000",
     "build": "medusa build",
     "db:migrate": "medusa db:migrate",
+    "admin:set-role": "medusa exec ./src/scripts/set-admin-role.ts",
+    "customer:erase": "medusa exec ./src/scripts/erase-customer.ts",
     "seed:admin": "medusa exec ./src/scripts/seed-admin.ts",
     "seed:base": "medusa exec ./src/scripts/seed-base.ts",
     "seed:checkout": "medusa exec ./src/scripts/seed-checkout.ts",

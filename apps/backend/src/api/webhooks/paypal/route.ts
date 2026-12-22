@@ -16,6 +16,51 @@ import {
   processClaimedWebhookEvent,
 } from "../webhook-claim"
 
+/** Capture ID from a link: `/v2/payments/captures/ID` (rel `up`) or `/v1/payments/capture/ID`. */
+function captureIdFromLinks(resource: Record<string, unknown>): string | null {
+  const links = Array.isArray(resource.links) ? resource.links : []
+  for (const link of links as Array<{ rel?: unknown; href?: unknown }>) {
+    if ((link?.rel !== "up" && link?.rel !== "capture") || typeof link.href !== "string") continue
+    const match = /\/payments\/captures?\/([A-Za-z0-9-]+)/.exec(link.href)
+    if (match) return match[1]
+  }
+  return null
+}
+
+/**
+ * The capture IDs an alert is about, which is what our payments store. A dispute has no `id`: it
+ * lists captures as `disputed_transactions[].seller_transaction_id`. A refund's own `id` is the
+ * refund; the capture is in `capture_id` (event version 1.0) or behind a link.
+ */
+export function payPalAlertCaptureIds(
+  eventType: string,
+  resource: Record<string, unknown> | null
+): string[] {
+  if (!resource) return []
+  if (eventType.startsWith("CUSTOMER.DISPUTE.")) {
+    const rows = Array.isArray(resource.disputed_transactions) ? resource.disputed_transactions : []
+    const ids = (rows as Array<{ seller_transaction_id?: unknown }>)
+      .map((t) => (typeof t?.seller_transaction_id === "string" ? t.seller_transaction_id.trim() : ""))
+      .filter(Boolean)
+    return [...new Set(ids)]
+  }
+  if (typeof resource.capture_id === "string" && resource.capture_id.trim()) {
+    return [resource.capture_id.trim()]
+  }
+  const linked = captureIdFromLinks(resource)
+  if (linked) return [linked]
+  return typeof resource.id === "string" && resource.id.trim() ? [resource.id.trim()] : []
+}
+
+/** `seller_payable_breakdown.total_refunded_amount`; absent in version 1.0 events and reversals. */
+function payPalRefundedTotal(resource: Record<string, unknown> | null): number | null {
+  const breakdown = resource?.seller_payable_breakdown as
+    | { total_refunded_amount?: { value?: unknown } }
+    | undefined
+  const total = Number(breakdown?.total_refunded_amount?.value)
+  return Number.isFinite(total) && total > 0 ? total : null
+}
+
 export interface PayPalWebhookOutcome {
   status: number
   body: Record<string, unknown>
@@ -103,7 +148,7 @@ export async function processPayPalWebhook(
       const orderId =
         typeof resource?.custom_id === "string" && resource.custom_id.trim().startsWith("order_")
           ? resource.custom_id.trim()
-          : typeof resource?.order_id === "string" && resource.order_id.trim()
+          : typeof resource?.order_id === "string" && resource.order_id.trim().startsWith("order_")
             ? resource.order_id.trim()
             : null
 
@@ -129,25 +174,31 @@ export async function processPayPalWebhook(
 
       let alertRecorded = false
       if (alertKind) {
-        const paymentRef = typeof resource?.id === "string" ? resource.id.trim() : null
+        const captureIds = payPalAlertCaptureIds(eventType, resource)
         const reasonText =
           typeof resource?.reason === "string" && resource.reason.trim()
             ? resource.reason.trim()
             : eventType
-        const alertPayload: Omit<PaymentAlertInput, "provider"> = {
-          kind: alertKind,
-          eventId,
-          eventType,
-          orderId,
-          paymentRef,
-          reason: `PayPal ${eventType}: ${reasonText}`,
+        for (const paymentRef of captureIds.length > 0 ? captureIds : [null]) {
+          const alertPayload: Omit<PaymentAlertInput, "provider"> = {
+            kind: alertKind,
+            eventId,
+            eventType,
+            orderId,
+            paymentRef,
+            reason: `PayPal ${eventType}: ${reasonText}`,
+            ...(eventType === "PAYMENT.CAPTURE.REFUNDED"
+              ? { refundedTotal: payPalRefundedTotal(resource) }
+              : {}),
+          }
+          if (params.onPaymentAlert) {
+            await params.onPaymentAlert(alertPayload)
+            alertRecorded = true
+          } else {
+            const result = await recordPaymentAlert(container, { provider: "paypal", ...alertPayload })
+            if (!result.suppressed) alertRecorded = true
+          }
         }
-        if (params.onPaymentAlert) {
-          await params.onPaymentAlert(alertPayload)
-        } else {
-          await recordPaymentAlert(container, { provider: "paypal", ...alertPayload })
-        }
-        alertRecorded = true
       }
 
       return {

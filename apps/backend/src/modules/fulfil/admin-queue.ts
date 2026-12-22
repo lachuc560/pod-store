@@ -2,6 +2,7 @@ import {
   ATTENTION_ORDER_STATUSES,
   ORDER_PAID_LATERAL,
   PAID_NOT_SENT_WHERE,
+  SUPPLIER_STALLED_WHERE,
 } from "../analytics/attention"
 import type { AdminSql } from "../../lib/admin-request"
 import { likePattern, sqlRows } from "../../lib/admin-request"
@@ -18,6 +19,7 @@ const TAB_SQL = {
   shipped: "status in ('partially_shipped', 'shipped', 'partially_delivered', 'delivered')",
   cancelled: "status = 'cancelled'",
   cancelled_active: "cancelled_active",
+  stalled: "stalled",
 } as const
 
 export type QueueTab = keyof typeof TAB_SQL
@@ -48,13 +50,15 @@ const QUEUE = `queue as (
     paid.refunded > 0 as refunded,
     coalesce(reqs.suppliers, '{}') as suppliers,
     coalesce(${PAID_NOT_SENT_WHERE}, false) as not_sent,
-    coalesce(o."status" = 'canceled' and reqs.active, false) as cancelled_active
+    coalesce(o."status" = 'canceled' and reqs.active, false) as cancelled_active,
+    coalesce(reqs.stalled, false) as stalled
   from (select * from "order" where "deleted_at" is null and not "is_draft_order") o
   full join (select * from "fulfil_order_state" where "deleted_at" is null) s on s."order_id" = o."id"
   left join ${ORDER_PAID_LATERAL} paid on true
   left join lateral (
     select array_agg(distinct q."supplier_code") as suppliers,
-           bool_or(q."status" in ('submitting', 'submit_unknown', 'submitted', 'exported', 'in_production')) as active
+           bool_or(q."status" in ('submitting', 'submit_unknown', 'submitted', 'exported', 'in_production')) as active,
+           bool_or(${SUPPLIER_STALLED_WHERE}) as stalled
     from "fulfil_request" q
     where q."order_id" = coalesce(s."order_id", o."id") and q."deleted_at" is null and q."status" <> 'cancelled'
   ) reqs on true

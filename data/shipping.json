@@ -1,5 +1,4 @@
 {
-  "placeholder": true,
   "currency": "USD",
   "free_shipping_threshold": {
     "amount": 75,
@@ -15,7 +14,7 @@
     "VN": "Asia/Ho_Chi_Minh"
   },
   "rates": {
-    "US": { "standard": 5.95, "premium": 12.95, "currency": "USD", "placeholder": true },
+    "US": { "standard": 6.95, "premium": 14.95, "currency": "USD" },
     "CA": { "standard": 8.95, "premium": 16.95, "currency": "USD", "placeholder": true },
     "GB": { "standard": 7.95, "premium": 15.95, "currency": "USD", "placeholder": true },
     "AU": { "standard": 9.95, "premium": 18.95, "currency": "USD", "placeholder": true }
@@ -26,8 +25,7 @@
       "name": "Standard Shipping",
       "description": "Printed to order and shipped with tracking.",
       "transit_delta_min": 0,
-      "transit_delta_max": 0,
-      "placeholder": true
+      "transit_delta_max": 0
     },
     {
       "code": "premium",

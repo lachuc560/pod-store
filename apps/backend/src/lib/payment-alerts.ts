@@ -5,6 +5,7 @@ import type { FulfilOrderStatus, FulfilRequestStatus } from "../modules/fulfil/a
 import { ALLOWED_ORDER_TRANSITIONS } from "../modules/fulfil/state-machine"
 import { recordAuditLog, transitionRequestStatus } from "../modules/fulfil/workflow"
 import { getErrorReporter } from "./error-reporter"
+import { createStructuredLogger } from "./logger"
 import { resolvePgConnectionOptional } from "./upload-attachments"
 
 export type PaymentAlertKind = "dispute" | "refund" | "payment_canceled"
@@ -17,12 +18,16 @@ export interface PaymentAlertInput {
   orderId?: string | null
   paymentRef?: string | null
   reason: string
+  /** For a refund: everything refunded on this payment so far, in dollars, as the provider sees it. */
+  refundedTotal?: number | null
 }
 
 export interface PaymentAlertOutcome {
   order_id: string | null
   held_requests: number
   flagged: boolean
+  /** Our own refund coming back to us: nothing was raised. */
+  suppressed?: boolean
 }
 
 const HOLDABLE_REQUEST_STATUSES = new Set<FulfilRequestStatus>(["pending", "scheduled"])
@@ -53,6 +58,29 @@ async function resolveOrderIdFromPaymentRef(
 }
 
 /**
+ * True when our own refunds already cover what the provider reports. Medusa writes the refund row
+ * before it calls the provider, so the row is there even when the webhook arrives first.
+ */
+async function isRefundOurs(
+  container: Pick<MedusaContainer, "resolve">,
+  paymentRef: string,
+  refundedTotal: number
+): Promise<boolean> {
+  const pg = resolvePgConnectionOptional(container)
+  if (!pg) return false
+  const res = await pg.raw(
+    `select coalesce(sum(r."amount"), 0) as total
+       from "refund" r join "payment" p on p."id" = r."payment_id"
+      where r."deleted_at" is null and p."deleted_at" is null
+        and (p."data"->>'id' = ? or p."data"->>'capture_id' = ?)
+        and (r."status" = 'succeeded'
+          or (r."status" = 'pending' and r."updated_at" > now() - interval '15 minutes'))`,
+    [paymentRef, paymentRef]
+  )
+  return Number(res.rows?.[0]?.total ?? 0) >= refundedTotal - 0.005
+}
+
+/**
  * Records a payment dispute, out-of-band refund, or authorization cancellation:
  * emits a structured alert, holds any unsent fulfilment requests, and flags the order
  * as `needs_attention` so operators see it immediately in Admin > Problems / Fulfilment.
@@ -61,6 +89,16 @@ export async function recordPaymentAlert(
   container: Pick<MedusaContainer, "resolve">,
   params: PaymentAlertInput
 ): Promise<PaymentAlertOutcome> {
+  if (
+    params.kind === "refund" &&
+    params.paymentRef &&
+    typeof params.refundedTotal === "number" &&
+    params.refundedTotal > 0 &&
+    (await isRefundOurs(container, params.paymentRef, params.refundedTotal))
+  ) {
+    return { order_id: params.orderId?.trim() || null, held_requests: 0, flagged: false, suppressed: true }
+  }
+
   let orderId = params.orderId?.trim() || null
   if (!orderId && params.paymentRef?.trim()) {
     orderId = await resolveOrderIdFromPaymentRef(container, params.paymentRef.trim())
@@ -85,6 +123,15 @@ export async function recordPaymentAlert(
   )
 
   if (!orderId) {
+    // The error reporter is off by default, and nothing on screen can show an alert without an order.
+    createStructuredLogger("payment-alert").error("Payment alert matched no order", {
+      event: "payment_alert_unmatched",
+      provider: params.provider,
+      kind: params.kind,
+      eventId: params.eventId,
+      eventType: params.eventType,
+      paymentRef: params.paymentRef ?? null,
+    })
     return { order_id: null, held_requests: 0, flagged: false }
   }
 

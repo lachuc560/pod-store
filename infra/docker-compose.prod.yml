@@ -173,6 +173,7 @@ services:
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_AUTOMATIC_PAYMENT_METHODS: ${STRIPE_AUTOMATIC_PAYMENT_METHODS:-0}
       PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
       PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
       PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}
@@ -204,7 +205,7 @@ services:
       MERCHIZE_WEBHOOK_KEY: ${MERCHIZE_WEBHOOK_KEY:-}
       MERCHIZE_ALLOW_UNVERIFIED: ${MERCHIZE_ALLOW_UNVERIFIED:-0}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      ERROR_REPORTER: ${ERROR_REPORTER:-none}
+      ERROR_REPORTER: ${ERROR_REPORTER:-log}
       SKIP_WRITE_STOREFRONT_ENV: "1"
     volumes:
       - uploads_data:/app/apps/backend/uploads
@@ -231,8 +232,8 @@ services:
     tmpfs:
       - /tmp
       - /home/node/.config
-    # Heavy print rendering runs exclusively on backend-worker, keeping HTTP server memory bounded.
-    mem_limit: 1536m
+    # One 60 x 80 in blanket peaks at 1.4 to 1.7 GB on its own, on top of Medusa itself.
+    mem_limit: 3g
     depends_on:
       postgres:
         condition: service_healthy
@@ -285,6 +286,7 @@ services:
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_AUTOMATIC_PAYMENT_METHODS: ${STRIPE_AUTOMATIC_PAYMENT_METHODS:-0}
       PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
       PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
       PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}
@@ -316,7 +318,8 @@ services:
       MERCHIZE_WEBHOOK_KEY: ${MERCHIZE_WEBHOOK_KEY:-}
       MERCHIZE_ALLOW_UNVERIFIED: ${MERCHIZE_ALLOW_UNVERIFIED:-0}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      ERROR_REPORTER: ${ERROR_REPORTER:-none}
+      ERROR_REPORTER: ${ERROR_REPORTER:-log}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
     volumes:
       - uploads_data:/app/apps/backend/uploads
       - private_data:/app/data/private
@@ -374,7 +377,7 @@ services:
       DEMO_CATALOG: ${DEMO_CATALOG:-0}
       DEMO_DATA: ${DEMO_DATA:-0}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      ERROR_REPORTER: ${ERROR_REPORTER:-none}
+      ERROR_REPORTER: ${ERROR_REPORTER:-log}
     networks:
       - internal
     healthcheck:

@@ -43,6 +43,14 @@ export const PAID_NOT_SENT_WHERE = `o."deleted_at" is null and not o."is_draft_o
   and not exists (select 1 from "fulfil_request" q where q."order_id" = o."id" and q."deleted_at" is null
     and q."status" in (${quoted(SENT_REQUEST_STATUSES)}))`
 
+/**
+ * Sent to a supplier and then silent: not started after 4 days (an unpaid supplier wallet looks
+ * like this), or in production for more than 14. Alias: `q` fulfil request.
+ */
+export const SUPPLIER_STALLED_WHERE = `q."deleted_at" is null and not q."is_dry_run" and (
+  (q."status" = 'submitted' and coalesce(q."submitted_at", q."created_at") < now() - interval '4 days')
+  or (q."status" = 'in_production' and coalesce(q."submitted_at", q."created_at") < now() - interval '14 days'))`
+
 /** Authorised money nobody captured or released. Aliases: `o` order, `p` payment. */
 export const UNCAPTURED_WHERE = `o."deleted_at" is null and o."status" <> 'canceled' and p."deleted_at" is null
   and p."canceled_at" is null and p."captured_at" is null`
@@ -83,6 +91,7 @@ export async function loadAttention(db: DashboardSql): Promise<AttentionItem[]> 
       (select count(distinct o."id") from "order" o join "fulfil_request" q on q."order_id" = o."id" and q."deleted_at" is null
         where o."deleted_at" is null and o."status" = 'canceled'
           and q."status" in ('submitting', 'submit_unknown', 'submitted', 'exported', 'in_production')) as cancelled_in_production,
+      (select count(distinct q."order_id") from "fulfil_request" q where ${SUPPLIER_STALLED_WHERE}) as supplier_stalled,
       (select count(distinct o."id") from "order" o
         join "order_payment_collection" l on l."order_id" = o."id" and l."deleted_at" is null
         join "payment" p on p."payment_collection_id" = l."payment_collection_id"
@@ -140,6 +149,14 @@ export async function loadAttention(db: DashboardSql): Promise<AttentionItem[]> 
       detail: "Held for review, missing print files, or a cancellation to finish.",
       count: n(r.fulfil_attention),
       href: "/fulfilment?tab=needs_attention",
+      severity: "high",
+    },
+    {
+      key: "supplier_stalled",
+      label: "Orders stalled at the supplier",
+      detail: "Sent, but not started after 4 days or not shipped after 14. Check the supplier wallet first.",
+      count: n(r.supplier_stalled),
+      href: "/fulfilment?tab=stalled",
       severity: "high",
     },
     {

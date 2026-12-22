@@ -1,0 +1,13 @@
+# Text typed by a shopper that holds the order for a person to check before printing.
+# Brand names in blocked-terms.txt do the same. One term per line, whole words, any case.
+# The owner should extend this list. Nothing here refuses an order.
+Nazi
+Hitler
+Heil
+Third Reich
+White Power
+White Pride
+KKK
+Ku Klux Klan
+Islamic State
+Kill all
