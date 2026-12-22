@@ -10,6 +10,15 @@ import {
   listEnabledPaymentProviders,
   type EnabledPaymentProviderSummary,
 } from "./payment-config"
+import {
+  collapseSpaces,
+  normalizeUsStateCode,
+  normalizeUsZip,
+  validateUsCity,
+  validateUsPhone,
+  validateUsStreetAddress,
+  validateUsZipForState,
+} from "./us-address"
 import { POD_MODULE } from "../modules/pod"
 import type PodModuleService from "../modules/pod/service"
 
@@ -103,47 +112,69 @@ export function validateContactAddressInput(raw: unknown): ContactAddressValidat
     errors.email = "Enter a valid email address."
   }
 
-  const firstName = typeof addr.first_name === "string" ? addr.first_name.trim() : ""
+  const firstName = typeof addr.first_name === "string" ? collapseSpaces(addr.first_name) : ""
   if (!firstName) errors.first_name = "Enter a first name."
   else if (firstName.length > 80) errors.first_name = "First name is too long."
 
-  const lastName = typeof addr.last_name === "string" ? addr.last_name.trim() : ""
+  const lastName = typeof addr.last_name === "string" ? collapseSpaces(addr.last_name) : ""
   if (!lastName) errors.last_name = "Enter a last name."
   else if (lastName.length > 80) errors.last_name = "Last name is too long."
-
-  const address1 = typeof addr.address_1 === "string" ? addr.address_1.trim() : ""
-  if (!address1) errors.address_1 = "Enter a street address."
-  else if (address1.length > 160) errors.address_1 = "Street address is too long."
-
-  const address2 = typeof addr.address_2 === "string" ? addr.address_2.trim().slice(0, 120) : ""
-
-  const city = typeof addr.city === "string" ? addr.city.trim() : ""
-  if (!city) errors.city = "Enter a city."
-  else if (city.length > 100) errors.city = "City name is too long."
 
   const countryCode =
     typeof addr.country_code === "string" && addr.country_code.trim()
       ? addr.country_code.trim().toLowerCase()
       : "us"
 
-  const provinceRaw = typeof addr.province === "string" ? addr.province.trim().toUpperCase() : ""
-  const provinceCode = provinceRaw.startsWith("US-") ? provinceRaw.slice(3) : provinceRaw
+  const rawAddress1 = typeof addr.address_1 === "string" ? collapseSpaces(addr.address_1) : ""
   if (countryCode === "us") {
-    if (!provinceCode || !US_STATE_CODES.has(provinceCode)) {
+    const addrErr = validateUsStreetAddress(rawAddress1)
+    if (addrErr) errors.address_1 = addrErr
+  } else if (!rawAddress1) {
+    errors.address_1 = "Enter a street address."
+  } else if (rawAddress1.length > 160) {
+    errors.address_1 = "Street address is too long."
+  }
+
+  const address2 = typeof addr.address_2 === "string" ? collapseSpaces(addr.address_2).slice(0, 120) : ""
+
+  const rawCity = typeof addr.city === "string" ? collapseSpaces(addr.city) : ""
+  if (countryCode === "us") {
+    const cityErr = validateUsCity(rawCity)
+    if (cityErr) errors.city = cityErr
+  } else if (!rawCity) {
+    errors.city = "Enter a city."
+  } else if (rawCity.length > 100) {
+    errors.city = "City name is too long."
+  }
+
+  const rawProvince = typeof addr.province === "string" ? addr.province : ""
+  const normalizedUsState = countryCode === "us" ? normalizeUsStateCode(rawProvince) : null
+  const provinceCode =
+    countryCode === "us"
+      ? normalizedUsState || ""
+      : rawProvince.trim().toUpperCase().replace(/^US-/, "")
+  if (countryCode === "us") {
+    if (!normalizedUsState) {
       errors.province = "Select a US state."
     }
   } else if (!provinceCode) {
     errors.province = "Enter a state or province."
   }
 
-  const postalCode = typeof addr.postal_code === "string" ? addr.postal_code.trim() : ""
-  if (!postalCode) {
+  const rawPostal = typeof addr.postal_code === "string" ? addr.postal_code : ""
+  const postalCode = countryCode === "us" ? normalizeUsZip(rawPostal) : rawPostal.trim()
+  if (countryCode === "us") {
+    const zipErr = validateUsZipForState(postalCode, normalizedUsState)
+    if (zipErr) errors.postal_code = zipErr
+  } else if (!postalCode) {
     errors.postal_code = "Enter a ZIP or postal code."
-  } else if (countryCode === "us" && !US_POSTAL_RE.test(postalCode)) {
-    errors.postal_code = "Enter a valid 5-digit US ZIP code (e.g. 78701 or 78701-1234)."
   }
 
   const phone = typeof addr.phone === "string" ? addr.phone.trim().slice(0, 40) : ""
+  if (countryCode === "us" && phone) {
+    const phoneErr = validateUsPhone(phone)
+    if (phoneErr) errors.phone = phoneErr
+  }
 
   if (Object.keys(errors).length > 0) {
     return { valid: false, errors }
@@ -161,9 +192,9 @@ export function validateContactAddressInput(raw: unknown): ContactAddressValidat
       shipping_address: {
         first_name: firstName,
         last_name: lastName,
-        address_1: address1,
+        address_1: rawAddress1,
         address_2: address2 || undefined,
-        city,
+        city: rawCity,
         province: medusaProvince,
         postal_code: postalCode,
         country_code: countryCode,

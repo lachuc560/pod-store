@@ -15,6 +15,14 @@ import type {
   ClientPayment,
 } from "@/lib/checkout-server"
 import { formatDateRange, normaliseDateRangeText } from "@/lib/dates"
+import {
+  normalizeUsStateCode,
+  normalizeUsZip,
+  validateUsCity,
+  validateUsPhone,
+  validateUsStreetAddress,
+  validateUsZipForState,
+} from "@/lib/us-address"
 import { US_STATES } from "@/lib/us-states"
 import { Button } from "@/ui/Button"
 import { Listbox } from "@/ui/Listbox"
@@ -23,7 +31,6 @@ import { StripePaymentFields, type StripePaymentHandle } from "./StripePaymentFi
 import styles from "./page.module.css"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const US_POSTAL_RE = /^\d{5}(-\d{4})?$/
 
 interface ContactFormValues {
   email: string
@@ -64,15 +71,15 @@ function validateSingleField(key: FieldKey, values: ContactFormValues): string |
     case "last_name":
       return val ? null : "Enter a last name."
     case "address_1":
-      return val ? null : "Enter a street address."
+      return validateUsStreetAddress(val)
     case "city":
-      return val ? null : "Enter a city."
+      return validateUsCity(val)
     case "province":
-      return val ? null : "Select a US state."
+      return normalizeUsStateCode(val) ? null : "Select a US state."
     case "postal_code":
-      if (!val) return "Enter a ZIP code."
-      if (!US_POSTAL_RE.test(val)) return "Enter a valid 5-digit US ZIP code (e.g. 78701)."
-      return null
+      return validateUsZipForState(val, normalizeUsStateCode(values.province))
+    case "phone":
+      return validateUsPhone(val)
     default:
       return null
   }
@@ -87,6 +94,7 @@ function validateAllContactFields(values: ContactFormValues): Partial<Record<Fie
     "city",
     "province",
     "postal_code",
+    "phone",
   ]
   const errs: Partial<Record<FieldKey, string>> = {}
   for (const k of keys) {
@@ -227,12 +235,19 @@ export function CheckoutClient({
   function updateField<K extends keyof ContactFormValues>(key: K, value: ContactFormValues[K]) {
     setForm((prev) => {
       const next = { ...prev, [key]: value }
-      if (key !== "marketing_consent" && fieldErrors[key as FieldKey]) {
-        const err = validateSingleField(key as FieldKey, next)
+      if (key !== "marketing_consent" && (fieldErrors[key as FieldKey] || (key === "province" && fieldErrors.postal_code))) {
         setFieldErrors((old) => {
           const copy = { ...old }
-          if (err) copy[key as FieldKey] = err
-          else delete copy[key as FieldKey]
+          if (fieldErrors[key as FieldKey]) {
+            const err = validateSingleField(key as FieldKey, next)
+            if (err) copy[key as FieldKey] = err
+            else delete copy[key as FieldKey]
+          }
+          if (key === "province" && copy.postal_code) {
+            const zipErr = validateSingleField("postal_code", next)
+            if (zipErr) copy.postal_code = zipErr
+            else delete copy.postal_code
+          }
           return copy
         })
       }
@@ -276,8 +291,8 @@ export function CheckoutClient({
             address_1: form.address_1.trim(),
             address_2: form.address_2.trim(),
             city: form.city.trim(),
-            province: form.province.trim(),
-            postal_code: form.postal_code.trim(),
+            province: normalizeUsStateCode(form.province) || form.province.trim(),
+            postal_code: normalizeUsZip(form.postal_code),
             country_code: "us",
             phone: form.phone.trim(),
           },

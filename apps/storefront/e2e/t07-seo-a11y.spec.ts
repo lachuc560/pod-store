@@ -209,7 +209,7 @@ test.describe("T07 accessibility (axe + keyboard buy flow)", () => {
     await page.getByTestId("checkout-address1").focus()
     await page.keyboard.type("420 Oak Avenue")
     await page.getByTestId("checkout-city").focus()
-    await page.keyboard.type("Austin")
+    await page.keyboard.type("Anchorage")
 
     // Choose state using custom ARIA Listbox via keyboard only
     const stateBtn = page.locator('[data-testid="checkout-state"] button[aria-haspopup="listbox"]')
@@ -219,7 +219,7 @@ test.describe("T07 accessibility (axe + keyboard buy flow)", () => {
     await page.keyboard.press("Enter")
 
     await page.getByTestId("checkout-postal").focus()
-    await page.keyboard.type("78701")
+    await page.keyboard.type("99501")
 
     // Submit Step 1 via keyboard Enter
     const step1Btn = page.getByTestId("step1-continue")

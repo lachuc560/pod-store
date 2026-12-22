@@ -84,6 +84,20 @@ export const MISSING_FULFIL_STATE_MIN_AGE_MS = 15 * 60 * 1000 // 15 minutes befo
 export const RECOVERY_ORDER_LOOKBACK_DAYS = 30 // 30 days lookback for paid orders (F14)
 export const MAX_SHIPPED_POLL_AGE_MS = 45 * 24 * 60 * 60 * 1000 // 45 days (Item 17)
 export const SUPPLIER_UNREACHABLE_THRESHOLD = 3 // 3 consecutive failures (Item 20)
+export const DEFAULT_HIGH_VALUE_ORDER_REVIEW_USD = 250
+
+export function resolveHighValueOrderReviewMinor(
+  env: Record<string, string | undefined> = process.env
+): number | null {
+  const raw = env.HIGH_VALUE_ORDER_REVIEW_USD
+  if (raw === undefined || raw === null) return DEFAULT_HIGH_VALUE_ORDER_REVIEW_USD * 100
+  const trimmed = String(raw).trim().toLowerCase()
+  if (!trimmed) return DEFAULT_HIGH_VALUE_ORDER_REVIEW_USD * 100
+  if (trimmed === "0" || trimmed === "off" || trimmed === "false") return null
+  const num = Number(trimmed)
+  if (Number.isFinite(num) && num > 0) return Math.round(num * 100)
+  return DEFAULT_HIGH_VALUE_ORDER_REVIEW_USD * 100
+}
 
 export class AdapterTimeoutError extends Error {
   readonly code = "adapter_call_timeout"
@@ -1763,6 +1777,26 @@ export async function runOrderFulfilment(
     }))
   )
 
+  const expectedTotalMajor = computeExpectedOrderTotal(order)
+  const orderTotalMinor =
+    expectedTotalMajor !== null && expectedTotalMajor > 0
+      ? Math.round(expectedTotalMajor * 100)
+      : totalRevenueMinor
+  const highValueThresholdMinor = resolveHighValueOrderReviewMinor(env)
+  const orderLevelReviewApproved = Boolean(
+    orderState.review_approved_by && orderState.review_approved_at
+  )
+  const needsHighValueHold =
+    highValueThresholdMinor !== null &&
+    orderTotalMinor >= highValueThresholdMinor &&
+    !orderLevelReviewApproved
+  if (needsHighValueHold) {
+    const highValueReason = `High-value order ($${(orderTotalMinor / 100).toFixed(2)} >= $${(highValueThresholdMinor / 100).toFixed(2)} review threshold). Check payment and address before printing.`
+    if (!orderReviewReasons.includes(highValueReason)) {
+      orderReviewReasons.push(highValueReason)
+    }
+  }
+
   // If any hard blocking issue (print_art_missing, missing snapshot, failed print build/storage, invalid price/cost, unroutable)
   // park the order in needs_attention and do NOT submit any affected request
   if (blockingReasons.length > 0) {
@@ -1911,7 +1945,9 @@ export async function runOrderFulfilment(
     }
 
     // F10: A group needs review hold if ANY line in it is not approved for its current print file
-    const needsReviewHold = groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
+    // or if the order itself exceeds the high-value manual review threshold.
+    const needsReviewHold =
+      needsHighValueHold || groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
 
     let reqRow = unit.existingReq
 
@@ -2203,6 +2239,9 @@ export async function approveFulfilmentReview(
   // F10: Reload ALL lines for this order and release a held_for_review request ONLY when EVERY
   // active line in that request that needs approval is approved for its current print file.
   const reloadedLines = await fulfilService.listAllOrderLines({ order_id: input.orderId })
+  const approveOrderLevel = !input.lineId
+  const hasUnapprovedOrderLevelReview =
+    Boolean(state.manual_review) && !(state.review_approved_by && state.review_approved_at)
 
   const candidateReqs = requests.filter((r) => {
     if (r.status !== "held_for_review") return false
@@ -2214,8 +2253,9 @@ export async function approveFulfilmentReview(
     const reqActiveLines = reloadedLines.filter((l) => !l.cancelled && l.request_id === r.id)
     const allLinesApprovedForCurrentPrint =
       reqActiveLines.length > 0 && reqActiveLines.every((l) => isLineReviewApprovedForCurrentPrint(l))
+    const blockedByOrderLevelReview = hasUnapprovedOrderLevelReview && !approveOrderLevel
 
-    if (!allLinesApprovedForCurrentPrint) {
+    if (!allLinesApprovedForCurrentPrint || blockedByOrderLevelReview) {
       await recordAuditLog(fulfilService, {
         orderId: input.orderId,
         requestId: r.id,
@@ -2223,8 +2263,9 @@ export async function approveFulfilmentReview(
         actor: input.actor,
         fromState: "held_for_review",
         toState: "held_for_review",
-        reason:
-          "Request remains held_for_review: one or more lines still require approval for their current print file.",
+        reason: blockedByOrderLevelReview
+          ? "Request remains held_for_review: order-level review requires approval."
+          : "Request remains held_for_review: one or more lines still require approval for their current print file.",
         generation: Number(r.generation || 1),
         affectedLines: targetLines
           .filter((l) => l.request_id === r.id)
@@ -2255,7 +2296,7 @@ export async function approveFulfilmentReview(
     .filter((l) => !l.cancelled)
     .every((l) => isLineReviewApprovedForCurrentPrint(l))
 
-  if (allOrderLinesApproved) {
+  if (allOrderLinesApproved && approveOrderLevel) {
     await fulfilService.updateFulfilOrderStates({
       id: state.id,
       review_approved_by: input.actor,
@@ -3343,7 +3384,11 @@ export async function rerouteOrderToSupplier(
 
     for (const [groupKey, groupLines] of replacementGroups.entries()) {
       const [supplierCode, shipFromCountry] = groupKey.split("::")
-      const needsReviewHold = groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
+      const orderNeedsReview = Boolean(
+        state.manual_review && !(state.review_approved_by && state.review_approved_at)
+      )
+      const needsReviewHold =
+        orderNeedsReview || groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
       const pauseState = await isFulfilmentPaused(container, env)
       const initialStatus: FulfilRequestStatus = needsReviewHold
         ? "held_for_review"
