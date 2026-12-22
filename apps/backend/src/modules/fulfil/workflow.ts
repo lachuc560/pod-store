@@ -5023,10 +5023,22 @@ export async function syncOpenFulfilmentRequests(
       continue
     }
 
+    const nextShipmentsJson =
+      Array.isArray(statusRes.shipments) && statusRes.shipments.length > 0
+        ? statusRes.shipments
+        : null
+    const existingShipmentsSerialized = JSON.stringify(
+      Array.isArray((req as { shipments_json?: unknown }).shipments_json)
+        ? (req as { shipments_json?: unknown }).shipments_json
+        : null
+    )
+    const nextShipmentsSerialized = JSON.stringify(nextShipmentsJson)
+
     const changed =
       nextStatus !== fromStatus ||
       (statusRes.tracking_number && statusRes.tracking_number !== req.tracking_number) ||
-      (statusRes.tracking_carrier && statusRes.tracking_carrier !== req.tracking_carrier)
+      (statusRes.tracking_carrier && statusRes.tracking_carrier !== req.tracking_carrier) ||
+      (nextShipmentsJson !== null && nextShipmentsSerialized !== existingShipmentsSerialized)
 
     if (changed) {
       await transitionRequestStatus(
@@ -5037,6 +5049,7 @@ export async function syncOpenFulfilmentRequests(
           tracking_carrier: statusRes.tracking_carrier ?? req.tracking_carrier,
           tracking_number: statusRes.tracking_number ?? req.tracking_number,
           tracking_url: statusRes.tracking_url ?? req.tracking_url,
+          ...(nextShipmentsJson ? { shipments_json: nextShipmentsJson } : {}),
           shipped_at: statusRes.shipped_at ? new Date(statusRes.shipped_at) : req.shipped_at,
           delivered_at: statusRes.delivered_at ? new Date(statusRes.delivered_at) : req.delivered_at,
           last_polled_at: nowDate,

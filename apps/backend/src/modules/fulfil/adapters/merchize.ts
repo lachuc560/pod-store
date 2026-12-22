@@ -56,6 +56,33 @@ export class MerchizeUnverifiedLiveError extends Error {
   }
 }
 
+export class MerchizeApiError extends Error {
+  readonly statusCode: number
+  readonly retryable: boolean
+  readonly method: string
+  readonly path: string
+  readonly responseBody: Record<string, unknown>
+
+  constructor(
+    statusCode: number,
+    method: string,
+    path: string,
+    responseBody: Record<string, unknown> = {}
+  ) {
+    const detail =
+      typeof responseBody.message === "string" && responseBody.message.trim()
+        ? `: ${responseBody.message.trim()}`
+        : ""
+    super(`Merchize API returned HTTP ${statusCode} for ${method} ${path}${detail}`)
+    this.name = "MerchizeApiError"
+    this.statusCode = statusCode
+    this.retryable = statusCode === 429 || statusCode >= 500
+    this.method = method
+    this.path = path
+    this.responseBody = responseBody
+  }
+}
+
 export function isMerchizeConfigured(
   env: Record<string, string | undefined> = process.env
 ): boolean {
@@ -151,7 +178,7 @@ export class MerchizeFulfilAdapter implements FulfilAdapter {
       }
 
       if (!res.ok) {
-        throw new Error(`Merchize API returned HTTP ${res.status} for ${method} ${path}`)
+        throw new MerchizeApiError(res.status, method, path, parsed)
       }
       return parsed
     } finally {

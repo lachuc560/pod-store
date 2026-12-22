@@ -131,17 +131,17 @@ Tài liệu tham chiếu gốc: [DEV-PLAN.md](DEV-PLAN.md), [DEPLOY.md](DEPLOY.m
 
 #### Tiểu chặng 4a: Khóa API & Thông số kỹ thuật từ Merchize (cần **B**, **D**)
 
-- [ ] **2.1 (P0):** Đối chiếu 14 mục `UNVERIFIED` trong [merchize-map.ts](../apps/backend/src/modules/fulfil/adapters/merchize-map.ts) với tài liệu API thật của Merchize; chuẩn hóa mapping `position` theo mặt in/loại hàng; hỗ trợ **nhiều kiện hàng / nhiều mã vận đơn** (không chỉ `shipments[0]`); hiện thực hóa `findByIdempotencyKey` trong [merchize.ts](../apps/backend/src/modules/fulfil/adapters/merchize.ts) nếu API hỗ trợ tra cứu; viết unit test từ JSON response thật.
+- [ ] **2.1 (P0):** Đối chiếu 14 mục `UNVERIFIED` trong [merchize-map.ts](../apps/backend/src/modules/fulfil/adapters/merchize-map.ts) với tài liệu API thật của Merchize; chuẩn hóa mapping `position` theo mặt in/loại hàng; hỗ trợ **nhiều kiện hàng / nhiều mã vận đơn** (không chỉ `shipments[0]`); hiện thực hóa `findByIdempotencyKey` trong [merchize.ts](../apps/backend/src/modules/fulfil/adapters/merchize.ts) nếu API hỗ trợ tra cứu; viết unit test từ JSON response thật. *(Đã xong phần kỹ thuật sẵn sàng tiếp nhận API thật: `resolveMerchizePrintPosition`, hỗ trợ đa kiện hàng `shipments_json` + `Migration20261222100000` + mở rộng đủ kiện trên `/track-order`, phân loại lỗi `MerchizeApiError` 4xx/429/5xx, kèm bộ test `merchize-4a.spec.ts` pass 4/4; vẫn giữ nguyên 14 khóa chặn `UNVERIFIED` cho tới khi có tài liệu API Seller từ **B**).*
   - *Xong khi:* `MERCHIZE_UNVERIFIED_COUNT === 0`; không dùng `MERCHIZE_ALLOW_UNVERIFIED`; unit test snapshot thật pass 100%.
-- [ ] **2.2 (P0):** Chốt danh sách loại sản phẩm mở bán đợt 1 (chỉ giữ loại có SKU Merchize thật; loại chưa có đưa về `draft`).
+- [ ] **2.2 (P0):** Chốt danh sách loại sản phẩm mở bán đợt 1 (chỉ giữ loại có SKU Merchize thật; loại chưa có đưa về `draft`). *(Đã tạo `pnpm catalog:merchize-audit --write` xuất bảng kiểm 14 loại & file điền tay `logs/merchize-onboarding/merchize-sku-template.csv` gồm 133 dòng; chờ dữ liệu **B**).*
   - *Xong khi:* Danh sách hàng mở bán có mã nhà in thật 100%.
-- [ ] **2.3 (P0):** Thay 266 dòng nguồn tạm trong `data/suppliers/sources/*.csv` bằng SKU thật, giá vốn thật, ngày sản xuất thật, `ship_from_country` thật (`placeholder=false`); cập nhật `data/suppliers/suppliers.json`.
+- [ ] **2.3 (P0):** Thay 266 dòng nguồn tạm trong `data/suppliers/sources/*.csv` bằng SKU thật, giá vốn thật, ngày sản xuất thật, `ship_from_country` thật (`placeholder=false`); cập nhật `data/suppliers/suppliers.json`. *(Audit xác nhận 133/133 dòng `merchize.csv` đang `placeholder=true`; chờ bảng giá/SKU **B**).*
   - *Xong khi:* `node tools/catalog/validate.mjs --strict` thoát code `0`, 0 cảnh báo nguồn tạm.
-- [ ] **2.4 (P0):** Sửa `print_area` trong `data/templates/*.json` theo bảng khổ in từng size thật của Merchize (tách riêng cốc 11/15 oz, bình 20/30 oz, từng size áo/chăn/canvas).
+- [ ] **2.4 (P0):** Sửa `print_area` trong `data/templates/*.json` theo bảng khổ in từng size thật của Merchize (tách riêng cốc 11/15 oz, bình 20/30 oz, từng size áo/chăn/canvas). *(Audit chỉ rõ 6 mẫu chưa tách `print_area.sizes`: `hoodie`, `keychain`, `mug`, `sweatshirt`, `tshirt`, `tumbler`; chờ bảng khổ in **B**).*
   - *Xong khi:* Kích thước pixel tạo ra khớp 100% bảng của Merchize.
 - [ ] **2.5 (P0):** Xác nhận quy ước quấn hình quanh cốc với Merchize (mép quai hay chính giữa) và cập nhật `data/templates/mug.json` / `print-spec.ts` nếu cần.
   - *Xong khi:* Có xác nhận từ tài liệu/kỹ thuật Merchize.
-- [ ] **2.6 (P0):** Xử lý 4 mẫu canvas lệch tỉ lệ theo quyết định **D** của chủ dự án.
+- [ ] **2.6 (P0):** Xử lý 4 mẫu canvas lệch tỉ lệ theo quyết định **D** của chủ dự án. *(Audit phát hiện chính xác 4 mẫu canvas đang dùng khung 1:1 lệch tỉ lệ `8x10`/`12x16`/`16x20`; chờ quyết định **D**).*
   - *Xong khi:* Ảnh sản phẩm và kích thước canvas cùng tỉ lệ hình học.
 
 #### Tiểu chặng 4b: Xuất hướng dẫn -> Nhận 48 PNG (**C**) -> Đặt mẫu thật (cần Staging Bước 2)

@@ -124,6 +124,15 @@ export interface FulfilStatusContext {
   env?: Record<string, string | undefined>
 }
 
+export interface FulfilShipment {
+  carrier: string | null
+  tracking_number: string
+  tracking_url: string | null
+  status?: FulfilRequestStatus | null
+  shipped_at?: string | null
+  delivered_at?: string | null
+}
+
 export interface FulfilStatusResult {
   reference: string
   status: FulfilRequestStatus
@@ -132,6 +141,7 @@ export interface FulfilStatusResult {
   tracking_url?: string | null
   shipped_at?: string | null
   delivered_at?: string | null
+  shipments?: FulfilShipment[]
   raw?: Record<string, unknown>
 }
 

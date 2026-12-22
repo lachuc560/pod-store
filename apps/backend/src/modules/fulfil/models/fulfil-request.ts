@@ -28,6 +28,7 @@ export const FulfilRequest = model.define("fulfil_request", {
   tracking_carrier: model.text().nullable(),
   tracking_number: model.text().nullable(),
   tracking_url: model.text().nullable(),
+  shipments_json: model.json().nullable(),
   shipped_at: model.dateTime().nullable(),
   delivered_at: model.dateTime().nullable(),
   shipped_email_sent_at: model.dateTime().nullable(),

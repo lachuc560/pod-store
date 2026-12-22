@@ -18,6 +18,7 @@
 import type {
   FulfilCancelResult,
   FulfilRequestStatus,
+  FulfilShipment,
   FulfilStatusResult,
   FulfilSubmitRequest,
 } from "./types"
@@ -204,6 +205,28 @@ export interface MerchizeCreateOrderPayload {
   items: MerchizeCreateOrderItemPayload[]
 }
 
+export const MERCHIZE_PRINT_POSITION_BY_TEMPLATE: Readonly<Record<string, string>> = {
+  mug: "wrap",
+  tumbler: "wrap",
+  hoodie: "front",
+  sweatshirt: "front",
+  tshirt: "front",
+  blanket: "all_over",
+  canvas: "all_over",
+  poster: "all_over",
+  pillow: "all_over",
+  ornament: "front",
+  plaque: "front",
+  sign: "front",
+  light: "front",
+  keychain: "front",
+}
+
+export function resolveMerchizePrintPosition(templateHandle: string): string {
+  const key = String(templateHandle || "").trim().toLowerCase()
+  return MERCHIZE_PRINT_POSITION_BY_TEMPLATE[key] ?? "front"
+}
+
 export function mapRequestToMerchizePayload(
   request: FulfilSubmitRequest
 ): MerchizeCreateOrderPayload {
@@ -230,7 +253,10 @@ export function mapRequestToMerchizePayload(
     items: request.lines.map((line) => {
       const printFiles: Array<{ position: string; url: string }> = []
       if (line.print_file_url) {
-        printFiles.push({ position: "front", url: line.print_file_url }) // UNVERIFIED
+        printFiles.push({
+          position: resolveMerchizePrintPosition(line.template_handle),
+          url: line.print_file_url,
+        }) // UNVERIFIED
       }
       for (const [photoFieldId, signedUrl] of Object.entries(line.photo_signed_urls || {})) {
         printFiles.push({ position: `photo_${photoFieldId}`, url: signedUrl }) // UNVERIFIED
@@ -293,6 +319,34 @@ export function mapMerchizeSubmitResponse(raw: Record<string, unknown>): {
   return { reference, status }
 }
 
+function parseMerchizeShipmentEntry(
+  entry: unknown,
+  fallbackStatus: FulfilRequestStatus | null,
+  fallbackShippedAt: string | null,
+  fallbackDeliveredAt: string | null
+): FulfilShipment | null {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null
+  const obj = entry as Record<string, unknown>
+  const trackingNumber = String(
+    obj.number || obj.tracking_number || obj.tracking_code || ""
+  ).trim()
+  if (!trackingNumber) return null
+  const carrier = String(obj.carrier || obj.company || obj.shipping_provider || "").trim() || null
+  const trackingUrl = String(obj.url || obj.tracking_url || "").trim() || null
+  const rawStatus = obj.status || obj.fulfillment_status
+  const status = rawStatus ? mapMerchizeStatusCode(rawStatus) : fallbackStatus
+  const shippedAt = typeof obj.shipped_at === "string" ? obj.shipped_at : fallbackShippedAt
+  const deliveredAt = typeof obj.delivered_at === "string" ? obj.delivered_at : fallbackDeliveredAt
+  return {
+    carrier,
+    tracking_number: trackingNumber,
+    tracking_url: trackingUrl,
+    status,
+    shipped_at: shippedAt,
+    delivered_at: deliveredAt,
+  }
+}
+
 export function mapMerchizeStatusResponse(
   reference: string,
   raw: Record<string, unknown>
@@ -302,33 +356,56 @@ export function mapMerchizeStatusResponse(
       ? (raw.data as Record<string, unknown>)
       : raw
 
-  // UNVERIFIED: confirm exact status and tracking envelope keys
-  const status = mapMerchizeStatusCode(data.fulfillment_status || data.status)
-  const trackingObj =
-    data.tracking && typeof data.tracking === "object"
-      ? (data.tracking as Record<string, unknown>)
-      : Array.isArray(data.shipments) && data.shipments[0] && typeof data.shipments[0] === "object"
-        ? (data.shipments[0] as Record<string, unknown>)
-        : null
+  const rawTopStatus = data.fulfillment_status || data.status
+  let status = mapMerchizeStatusCode(rawTopStatus)
+  const fallbackShippedAt = typeof data.shipped_at === "string" ? data.shipped_at : null
+  const fallbackDeliveredAt = typeof data.delivered_at === "string" ? data.delivered_at : null
 
-  const trackingCarrier = trackingObj
-    ? String(trackingObj.carrier || trackingObj.company || "").trim() || null
-    : null
-  const trackingNumber = trackingObj
-    ? String(trackingObj.number || trackingObj.tracking_number || "").trim() || null
-    : null
-  const trackingUrl = trackingObj
-    ? String(trackingObj.url || trackingObj.tracking_url || "").trim() || null
-    : null
+  const candidateArrays = [data.shipments, data.fulfillments, data.trackings]
+  const rawEntries: unknown[] = []
+  for (const arr of candidateArrays) {
+    if (Array.isArray(arr)) {
+      rawEntries.push(...arr)
+    }
+  }
+  if (data.tracking && typeof data.tracking === "object") {
+    rawEntries.push(data.tracking)
+  }
+
+  const shipments: FulfilShipment[] = []
+  const seenTracking = new Set<string>()
+  for (const entry of rawEntries) {
+    const parsed = parseMerchizeShipmentEntry(
+      entry,
+      rawTopStatus ? status : null,
+      fallbackShippedAt,
+      fallbackDeliveredAt
+    )
+    if (!parsed || seenTracking.has(parsed.tracking_number)) continue
+    seenTracking.add(parsed.tracking_number)
+    shipments.push(parsed)
+  }
+
+  if (!rawTopStatus && shipments.length > 0) {
+    const statuses = shipments.map((s) => s.status).filter(Boolean) as FulfilRequestStatus[]
+    if (statuses.length === shipments.length && statuses.every((s) => s === "delivered")) {
+      status = "delivered"
+    } else if (statuses.some((s) => s === "shipped" || s === "delivered")) {
+      status = "shipped"
+    }
+  }
+
+  const primary = shipments[0] ?? null
 
   return {
     reference,
     status,
-    tracking_carrier: trackingCarrier,
-    tracking_number: trackingNumber,
-    tracking_url: trackingUrl,
-    shipped_at: typeof data.shipped_at === "string" ? data.shipped_at : null,
-    delivered_at: typeof data.delivered_at === "string" ? data.delivered_at : null,
+    tracking_carrier: primary?.carrier ?? null,
+    tracking_number: primary?.tracking_number ?? null,
+    tracking_url: primary?.tracking_url ?? null,
+    shipped_at: primary?.shipped_at ?? fallbackShippedAt,
+    delivered_at: primary?.delivered_at ?? fallbackDeliveredAt,
+    ...(shipments.length > 0 ? { shipments } : {}),
     raw,
   }
 }

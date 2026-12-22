@@ -701,8 +701,8 @@ export async function buildOrderTrackingPayload(
       .filter((r) => r.status !== "cancelled")
       .sort((a, b) => a.id.localeCompare(b.id))
 
-    const totalParcels = reqs.length
-    reqs.forEach((req, idx) => {
+    const rawShipments: Array<Omit<OrderTrackingShipment, "parcel_index" | "total_parcels">> = []
+    for (const req of reqs) {
       if (
         ["submitting", "submit_unknown", "submitted", "exported", "in_production", "shipped", "delivered"].includes(
           req.status
@@ -724,16 +724,51 @@ export async function buildOrderTrackingPayload(
           tracking_url: req.tracking_url || null,
         }
       }
+
+      const rawShipmentsField: unknown = req.shipments_json
+      const storedShipments = Array.isArray(rawShipmentsField)
+        ? (rawShipmentsField as Array<Record<string, unknown>>).filter(
+            (s) => s && typeof s === "object" && typeof s.tracking_number === "string" && s.tracking_number.trim()
+          )
+        : []
+
+      if (storedShipments.length > 0) {
+        for (const s of storedShipments) {
+          const tn = String(s.tracking_number).trim()
+          const carrier = typeof s.carrier === "string" && s.carrier.trim() ? s.carrier.trim() : req.tracking_carrier || null
+          const url = typeof s.tracking_url === "string" && s.tracking_url.trim() ? s.tracking_url.trim() : req.tracking_url || null
+          if (!tracking) {
+            tracking = { carrier, tracking_number: tn, tracking_url: url }
+          }
+          rawShipments.push({
+            status: typeof s.status === "string" && s.status ? s.status : req.status,
+            ship_from_country: req.ship_from_country,
+            carrier,
+            tracking_number: tn,
+            tracking_url: url,
+            shipped_at: typeof s.shipped_at === "string" ? s.shipped_at : reqShippedAt,
+            delivered_at: typeof s.delivered_at === "string" ? s.delivered_at : reqDeliveredAt,
+          })
+        }
+      } else {
+        rawShipments.push({
+          status: req.status,
+          ship_from_country: req.ship_from_country,
+          carrier: req.tracking_carrier || null,
+          tracking_number: req.tracking_number || null,
+          tracking_url: req.tracking_url || null,
+          shipped_at: reqShippedAt,
+          delivered_at: reqDeliveredAt,
+        })
+      }
+    }
+
+    const totalParcels = rawShipments.length
+    rawShipments.forEach((entry, idx) => {
       shipments.push({
         parcel_index: idx + 1,
         total_parcels: totalParcels,
-        status: req.status,
-        ship_from_country: req.ship_from_country,
-        carrier: req.tracking_carrier || null,
-        tracking_number: req.tracking_number || null,
-        tracking_url: req.tracking_url || null,
-        shipped_at: reqShippedAt,
-        delivered_at: reqDeliveredAt,
+        ...entry,
       })
     })
   } catch {
