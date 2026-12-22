@@ -78,7 +78,7 @@ export type WebhookClaim =
   | { kind: "claimed"; claimId: string }
 
 export interface WebhookEventIdentity {
-  provider: "stripe" | "paypal"
+  provider: "stripe" | "paypal" | "merchize"
   eventId: string
   eventType: string
   payloadHash: string

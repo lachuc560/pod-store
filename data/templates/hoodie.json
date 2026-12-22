@@ -4,7 +4,23 @@
   "name": "Heavy Blend Unisex Hoodie",
   "product_type": "hoodie",
   "category_path": "Apparel/Hoodies",
-  "print_area": { "x": 24, "y": 22, "w": 52, "h": 46, "width_in": 12, "height_in": 14, "dpi": 300 },
+  "print_area": {
+    "x": 24,
+    "y": 22,
+    "w": 52,
+    "h": 46,
+    "width_in": 12,
+    "height_in": 14,
+    "dpi": 300,
+    "sizes": {
+      "S": { "width_in": 12, "height_in": 14 },
+      "M": { "width_in": 12, "height_in": 14 },
+      "L": { "width_in": 12, "height_in": 14 },
+      "XL": { "width_in": 12, "height_in": 14 },
+      "2XL": { "width_in": 12, "height_in": 14 },
+      "3XL": { "width_in": 12, "height_in": 14 }
+    }
+  },
   "option_axes": [
     { "name": "Size", "values": ["S", "M", "L", "XL", "2XL", "3XL"] },
     { "name": "Color", "values": ["Black", "White", "Heather Gray", "Navy", "Forest Green", "Sand"] }

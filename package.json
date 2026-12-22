@@ -15,6 +15,7 @@
     "catalog:check-margins": "node tools/catalog/check-margins.mjs",
     "catalog:merchize-audit": "node tools/catalog/merchize-audit.mjs",
     "catalog:merchize-fetch": "node tools/catalog/merchize-fetch-catalog.mjs",
+    "catalog:merchize-sync": "node tools/catalog/merchize-sync-sources.mjs",
     "catalog:print-guide": "node tools/catalog/print-guide.mjs",
     "catalog:attach-art": "node tools/catalog/attach-art.mjs",
     "catalog:import": "node tools/catalog/import.mjs",

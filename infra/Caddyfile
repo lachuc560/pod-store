@@ -48,9 +48,9 @@
 		}
 	}
 
-	# Explicit payment provider webhook endpoints only (1 MB)
+	# Explicit payment & fulfilment webhook endpoints only (1 MB)
 	@webhooks {
-		path /webhooks/stripe /webhooks/paypal
+		path /webhooks/stripe /webhooks/paypal /webhooks/merchize
 	}
 	handle @webhooks {
 		request_body {

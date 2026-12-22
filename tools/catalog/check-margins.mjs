@@ -5,7 +5,7 @@
  * processing fees (Stripe & PayPal), supplier unit cost, and free-shipping subsidy.
  *
  * Usage:
- *   node tools/catalog/check-margins.mjs [--data-dir <dir>] [--promo-pct 10] [--strict]
+ *   node tools/catalog/check-margins.mjs [--data-dir <dir>] [--promo-pct 10] [--shipping-map <file>] [--strict]
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -36,6 +36,7 @@ function loadJson(filePath) {
 
 export function auditCatalogMargins(dataDir, options = {}) {
   const promoPct = Number.isFinite(options.promoPct) ? Number(options.promoPct) : DEFAULT_PROMO_PCT
+  const shippingMap = options.shippingMap || null
   const templatesDir = join(dataDir, "templates")
   const pricingPath = join(dataDir, "pricing.json")
   const shippingPath = join(dataDir, "shipping.json")
@@ -137,7 +138,14 @@ export function auditCatalogMargins(dataDir, options = {}) {
           const worstFeeMinor = Math.max(stripeFeeMinor, paypalFeeMinor)
 
           const supplierCostMinor = supply.cost_minor * qty
-          const shipSubsidyMinor = netRevenueMinor >= freeShipThresholdMinor ? usStandardShipMinor : 0
+          const shipSpec = shippingMap ? shippingMap[supply.supplier_sku] : null
+          const shipSubsidyMinor = shipSpec
+            ? Math.round(Number(shipSpec.us_first_item_usd || 0) * 100) +
+              Math.round(Number(shipSpec.us_additional_item_usd || 0) * 100) * Math.max(0, qty - 1) -
+              (netRevenueMinor >= freeShipThresholdMinor ? 0 : usStandardShipMinor)
+            : netRevenueMinor >= freeShipThresholdMinor
+              ? usStandardShipMinor
+              : 0
 
           const marginMinor =
             netRevenueMinor - worstFeeMinor - supplierCostMinor - shipSubsidyMinor
@@ -187,10 +195,15 @@ if (isMain) {
   const promoIdx = process.argv.indexOf("--promo-pct")
   const promoPct =
     promoIdx !== -1 && process.argv[promoIdx + 1] ? Number(process.argv[promoIdx + 1]) : 10
+  const shipMapIdx = process.argv.indexOf("--shipping-map")
+  const shippingMap =
+    shipMapIdx !== -1 && process.argv[shipMapIdx + 1] && existsSync(resolve(process.argv[shipMapIdx + 1]))
+      ? loadJson(resolve(process.argv[shipMapIdx + 1]))
+      : null
 
-  const report = auditCatalogMargins(dataDir, { promoPct })
+  const report = auditCatalogMargins(dataDir, { promoPct, shippingMap })
   console.log(
-    `MARGIN_AUDIT: scenarios=${report.totalScenarios} negative=${report.negativeCount} missing_supply=${report.missingSupplyCount} promo_pct=${promoPct}%`
+    `MARGIN_AUDIT: scenarios=${report.totalScenarios} negative=${report.negativeCount} missing_supply=${report.missingSupplyCount} promo_pct=${promoPct}%${shippingMap ? " shipping_map=true" : ""}`
   )
   for (const row of report.lowestFive) {
     console.log(

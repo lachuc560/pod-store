@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fetches live product catalog entries from Merchize bo-api (`GET /product/catalog`),
+ * saves the full raw catalog to `logs/merchize-onboarding/merchize-catalog-full.json`,
  * matches candidate blanks for each of the 14 local templates, tests read-only order-detail
  * connectivity, and writes `logs/merchize-onboarding/merchize-live-catalog-matches.json`.
  *
@@ -40,21 +41,72 @@ if (!baseUrl || !apiKey) {
   process.exit(1)
 }
 
-const TEMPLATE_KEYWORDS = {
-  mug: ["mug", "ceramic mug", "coffee mug"],
-  tumbler: ["tumbler", "skinny tumbler"],
-  ornament: ["ornament", "ceramic ornament", "acrylic ornament"],
-  hoodie: ["hoodie", "heavy blend", "gildan 18500"],
-  sweatshirt: ["sweatshirt", "crewneck", "gildan 18000"],
-  tshirt: ["t-shirt", "tshirt", "tee", "gildan 5000", "bella canvas 3001", "gildan 64000"],
-  blanket: ["blanket", "fleece blanket", "sherpa blanket"],
-  canvas: ["canvas", "gallery wrap"],
-  poster: ["poster", "matte poster"],
-  pillow: ["pillow", "throw pillow", "cushion"],
-  plaque: ["plaque", "acrylic plaque"],
-  sign: ["sign", "wood sign", "wooden sign", "metal sign"],
-  light: ["night light", "led light", "lamp"],
-  keychain: ["keychain", "key chain", "keyring"],
+const TEMPLATE_RULES = {
+  mug: {
+    inc: ["ceramic mug", "coffee mug", "white mug", "accent mug", "mug"],
+    exc: ["travel", "enamel", "camp", "beer", "stein", "glass", "tumbler", "color changing", "magic", "heart", "edge-to-edge"],
+  },
+  tumbler: {
+    inc: ["tumbler"],
+    exc: ["glass", "can", "wine", "sippy", "kid"],
+  },
+  ornament: {
+    inc: ["ornament"],
+    exc: ["box", "stocking", "pillow"],
+  },
+  hoodie: {
+    inc: ["hoodie"],
+    exc: ["kid", "youth", "toddler", "pet", "dog", "blanket", "zip", "crop", "sleeveless", "all-over", "3d", "aop", "baby", "dress", "polo", "rugby", "jersey"],
+  },
+  sweatshirt: {
+    inc: ["sweatshirt", "crewneck"],
+    exc: ["kid", "youth", "toddler", "pet", "dog", "crop", "all-over", "3d", "aop", "hoodie", "baby", "dress", "zip"],
+  },
+  tshirt: {
+    inc: ["t-shirt", "tee"],
+    exc: ["kid", "youth", "toddler", "pet", "dog", "long sleeve", "v-neck", "crop", "tank", "polo", "all-over", "3d", "aop", "baby", "dress", "baseball", "raglan", "ringer", "tri-blend", "pocket", "muscle", "oversized", "tie-dye", "comfort color", "jersey"],
+  },
+  blanket: {
+    inc: ["blanket"],
+    exc: ["hoodie", "pet", "dog", "picnic", "baby", "swaddle"],
+  },
+  canvas: {
+    inc: ["canvas"],
+    exc: ["bella", "t-shirt", "tee", "hoodie", "sweatshirt", "tote", "bag", "shoe", "sneaker", "apron", "pillow", "flag", "banner", "tank", "polo", "long sleeve"],
+  },
+  poster: {
+    inc: ["poster", "art print"],
+    exc: ["framed", "metal", "wood", "canvas", "scroll", "hanger", "flag"],
+  },
+  pillow: {
+    inc: ["pillow", "cushion"],
+    exc: ["car", "neck", "pet", "dog", "body", "shaped", "sequin", "blanket"],
+  },
+  plaque: {
+    inc: ["plaque", "acrylic block", "desk sign"],
+    exc: ["keychain", "ornament", "night light", "led", "lamp", "hologram"],
+  },
+  sign: {
+    inc: ["wood sign", "wooden sign", "door sign", "wall sign", "door hanger", "metal sign"],
+    exc: ["keychain", "ornament", "night light", "led", "neon", "acrylic"],
+  },
+  light: {
+    inc: ["night light", "led light", "lamp", "light box"],
+    exc: ["keychain", "ornament", "lighter"],
+  },
+  keychain: {
+    inc: ["keychain", "key chain", "keyring"],
+    exc: ["car", "bottle", "airtag"],
+  },
+}
+
+function scoreLocation(product) {
+  const loc = typeof product.fulfillment_location === "string"
+    ? product.fulfillment_location.toUpperCase()
+    : `${product.fulfillment_location?.code || ""} ${product.fulfillment_location?.name || ""}`.toUpperCase()
+  if (loc.includes("US") || loc.includes("UNITED STATES")) return 0
+  if (loc.includes("VN") || loc.includes("VIETNAM")) return 1
+  return 2
 }
 
 async function fetchJson(path) {
@@ -89,15 +141,18 @@ while (page <= 60) {
 }
 
 const matches = {}
-for (const [handle, words] of Object.entries(TEMPLATE_KEYWORDS)) {
+for (const [handle, rule] of Object.entries(TEMPLATE_RULES)) {
   const found = allProducts
     .filter((p) => {
       const hay = `${p.title || ""} ${p.slug || ""} ${p.sku || ""}`.toLowerCase()
-      return words.some((w) => hay.includes(w))
+      if (!rule.inc.some((w) => hay.includes(w))) return false
+      if (rule.exc.some((w) => hay.includes(w))) return false
+      return true
     })
+    .sort((a, b) => scoreLocation(a) - scoreLocation(b) || (b.variants?.length || 0) - (a.variants?.length || 0))
     .slice(0, 8)
     .map((p) => {
-      const variants = (p.variants || []).slice(0, 6).map((v) => {
+      const variants = (p.variants || []).slice(0, 10).map((v) => {
         const usShip = (v.shipping_prices || []).find(
           (s) => String(s.to_zone || "").toUpperCase() === "US"
         )
@@ -129,6 +184,19 @@ for (const [handle, words] of Object.entries(TEMPLATE_KEYWORDS)) {
 
 const outDir = join(ROOT, "logs/merchize-onboarding")
 mkdirSync(outDir, { recursive: true })
+writeFileSync(
+  join(outDir, "merchize-catalog-full.json"),
+  `${JSON.stringify(
+    {
+      fetched_at: new Date().toISOString(),
+      total_catalog_products: allProducts.length,
+      products: allProducts,
+    },
+    null,
+    2
+  )}\n`,
+  "utf8"
+)
 const outFile = join(outDir, "merchize-live-catalog-matches.json")
 writeFileSync(
   outFile,

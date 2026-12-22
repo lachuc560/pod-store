@@ -1,134 +1,140 @@
 template,option_values,supplier_sku,cost,currency,production_min,production_max,ship_from,destinations,priority,active,placeholder
-blanket,Size=30 x 40 in,MZ-BLANKET-30X40IN,15.00,USD,3,5,VN,US|CA|GB|AU,2,true,true
-blanket,Size=50 x 60 in,MZ-BLANKET-50X60IN,19.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-blanket,Size=60 x 80 in,MZ-BLANKET-60X80IN,26.25,USD,3,5,VN,US|CA|GB|AU,2,true,true
+blanket,Size=30 x 40 in,LFBKUS000000AA10,18.75,USD,2,6,US,US,1,true,false
+blanket,Size=30 x 40 in,FLEBVN000000DA25,19.50,USD,2,4,VN,US|CA|GB|AU,2,true,false
+blanket,Size=50 x 60 in,LFBKUS000000AA67,30.99,USD,2,6,US,US,1,true,false
+blanket,Size=50 x 60 in,FLEBVN000000DA28,31.00,USD,2,4,VN,US|CA|GB|AU,2,true,false
+blanket,Size=60 x 80 in,LFBKUS000000AA68,39.59,USD,2,6,US,US,1,true,false
+blanket,Size=60 x 80 in,FLEBVN000000DA30,41.50,USD,2,4,VN,US|CA|GB|AU,2,true,false
 canvas,Size=8 x 10 in,MZ-CANVAS-8X10IN,13.80,USD,3,5,VN,US|CA|GB|AU,2,true,true
-canvas,Size=12 x 16 in,MZ-CANVAS-12X16IN,18.30,USD,3,5,VN,US|CA|GB|AU,2,true,true
+canvas,Size=12 x 16 in,CANVUSVTC000DA78,16.59,USD,2,3,US,US,1,true,false
 canvas,Size=16 x 20 in,MZ-CANVAS-16X20IN,23.70,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=S;Color=Black,MZ-HOODIE-S-BLACK,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=S;Color=White,MZ-HOODIE-S-WHITE,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=S;Color=Heather Gray,MZ-HOODIE-S-HEATHERG,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=S;Color=Navy,MZ-HOODIE-S-NAVY,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=S;Color=Forest Green,MZ-HOODIE-S-FORESTGR,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=S;Color=Sand,MZ-HOODIE-S-SAND,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=M;Color=Black,MZ-HOODIE-M-BLACK,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=M;Color=White,MZ-HOODIE-M-WHITE,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=M;Color=Heather Gray,MZ-HOODIE-M-HEATHERG,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=M;Color=Navy,MZ-HOODIE-M-NAVY,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=M;Color=Forest Green,MZ-HOODIE-M-FORESTGR,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=M;Color=Sand,MZ-HOODIE-M-SAND,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=L;Color=Black,MZ-HOODIE-L-BLACK,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=L;Color=White,MZ-HOODIE-L-WHITE,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=L;Color=Heather Gray,MZ-HOODIE-L-HEATHERG,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=L;Color=Navy,MZ-HOODIE-L-NAVY,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=L;Color=Forest Green,MZ-HOODIE-L-FORESTGR,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=L;Color=Sand,MZ-HOODIE-L-SAND,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=XL;Color=Black,MZ-HOODIE-XL-BLACK,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=XL;Color=White,MZ-HOODIE-XL-WHITE,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=XL;Color=Heather Gray,MZ-HOODIE-XL-HEATHERG,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=XL;Color=Navy,MZ-HOODIE-XL-NAVY,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=XL;Color=Forest Green,MZ-HOODIE-XL-FORESTGR,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=XL;Color=Sand,MZ-HOODIE-XL-SAND,17.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=2XL;Color=Black,MZ-HOODIE-2XL-BLACK,18.85,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=2XL;Color=White,MZ-HOODIE-2XL-WHITE,18.85,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=2XL;Color=Heather Gray,MZ-HOODIE-2XL-HEATHERG,18.85,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=2XL;Color=Navy,MZ-HOODIE-2XL-NAVY,18.85,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=2XL;Color=Forest Green,MZ-HOODIE-2XL-FORESTGR,18.85,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=2XL;Color=Sand,MZ-HOODIE-2XL-SAND,18.85,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=3XL;Color=Black,MZ-HOODIE-3XL-BLACK,19.75,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=3XL;Color=White,MZ-HOODIE-3XL-WHITE,19.75,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=3XL;Color=Heather Gray,MZ-HOODIE-3XL-HEATHERG,19.75,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=3XL;Color=Navy,MZ-HOODIE-3XL-NAVY,19.75,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=3XL;Color=Forest Green,MZ-HOODIE-3XL-FORESTGR,19.75,USD,3,5,VN,US|CA|GB|AU,2,true,true
-hoodie,Size=3XL;Color=Sand,MZ-HOODIE-3XL-SAND,19.75,USD,3,5,VN,US|CA|GB|AU,2,true,true
-keychain,Finish=Silver,MZ-KEYCHAIN-SILVER,4.90,USD,3,5,VN,US|CA|GB|AU,1,true,true
+hoodie,Size=S;Color=Black,1850US000BLKAA01,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=S;Color=White,1850US000WHIAA01,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=S;Color=Heather Gray,1850US000SGRAA01,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=S;Color=Navy,1850US000NAVAA01,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=S;Color=Forest Green,1850US000FRGAA01,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=S;Color=Sand,1850US000SANAA01,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=M;Color=Black,1850US000BLKAA02,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=M;Color=White,1850US000WHIAA02,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=M;Color=Heather Gray,1850US000SGRAA02,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=M;Color=Navy,1850US000NAVAA02,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=M;Color=Forest Green,1850US000FRGAA02,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=M;Color=Sand,1850US000SANAA02,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=L;Color=Black,1850US000BLKAA03,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=L;Color=White,1850US000WHIAA03,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=L;Color=Heather Gray,1850US000SGRAA03,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=L;Color=Navy,1850US000NAVAA03,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=L;Color=Forest Green,1850US000FRGAA03,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=L;Color=Sand,1850US000SANAA03,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=XL;Color=Black,1850US000BLKAA04,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=XL;Color=White,1850US000WHIAA04,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=XL;Color=Heather Gray,1850US000SGRAA04,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=XL;Color=Navy,1850US000NAVAA04,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=XL;Color=Forest Green,1850US000FRGAA04,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=XL;Color=Sand,1850US000SANAA04,13.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=2XL;Color=Black,1850US000BLKAA05,15.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=2XL;Color=White,1850US000WHIAA05,15.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=2XL;Color=Heather Gray,1850US000SGRAA05,15.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=2XL;Color=Navy,1850US000NAVAA05,15.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=2XL;Color=Forest Green,1850US000FRGAA05,15.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=2XL;Color=Sand,1850US000SANAA05,15.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=3XL;Color=Black,1850US000BLKAA06,17.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=3XL;Color=White,1850US000WHIAA06,17.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=3XL;Color=Heather Gray,1850US000SGRAA06,17.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=3XL;Color=Navy,1850US000NAVAA06,17.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=3XL;Color=Forest Green,1850US000FRGAA06,17.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+hoodie,Size=3XL;Color=Sand,1850US000SANAA06,17.45,USD,1,3,US,US|CA|GB|AU,1,true,false
+keychain,Finish=Silver,ESSKVNPEG0000000,3.50,USD,1,3,VN,US|CA|GB|AU,1,true,false
 keychain,Finish=Gold,MZ-KEYCHAIN-GOLD,5.80,USD,3,5,VN,US|CA|GB|AU,1,true,true
-light,Size=Standard 6 in,MZ-LIGHT-STANDARD,12.50,USD,3,5,VN,US|CA|GB|AU,1,true,true
-light,Size=Large 8 in,MZ-LIGHT-LARGE8IN,16.10,USD,3,5,VN,US|CA|GB|AU,1,true,true
-mug,Size=11 oz,MZ-MUG-11OZ,6.25,USD,3,5,VN,US|CA|GB|AU,2,true,true
-mug,Size=15 oz,MZ-MUG-15OZ,7.60,USD,3,5,VN,US|CA|GB|AU,2,true,true
-ornament,Size=3 in,MZ-ORNAMENT-3IN,4.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-ornament,Size=4 in,MZ-ORNAMENT-4IN,5.85,USD,3,5,VN,US|CA|GB|AU,2,true,true
-pillow,Size=16 x 16 in,MZ-PILLOW-16X16IN,10.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-pillow,Size=18 x 18 in,MZ-PILLOW-18X18IN,12.75,USD,3,5,VN,US|CA|GB|AU,2,true,true
+light,Size=Standard 6 in,CSLBVNYLD000EA47,14.00,USD,1,3,VN,US|CA|GB|AU,1,true,false
+light,Size=Large 8 in,CSLBVNYLD000EA00,15.00,USD,1,3,VN,US|CA|GB|AU,1,true,false
+mug,Size=11 oz,CMCCUS000WHIHA00,3.75,USD,1,3,US,US|CA|GB|AU,1,true,false
+mug,Size=15 oz,CMCCUS000WHIHA12,4.75,USD,1,3,US,US|CA|GB|AU,1,true,false
+ornament,Size=3 in,ACORUS000000EA22,3.95,USD,1,3,US,US,1,true,false
+ornament,Size=4 in,ACORUS000000EA44,4.25,USD,1,3,US,US,1,true,false
+pillow,Size=16 x 16 in,STPLVN000000DA04,17.00,USD,2,4,VN,US|CA|GB|AU,1,true,false
+pillow,Size=18 x 18 in,STPLVN000000DA21,20.50,USD,2,4,VN,US|CA|GB|AU,1,true,false
 plaque,Size=5 x 7 in,MZ-PLAQUE-5X7IN,9.80,USD,3,5,VN,US|CA|GB|AU,1,true,true
 plaque,Size=8 x 10 in,MZ-PLAQUE-8X10IN,14.30,USD,3,5,VN,US|CA|GB|AU,1,true,true
-poster,Size=12 x 18 in,MZ-POSTER-12X18IN,5.40,USD,3,5,VN,US|CA|GB|AU,2,true,true
-poster,Size=18 x 24 in,MZ-POSTER-18X24IN,9.00,USD,3,5,VN,US|CA|GB|AU,2,true,true
-poster,Size=24 x 36 in,MZ-POSTER-24X36IN,13.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sign,Size=12 in,MZ-SIGN-12IN,11.20,USD,3,5,VN,US|CA|GB|AU,1,true,true
+poster,Size=12 x 18 in,POSTUSVTC000DA13,7.00,USD,2,3,US,US,1,true,false
+poster,Size=12 x 18 in,POSTVNVTC000DA13,4.49,USD,1,2,VN,US|CA|GB|AU,2,true,false
+poster,Size=18 x 24 in,POSTUSVTC000DA06,8.00,USD,2,3,US,US,1,true,false
+poster,Size=18 x 24 in,POSTVNVTC000DA06,5.75,USD,1,2,VN,US|CA|GB|AU,2,true,false
+poster,Size=24 x 36 in,POSTUSVTC000DA08,8.25,USD,2,3,US,US,1,true,false
+poster,Size=24 x 36 in,POSTVNVTC000DA08,6.99,USD,1,2,VN,US|CA|GB|AU,2,true,false
+sign,Size=12 in,CSWSVN000000EA13,15.50,USD,1,3,VN,US|CA|GB|AU,1,true,false
 sign,Size=15 in,MZ-SIGN-15IN,16.60,USD,3,5,VN,US|CA|GB|AU,1,true,true
-sweatshirt,Size=S;Color=Black,MZ-SWEATSHIRT-S-BLACK,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=S;Color=White,MZ-SWEATSHIRT-S-WHITE,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=S;Color=Heather Gray,MZ-SWEATSHIRT-S-HEATHERG,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=S;Color=Navy,MZ-SWEATSHIRT-S-NAVY,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=S;Color=Forest Green,MZ-SWEATSHIRT-S-FORESTGR,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=S;Color=Sand,MZ-SWEATSHIRT-S-SAND,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=M;Color=Black,MZ-SWEATSHIRT-M-BLACK,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=M;Color=White,MZ-SWEATSHIRT-M-WHITE,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=M;Color=Heather Gray,MZ-SWEATSHIRT-M-HEATHERG,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=M;Color=Navy,MZ-SWEATSHIRT-M-NAVY,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=M;Color=Forest Green,MZ-SWEATSHIRT-M-FORESTGR,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=M;Color=Sand,MZ-SWEATSHIRT-M-SAND,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=L;Color=Black,MZ-SWEATSHIRT-L-BLACK,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=L;Color=White,MZ-SWEATSHIRT-L-WHITE,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=L;Color=Heather Gray,MZ-SWEATSHIRT-L-HEATHERG,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=L;Color=Navy,MZ-SWEATSHIRT-L-NAVY,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=L;Color=Forest Green,MZ-SWEATSHIRT-L-FORESTGR,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=L;Color=Sand,MZ-SWEATSHIRT-L-SAND,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=XL;Color=Black,MZ-SWEATSHIRT-XL-BLACK,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=XL;Color=White,MZ-SWEATSHIRT-XL-WHITE,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=XL;Color=Heather Gray,MZ-SWEATSHIRT-XL-HEATHERG,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=XL;Color=Navy,MZ-SWEATSHIRT-XL-NAVY,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=XL;Color=Forest Green,MZ-SWEATSHIRT-XL-FORESTGR,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=XL;Color=Sand,MZ-SWEATSHIRT-XL-SAND,14.20,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=2XL;Color=Black,MZ-SWEATSHIRT-2XL-BLACK,15.55,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=2XL;Color=White,MZ-SWEATSHIRT-2XL-WHITE,15.55,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=2XL;Color=Heather Gray,MZ-SWEATSHIRT-2XL-HEATHERG,15.55,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=2XL;Color=Navy,MZ-SWEATSHIRT-2XL-NAVY,15.55,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=2XL;Color=Forest Green,MZ-SWEATSHIRT-2XL-FORESTGR,15.55,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=2XL;Color=Sand,MZ-SWEATSHIRT-2XL-SAND,15.55,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=3XL;Color=Black,MZ-SWEATSHIRT-3XL-BLACK,16.45,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=3XL;Color=White,MZ-SWEATSHIRT-3XL-WHITE,16.45,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=3XL;Color=Heather Gray,MZ-SWEATSHIRT-3XL-HEATHERG,16.45,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=3XL;Color=Navy,MZ-SWEATSHIRT-3XL-NAVY,16.45,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=3XL;Color=Forest Green,MZ-SWEATSHIRT-3XL-FORESTGR,16.45,USD,3,5,VN,US|CA|GB|AU,2,true,true
-sweatshirt,Size=3XL;Color=Sand,MZ-SWEATSHIRT-3XL-SAND,16.45,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=S;Color=Black,MZ-TSHIRT-S-BLACK,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=S;Color=White,MZ-TSHIRT-S-WHITE,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=S;Color=Heather Gray,MZ-TSHIRT-S-HEATHERG,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=S;Color=Navy,MZ-TSHIRT-S-NAVY,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=S;Color=Forest Green,MZ-TSHIRT-S-FORESTGR,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=S;Color=Sand,MZ-TSHIRT-S-SAND,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=M;Color=Black,MZ-TSHIRT-M-BLACK,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=M;Color=White,MZ-TSHIRT-M-WHITE,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=M;Color=Heather Gray,MZ-TSHIRT-M-HEATHERG,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=M;Color=Navy,MZ-TSHIRT-M-NAVY,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=M;Color=Forest Green,MZ-TSHIRT-M-FORESTGR,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=M;Color=Sand,MZ-TSHIRT-M-SAND,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=L;Color=Black,MZ-TSHIRT-L-BLACK,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=L;Color=White,MZ-TSHIRT-L-WHITE,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=L;Color=Heather Gray,MZ-TSHIRT-L-HEATHERG,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=L;Color=Navy,MZ-TSHIRT-L-NAVY,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=L;Color=Forest Green,MZ-TSHIRT-L-FORESTGR,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=L;Color=Sand,MZ-TSHIRT-L-SAND,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=XL;Color=Black,MZ-TSHIRT-XL-BLACK,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=XL;Color=White,MZ-TSHIRT-XL-WHITE,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=XL;Color=Heather Gray,MZ-TSHIRT-XL-HEATHERG,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=XL;Color=Navy,MZ-TSHIRT-XL-NAVY,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=XL;Color=Forest Green,MZ-TSHIRT-XL-FORESTGR,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=XL;Color=Sand,MZ-TSHIRT-XL-SAND,8.50,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=2XL;Color=Black,MZ-TSHIRT-2XL-BLACK,9.40,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=2XL;Color=White,MZ-TSHIRT-2XL-WHITE,9.40,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=2XL;Color=Heather Gray,MZ-TSHIRT-2XL-HEATHERG,9.40,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=2XL;Color=Navy,MZ-TSHIRT-2XL-NAVY,9.40,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=2XL;Color=Forest Green,MZ-TSHIRT-2XL-FORESTGR,9.40,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=2XL;Color=Sand,MZ-TSHIRT-2XL-SAND,9.40,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=3XL;Color=Black,MZ-TSHIRT-3XL-BLACK,10.30,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=3XL;Color=White,MZ-TSHIRT-3XL-WHITE,10.30,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=3XL;Color=Heather Gray,MZ-TSHIRT-3XL-HEATHERG,10.30,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=3XL;Color=Navy,MZ-TSHIRT-3XL-NAVY,10.30,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=3XL;Color=Forest Green,MZ-TSHIRT-3XL-FORESTGR,10.30,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tshirt,Size=3XL;Color=Sand,MZ-TSHIRT-3XL-SAND,10.30,USD,3,5,VN,US|CA|GB|AU,2,true,true
-tumbler,Size=20 oz,MZ-TUMBLER-20OZ,9.40,USD,3,5,VN,US|CA|GB|AU,1,true,true
+sweatshirt,Size=S;Color=Black,1800US000BLKAA01,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=S;Color=White,1800US000WHIAA01,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=S;Color=Heather Gray,1800US000SGRAA01,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=S;Color=Navy,1800US000NAVAA01,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=S;Color=Forest Green,1800US000FRGAA01,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=S;Color=Sand,1800US000SANAA01,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=M;Color=Black,1800US000BLKAA02,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=M;Color=White,1800US000WHIAA02,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=M;Color=Heather Gray,1800US000SGRAA02,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=M;Color=Navy,1800US000NAVAA02,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=M;Color=Forest Green,1800US000FRGAA02,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=M;Color=Sand,1800US000SANAA02,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=L;Color=Black,1800US000BLKAA03,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=L;Color=White,1800US000WHIAA03,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=L;Color=Heather Gray,1800US000SGRAA03,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=L;Color=Navy,1800US000NAVAA03,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=L;Color=Forest Green,1800US000FRGAA03,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=L;Color=Sand,1800US000SANAA03,11.90,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=XL;Color=Black,1800US000BLKAA04,11.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=XL;Color=White,1800US000WHIAA04,11.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=XL;Color=Heather Gray,1800US000SGRAA04,11.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=XL;Color=Navy,1800US000NAVAA04,11.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=XL;Color=Forest Green,1800US000FRGAA04,11.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=XL;Color=Sand,1800US000SANAA04,11.95,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=2XL;Color=Black,1800US000BLKAA05,13.99,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=2XL;Color=White,1800US000WHIAA05,13.99,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=2XL;Color=Heather Gray,1800US000SGRAA05,13.99,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=2XL;Color=Navy,1800US000NAVAA05,13.99,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=2XL;Color=Forest Green,1800US000FRGAA05,13.99,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=2XL;Color=Sand,1800US000SANAA05,13.99,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=3XL;Color=Black,1800US000BLKAA06,15.30,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=3XL;Color=White,1800US000WHIAA06,15.30,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=3XL;Color=Heather Gray,1800US000SGRAA06,15.30,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=3XL;Color=Navy,1800US000NAVAA06,15.30,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=3XL;Color=Forest Green,1800US000FRGAA06,15.30,USD,1,3,US,US|CA|GB|AU,1,true,false
+sweatshirt,Size=3XL;Color=Sand,1800US000SANAA06,15.30,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=S;Color=Black,5000US000BLKAA01,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=S;Color=White,5000US000WHIAA01,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=S;Color=Heather Gray,5000US000SGRAA01,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=S;Color=Navy,5000US000NAVAA01,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=S;Color=Forest Green,5000US000FRGAA01,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=S;Color=Sand,5000US000SANAA01,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=M;Color=Black,5000US000BLKAA02,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=M;Color=White,5000US000WHIAA02,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=M;Color=Heather Gray,5000US000SGRAA02,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=M;Color=Navy,5000US000NAVAA02,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=M;Color=Forest Green,5000US000FRGAA02,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=M;Color=Sand,5000US000SANAA02,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=L;Color=Black,5000US000BLKAA03,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=L;Color=White,5000US000WHIAA03,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=L;Color=Heather Gray,5000US000SGRAA03,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=L;Color=Navy,5000US000NAVAA03,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=L;Color=Forest Green,5000US000FRGAA03,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=L;Color=Sand,5000US000SANAA03,5.25,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=XL;Color=Black,5000US000BLKAA04,5.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=XL;Color=White,5000US000WHIAA04,5.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=XL;Color=Heather Gray,5000US000SGRAA04,5.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=XL;Color=Navy,5000US000NAVAA04,5.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=XL;Color=Forest Green,5000US000FRGAA04,5.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=XL;Color=Sand,5000US000SANAA04,5.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=2XL;Color=Black,5000US000BLKAA05,7.00,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=2XL;Color=White,5000US000WHIAA05,7.00,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=2XL;Color=Heather Gray,5000US000SGRAA05,7.00,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=2XL;Color=Navy,5000US000NAVAA05,7.00,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=2XL;Color=Forest Green,5000US000FRGAA05,7.00,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=2XL;Color=Sand,5000US000SANAA05,7.00,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=3XL;Color=Black,5000US000BLKAA06,8.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=3XL;Color=White,5000US000WHIAA06,8.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=3XL;Color=Heather Gray,5000US000SGRAA06,8.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=3XL;Color=Navy,5000US000NAVAA06,8.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=3XL;Color=Forest Green,5000US000FRGAA06,8.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tshirt,Size=3XL;Color=Sand,5000US000SANAA06,8.50,USD,1,3,US,US|CA|GB|AU,1,true,false
+tumbler,Size=20 oz,TUMBLUS000WHIHA06,10.99,USD,1,3,US,US,1,true,false
 tumbler,Size=30 oz,MZ-TUMBLER-30OZ,11.20,USD,3,5,VN,US|CA|GB|AU,1,true,true

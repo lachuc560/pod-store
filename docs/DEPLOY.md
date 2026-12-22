@@ -277,7 +277,7 @@ Run `node scripts/generate-launch-checklist.mjs --write` whenever placeholder da
 - [ ] **Real payment provider transaction with webhook replay and refund (needs the owner):** Execute one real Stripe and/or PayPal transaction covering authorization/capture, order creation, duplicate completion, webhook replay, and refund.
 - [ ] **Real supplier order (needs the owner):** Place and verify one live or manual supplier order (with verified SKU rate cards and print asset delivery) before opening to public traffic.
 
-Summary of open launch blockers detected automatically: **60 JSON placeholder item(s)**, **266 placeholder supplier cost row(s)**, **9 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
+Summary of open launch blockers detected automatically: **60 JSON placeholder item(s)**, **140 placeholder supplier cost row(s)**, **9 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
 
 ### 1. Placeholder JSON data (`"placeholder": true`)
 
@@ -348,7 +348,7 @@ Summary of open launch blockers detected automatically: **60 JSON placeholder it
 
 ### 2. Placeholder supplier rate cards (`placeholder=true` CSV rows)
 
-- [ ] `data/suppliers/sources/merchize.csv`: 133 of 133 active rows still marked `placeholder=true`. Replace with verified supplier SKUs, costs, production days, and ship-from countries.
+- [ ] `data/suppliers/sources/merchize.csv`: 7 of 139 active rows still marked `placeholder=true`. Replace with verified supplier SKUs, costs, production days, and ship-from countries.
 - [ ] `data/suppliers/sources/sample-us.csv`: 133 of 133 active rows still marked `placeholder=true`. Replace with verified supplier SKUs, costs, production days, and ship-from countries.
 
 ### 3. Draft store pages (`DRAFT:`)

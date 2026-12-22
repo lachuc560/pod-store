@@ -284,19 +284,19 @@ describe("catalog validator", () => {
 
   it("T02-4: allows same supplier/variant from different ship_from countries and rejects duplicate 4-tuple", () => {
     withTempDataCopy((dir) => {
-      // merchize ships from VN and US; adding a US row for mug 11 oz must be valid!
+      // merchize ships from VN and US; adding a VN row alongside the US row for mug 11 oz must be valid!
       const p = join(dir, "suppliers/sources/merchize.csv")
       const base = readFileSync(p, "utf8")
-      writeFileSync(p, base + "mug,Size=11 oz,MZ-MUG-11-US,7.20,USD,2,4,US,US|CA,1,true,true\n")
+      writeFileSync(p, base + "mug,Size=11 oz,MZ-MUG-11-VN,7.20,USD,2,4,VN,US|CA,2,true,true\n")
       const okRes = validateCatalog(dir)
       assert.equal(okRes.ok, true, `Unexpected errors:\n${okRes.errors.join("\n")}`)
 
-      // Adding a SECOND US row for mug 11 oz must fail!
+      // Adding a SECOND VN row for mug 11 oz must fail!
       writeFileSync(
         p,
         base +
-          "mug,Size=11 oz,MZ-MUG-11-US,7.20,USD,2,4,US,US|CA,1,true,true\n" +
-          "mug,Size=11 oz,MZ-MUG-11-US2,7.50,USD,2,4,US,US|CA,2,true,true\n"
+          "mug,Size=11 oz,MZ-MUG-11-VN,7.20,USD,2,4,VN,US|CA,2,true,true\n" +
+          "mug,Size=11 oz,MZ-MUG-11-VN2,7.50,USD,2,4,VN,US|CA,3,true,true\n"
       )
       const dupRes = validateCatalog(dir)
       assert.equal(dupRes.ok, false)
@@ -357,12 +357,14 @@ describe("catalog validator", () => {
 
     // Different currency -> skip with warning
     withTempDataCopy((dir) => {
-      const p = join(dir, "suppliers/sources/sample-us.csv")
-      const updated = readFileSync(p, "utf8").replace(
-        /^ornament,Size=3 in,([^,]+),([^,]+),USD,/m,
-        "ornament,Size=3 in,$1,$2,EUR,"
-      )
-      writeFileSync(p, updated)
+      for (const f of ["sample-us.csv", "merchize.csv"]) {
+        const p = join(dir, "suppliers/sources", f)
+        const updated = readFileSync(p, "utf8").replace(
+          /^ornament,Size=3 in,([^,]+),([^,]+),USD,/m,
+          "ornament,Size=3 in,$1,$2,EUR,"
+        )
+        writeFileSync(p, updated)
+      }
       const res = validateCatalog(dir)
       assert.equal(res.ok, true, `Unexpected errors:\n${res.errors.join("\n")}`)
       assert.ok(res.warnings.some((w) => w.includes("differs from source currency (EUR)")))
@@ -601,7 +603,7 @@ describe("catalog validator", () => {
     withTempDataCopy((dir) => {
       const pricingPath = join(dir, "pricing.json")
       const pricing = JSON.parse(readFileSync(pricingPath, "utf8"))
-      pricing.quantityBreaks.ornament.tiers.push({ minQty: 10, percentOff: 60 })
+      pricing.quantityBreaks.ornament.tiers.push({ minQty: 10, percentOff: 75 })
       writeFileSync(pricingPath, JSON.stringify(pricing, null, 2))
       const res = validateCatalog(dir)
       assert.equal(res.ok, false)

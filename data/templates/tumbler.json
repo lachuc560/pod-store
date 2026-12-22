@@ -4,7 +4,19 @@
   "name": "Insulated Skinny Tumbler",
   "product_type": "tumbler",
   "category_path": "Personalized gifts/Tumblers",
-  "print_area": { "x": 20, "y": 15, "w": 60, "h": 70, "width_in": 9.3, "height_in": 8.2, "dpi": 300 },
+  "print_area": {
+    "x": 20,
+    "y": 15,
+    "w": 60,
+    "h": 70,
+    "width_in": 9.3,
+    "height_in": 8.2,
+    "dpi": 300,
+    "sizes": {
+      "20 oz": { "width_in": 9.3, "height_in": 8.2 },
+      "30 oz": { "width_in": 9.8, "height_in": 9.2 }
+    }
+  },
   "option_axes": [
     { "name": "Size", "values": ["20 oz", "30 oz"] }
   ],

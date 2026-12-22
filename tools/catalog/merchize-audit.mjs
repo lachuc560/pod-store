@@ -66,6 +66,7 @@ export function auditMerchizeReadiness(rootDir = ROOT_DEFAULT) {
   for (const file of templateFiles) {
     const tpl = JSON.parse(readFileSync(join(templatesDir, file), "utf8"))
     const variants = expandTemplateVariants(tpl.option_axes || [])
+  const hasSizeAxis = Array.isArray(tpl.option_axes) && tpl.option_axes.some((a) => a?.name === "Size")
     const hasPerSize = Boolean(
       tpl.print_area &&
         typeof tpl.print_area === "object" &&
@@ -76,7 +77,7 @@ export function auditMerchizeReadiness(rootDir = ROOT_DEFAULT) {
     const placeholderForTpl = rowsForTpl.filter(
       (r) => String(r.placeholder || "").toLowerCase() === "true"
     ).length
-    if (!hasPerSize) {
+    if (hasSizeAxis && !hasPerSize) {
       templatesMissingPerSizePrintArea.push(tpl.handle)
     }
     templates.push({

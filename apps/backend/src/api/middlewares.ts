@@ -636,5 +636,11 @@ export default defineMiddlewares({
       bodyParser: false,
       middlewares: [captureRawWebhookBody],
     },
+    {
+      matcher: "/webhooks/merchize",
+      method: "POST",
+      bodyParser: false,
+      middlewares: [captureRawWebhookBody],
+    },
   ],
 })

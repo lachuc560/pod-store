@@ -4,7 +4,19 @@
   "name": "Ceramic Coffee Mug",
   "product_type": "mug",
   "category_path": "Personalized gifts/Mugs",
-  "print_area": { "x": 15, "y": 18, "w": 70, "h": 64, "width_in": 8.5, "height_in": 3.5, "dpi": 300 },
+  "print_area": {
+    "x": 15,
+    "y": 18,
+    "w": 70,
+    "h": 64,
+    "width_in": 8.5,
+    "height_in": 3.5,
+    "dpi": 300,
+    "sizes": {
+      "11 oz": { "width_in": 8.5, "height_in": 3.5 },
+      "15 oz": { "width_in": 9, "height_in": 4 }
+    }
+  },
   "option_axes": [
     { "name": "Size", "values": ["11 oz", "15 oz"] }
   ],
