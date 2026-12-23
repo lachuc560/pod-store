@@ -87,10 +87,42 @@ export const SUPPLIER_UNREACHABLE_THRESHOLD = 3 // 3 consecutive failures (Item 
 export const DEFAULT_HIGH_VALUE_ORDER_REVIEW_USD = 250
 
 const HIGH_VALUE_REVIEW_PREFIX = "High-value order ("
+const PAYMENT_ALERT_REASON_RE = /^\[(dispute|refund|payment_canceled)\]\s+/
+
+export function isPaymentAlertReason(reason: unknown): boolean {
+  return typeof reason === "string" && PAYMENT_ALERT_REASON_RE.test(reason.trim())
+}
+
+export function extractUnapprovedPaymentAlertReasons(
+  state:
+    | {
+        attention_reason?: string | null
+        manual_review_reasons?: unknown
+        review_approved_by?: string | null
+        review_approved_at?: Date | string | null
+      }
+    | null
+    | undefined
+): string[] {
+  if (!state || (state.review_approved_by && state.review_approved_at)) return []
+  const found: string[] = []
+  if (isPaymentAlertReason(state.attention_reason)) {
+    found.push(String(state.attention_reason).trim())
+  }
+  if (Array.isArray(state.manual_review_reasons)) {
+    for (const r of state.manual_review_reasons) {
+      if (isPaymentAlertReason(r)) {
+        const s = String(r).trim()
+        if (!found.includes(s)) found.push(s)
+      }
+    }
+  }
+  return found
+}
 
 /**
- * True while the order total itself still needs approval. Every other review reason belongs to a
- * line and is settled by approving that line.
+ * True while the order total itself or an unapproved payment alert still needs approval.
+ * Every other review reason belongs to a line and is settled by approving that line.
  */
 function hasUnapprovedOrderLevelReview(state: {
   manual_review_reasons?: unknown
@@ -100,7 +132,9 @@ function hasUnapprovedOrderLevelReview(state: {
   if (state.review_approved_by && state.review_approved_at) return false
   return (
     Array.isArray(state.manual_review_reasons) &&
-    state.manual_review_reasons.some((r) => String(r).startsWith(HIGH_VALUE_REVIEW_PREFIX))
+    state.manual_review_reasons.some(
+      (r) => String(r).startsWith(HIGH_VALUE_REVIEW_PREFIX) || isPaymentAlertReason(r)
+    )
   )
 }
 
@@ -1953,6 +1987,12 @@ export async function runOrderFulfilment(
   let heldCount = 0
   let failedCount = 0
 
+  const preCreateStates = await fulfilService.listFulfilOrderStates({ order_id: order.id }, { take: 1 })
+  const preCreateAlertReasons = extractUnapprovedPaymentAlertReasons(preCreateStates[0] || orderState)
+  for (const reason of preCreateAlertReasons) {
+    if (!orderReviewReasons.includes(reason)) orderReviewReasons.push(reason)
+  }
+
   for (const unit of workUnits) {
     const { supplierCode, shipFromCountry, groupLines } = unit
     const supplierRow = supplierByCode.get(supplierCode)
@@ -1962,10 +2002,12 @@ export async function runOrderFulfilment(
       continue
     }
 
-    // F10: A group needs review hold if ANY line in it is not approved for its current print file
-    // or if the order itself exceeds the high-value manual review threshold.
+    // F10: A group needs review hold if ANY line in it is not approved for its current print file,
+    // if the order exceeds the high-value threshold, or if a payment alert arrived concurrently.
     const needsReviewHold =
-      needsHighValueHold || groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
+      needsHighValueHold ||
+      preCreateAlertReasons.length > 0 ||
+      groupLines.some((l) => !isLineReviewApprovedForCurrentPrint(l))
 
     let reqRow = unit.existingReq
 
@@ -2151,18 +2193,58 @@ export async function runOrderFulfilment(
     fulfilService.listFulfilOrderStates({ order_id: order.id }, { take: 1 }),
   ])
   const latestState = latestStates[0] || orderState
+  const latestAlertReasons = extractUnapprovedPaymentAlertReasons(latestState)
+  for (const reason of latestAlertReasons) {
+    if (!orderReviewReasons.includes(reason)) orderReviewReasons.push(reason)
+  }
+  if (latestAlertReasons.length > 0) {
+    for (const req of finalRequests) {
+      const reqStatus = req.status as FulfilRequestStatus
+      if (reqStatus === "pending" || reqStatus === "scheduled") {
+        try {
+          await transitionRequestStatus(
+            fulfilService,
+            {
+              id: req.id,
+              order_id: order.id,
+              status: reqStatus,
+              claim_token: req.claim_token ?? null,
+              supplier_reference: req.supplier_reference ?? null,
+              generation: req.generation ?? 1,
+            },
+            "held_for_review",
+            { error_message: latestAlertReasons[0].slice(0, 400) },
+            { actor: "system", reason: latestAlertReasons[0] },
+            { pg, now: new Date(nowMs) }
+          )
+          req.status = "held_for_review"
+          if (reqStatus === "scheduled" && scheduledCount > 0) scheduledCount -= 1
+          heldCount += 1
+        } catch (err) {
+          if (!(err instanceof StaleStateTransitionError)) throw err
+        }
+      }
+    }
+  }
+
   const derived = deriveOrderStatus(
     finalLines,
     finalRequests,
     latestState.status,
     blockingReasons.length > 0
   )
+  const hasActivePaymentAlert = latestAlertReasons.length > 0 && latestState.status !== "cancelled"
+  const finalStatus: FulfilOrderStatus = hasActivePaymentAlert ? "needs_attention" : derived.status
+  const finalAttentionReason = hasActivePaymentAlert
+    ? latestAlertReasons[0]
+    : blockingReasons.length > 0
+      ? blockingReasons.join("; ")
+      : derived.attentionReason
 
   await fulfilService.updateFulfilOrderStates({
     id: latestState.id,
-    status: derived.status,
-    attention_reason:
-      blockingReasons.length > 0 ? blockingReasons.join("; ") : derived.attentionReason,
+    status: finalStatus,
+    attention_reason: finalAttentionReason,
     manual_review: orderReviewReasons.length > 0,
     manual_review_reasons: orderReviewReasons as unknown as Record<string, unknown>,
     revenue_minor: totalRevenueMinor,
@@ -2172,26 +2254,25 @@ export async function runOrderFulfilment(
     margin_unavailable_reason: marginCalc.marginUnavailableReason,
     cost_is_estimate: anyPlaceholderCost,
     scheduled_submit_after:
-      derived.status === "scheduled" && inCancellationWindow ? new Date(submitAfterMs) : null,
+      finalStatus === "scheduled" && inCancellationWindow ? new Date(submitAfterMs) : null,
   })
 
-  if (derived.status !== latestState.status) {
+  if (finalStatus !== latestState.status) {
     await recordAuditLog(fulfilService, {
       orderId: order.id,
       action: "state_change",
       actor,
       fromState: latestState.status,
-      toState: derived.status,
-      reason: derived.attentionReason || "Order status recomputed",
+      toState: finalStatus,
+      reason: finalAttentionReason || "Order status recomputed",
     })
   }
 
   return {
     orderId: order.id,
     orderNumber,
-    status: derived.status,
-    attentionReason:
-      blockingReasons.length > 0 ? blockingReasons.join("; ") : derived.attentionReason,
+    status: finalStatus,
+    attentionReason: finalAttentionReason,
     requestCount: finalRequests.filter((r) => r.status !== "cancelled").length,
     submittedCount,
     exportedCount,
@@ -5226,22 +5307,28 @@ export async function recomputeFulfilOrderStatus(
   ])
   const state = states[0]
   if (!state) return "new"
+  const activeAlertReasons = extractUnapprovedPaymentAlertReasons(state)
   const derived = deriveOrderStatus(lines, requests, state.status, false)
+  const hasActiveAlert = activeAlertReasons.length > 0 && state.status !== "cancelled"
+  const nextStatus: FulfilOrderStatus = hasActiveAlert ? "needs_attention" : derived.status
+  const nextReason = hasActiveAlert
+    ? state.attention_reason || activeAlertReasons[0]
+    : derived.attentionReason
   await fulfilService.updateFulfilOrderStates({
     id: state.id,
-    status: derived.status,
-    attention_reason: derived.attentionReason,
+    status: nextStatus,
+    attention_reason: nextReason,
     last_synced_at: new Date(),
   })
-  if (derived.status !== state.status) {
+  if (nextStatus !== state.status) {
     await recordAuditLog(fulfilService, {
       orderId,
       action: "state_change",
       actor,
       fromState: state.status,
-      toState: derived.status,
-      reason: derived.attentionReason || "Order status recomputed",
+      toState: nextStatus,
+      reason: nextReason || "Order status recomputed",
     })
   }
-  return derived.status
+  return nextStatus
 }

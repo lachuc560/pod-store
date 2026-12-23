@@ -175,9 +175,19 @@ export async function recordPaymentAlert(
     const currentStatus = (state.status || "new") as FulfilOrderStatus
     const attentionReason = `[${params.kind}] ${params.reason}`.slice(0, 400)
     const canFlag = ALLOWED_ORDER_TRANSITIONS[currentStatus]?.has("needs_attention") ?? false
+    const existingReasons = Array.isArray(state.manual_review_reasons)
+      ? state.manual_review_reasons.map((r) => String(r))
+      : []
+    if (!existingReasons.includes(attentionReason)) {
+      existingReasons.push(attentionReason)
+    }
     await fulfilService.updateFulfilOrderStates({
       id: state.id,
       attention_reason: attentionReason,
+      manual_review: true,
+      manual_review_reasons: existingReasons as unknown as Record<string, unknown>,
+      review_approved_by: null,
+      review_approved_at: null,
       ...(canFlag ? { status: "needs_attention" } : {}),
     })
     flagged = true
