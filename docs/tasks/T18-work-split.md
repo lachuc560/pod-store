@@ -226,3 +226,27 @@ Sau khi Claude xử lý xong các mục **Required** trên và cập nhật tr�
 | `Đợt 3` (`logs/owner/*`) | Xong (chỉ lưu local) | `logs/owner/quyet-dinh.md`, `hoi-merchize.md`, `giao-designer.md` | Chủ dự án điền Duyệt/Sửa & gửi Merchize |
 | `2.2`, `2.3` | Làm dở (đã hạ tick) | `docs/EXECUTION-PLAN.md` | `2.2` chờ Merchize (`7.4`: `ACORUS`, `TM40US`); `2.3` chờ 37 file in (`2.7`) |
 | `0.3` (Nightly Gate) | Đang chờ trên commit cuối | Nightly Gate #8 đạt trên `7701804`; chờ chạy lại trên commit mới | Chủ dự án bấm **Run workflow** Nightly Gate |
+
+---
+
+## Đợt 2 (Docker / Sandbox Webhooks thật / Backup-Restore) — 2026-12-23
+
+- **`scripts/test-backup-restore.sh`:** Chạy trên Git Bash (bỏ `MSYS_NO_PATHCONV=1` để Windows Docker Desktop nhận path) -> **PASS** (`BACKUP_RESTORE_TEST: PASS (products=69, daily=14, weekly=8)`).
+- **Backend Docker integration specs (`10/10` files, `88/88` tests PASS):** `check-problems-alert`, `customer-erasure`, `marketing-consent`, `t14-rereview-db-redis`, `t16-checkout-recovery`, `t17-recovery-hardening`, `t12-security-fixes`, `t15-review-invite-outbox`, `dashboard`, `replies`.
+- **Stripe Sandbox webhook thật (`1.4`, `1.6`, `7.10` qua `stripe listen`):** **5/5 PASS** (`logs/stripe-sandbox-webhooks/test-results.json`):
+  - `#106` (`order_01MAGVWQKQ83C8G1KEJH5S3S4G`): captured, `scheduled`.
+  - Replay trùng `stripe:evt_3Upjid95QF7MNRsg1kR8GEsu`: `webhook_rows=1`, `capture_rows=1` (không sinh đơn/thu tiền lần hai).
+  - Hoàn tiền `$5.00` từ Admin (`7.10`): `order_state_after="scheduled|"`, `fulfil_status_after="scheduled"` (không bị giữ).
+  - Hoàn tiền `$3.00` từ ngoài Admin: `needs_attention|[refund] Stripe charge.refunded: charge.refunded`, `held_for_review`.
+  - Dispute thật `pm_card_createDispute` (`#107`): phát hiện và sửa race condition trong `apps/backend/src/modules/fulfil/workflow.ts` + `apps/backend/src/lib/payment-alerts.ts` (`payment-alert-race.spec.ts`); kết quả: `needs_attention|[dispute] Stripe charge.dispute.created: fraudulent`, `held_for_review`, resend `dispute_event_rows_after_resend=1`.
+- **PayPal Sandbox webhook thật (`1.4`, `1.6`, `7.10` qua `cloudflared` chỉ mở duy nhất `POST /webhooks/paypal`, đã tắt và xoá webhook ngay sau khi thử):**
+  - Khoá route: `/admin`, `/app`, `/health`, `/`, `/webhooks/stripe`, `/store/pod/health` đều trả `404`; `POST /webhooks/paypal` không chữ ký trả `400`.
+  - `#33` (`order_01MAEAWAZMXV17S2RNQAG4AJXZ`): hoàn `$5.00` từ Admin (`7.10`) bị chặn tạo alert (`attention_reason_after="print_art_missing"`); hoàn `$3.00` từ ngoài Admin tạo alert `[refund] PayPal PAYMENT.CAPTURE.REFUNDED: PAYMENT.CAPTURE.REFUNDED`; `simulate-event` `CUSTOMER.DISPUTE.CREATED` giao nhận `200`. (PayPal `/resend` trả `404` ngay sau khi giao nên idempotency PayPal kiểm qua `webhooks.spec.ts` / `p0-security-and-webhooks.spec.ts`.)
+- **Bảng trạng thái sau Đợt 2:**
+
+| Mã việc | Trạng thái | Bằng chứng | Còn chờ ai |
+| :--- | :--- | :--- | :--- |
+| `1.4`, `1.6`, `7.10` (Stripe & PayPal webhook) | Xong (Sandbox) | `logs/stripe-sandbox-webhooks/test-results.json`, `logs/paypal-sandbox-webhooks/live-webhook-test-results.json`, `payment-alert-race.spec.ts` | Không (chờ khoá live khi lên production) |
+| `4.6` (`test-backup-restore.sh`) | Xong | `BACKUP_RESTORE_TEST: PASS (products=69, daily=14, weekly=8)` | Không |
+| `1.3` (PayPal Sandbox browser `PENDING`) | Làm dở | Chưa thử được kịch bản `PENDING` trên trình duyệt do Chrome DevTools `403` | Chủ dự án thử trực tiếp trên trình duyệt hoặc mở Chrome debug port |
+| `0.3` (Nightly Gate) | Đang chờ trên commit cuối | Nightly Gate #10 đạt trên `16d63ce`; chờ chạy lại trên commit mới nhất | Chủ dự án bấm **Run workflow** Nightly Gate |
