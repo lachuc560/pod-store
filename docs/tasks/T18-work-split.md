@@ -207,3 +207,22 @@ Sau khi Claude xử lý xong các mục **Required** trên và cập nhật tr�
    - `pnpm --filter @pod-store/personalizer test`: 4/4 files, 24/24 tests PASS.
    - `pnpm --filter backend exec vitest run src/lib/__tests__/payment-config.spec.ts "src/api/store/pod/products/[handle]/__tests__/route.spec.ts" src/lib/__tests__/payments-flow.spec.ts src/lib/__tests__/p0-security-and-webhooks.spec.ts`: 4/4 files, 32/32 tests PASS.
    - `pnpm --filter backend test`: 52/67 files (365 tests) PASS; 15 files trượt chỉ do môi trường Windows/Docker Desktop đang tắt trên máy local (10 file `ECONNREFUSED 127.0.0.1:55433`/`56379`: `check-problems-alert`, `customer-erasure`, `marketing-consent`, `t14-rereview-db-redis`, `t16-checkout-recovery`, `t17-recovery-hardening`, `t12-security-fixes`, `t15-review-invite-outbox`, `dashboard`, `replies`; và 5 file Windows-only: `t14-startup-demo-check`, `customer-emails` thiếu `openssl`, `print-pixel-diff` thiếu Chromium, `print-placement` & `t06-fixes` Item 22 lỗi symlink `EPERM`). Toàn bộ sẽ chạy trên Ubuntu CI và Nightly Gate.
+
+## Tổng kết Đợt 1–4 (23/12/2026)
+
+- **Đợt 1 (Code):** `1.7`/`1.8` đã xong ở commit `913e293` (CI #51260377657 xanh). Mục `2.4` đã mở và đọc 18 file `.psd` trong 15 thư mục Google Drive của Merchize: cập nhật [blanket.json](../../data/templates/blanket.json) theo 3 file `LFBKUS` (`33x43 @ 150`, `53x63 @ 150`, `63x83 @ 120`), chạy lại `catalog:print-guide` (50 dòng), dựng 3 PNG mẫu trong `logs/fulfil/print/` (`4950x6450`, `7950x9450`, `7560x9960`); giữ nguyên 13 mẫu còn lại không đoán và gom toàn bộ câu hỏi vào `logs/owner/hoi-merchize.md`.
+- **Đợt 2 (Sandbox & Linux/WSL):** Mục `1.5` đơn `#19` đã đối chiếu khớp từng cent (`$54.08` = `$5.00 + $49.08`). Các mục `1.3` (`PENDING`), `1.4`/`1.6` (Stripe CLI + tunnel `/webhooks/paypal`), và `test-backup-restore.sh` (Linux/WSL) chưa chạy được trên máy vì Docker Desktop đang tắt, chưa cài Stripe CLI / tunnel / Ubuntu WSL, Chrome remote debugging trả `403`, và cần chủ dự án cho phép mở đường hầm `/webhooks/paypal` + đăng nhập PayPal Sandbox. (`test-payments.sh` chạy trong Nightly Gate trên Ubuntu).
+- **Đợt 3 (Tài liệu chờ chủ dự án trong `logs/owner/`, git-ignored):** Đã tạo `logs/owner/quyet-dinh.md`, `logs/owner/hoi-merchize.md`, và `logs/owner/giao-designer.md`.
+
+| Mã việc | Trạng thái | Bằng chứng | Còn chờ ai |
+|---|---|---|---|
+| `1.7`, `1.8` (khóa ví) | Làm dở (`1.7` khóa nhãn/nút xong; `1.8` P1) | Commit `913e293`, CI xanh (`51260377657`), test bật/tắt ở backend & storefront | Chủ dự án chốt `payLater` (`G`) ở `quyet-dinh.md`; test thiết bị thật trên Staging HTTPS (`1.8`) |
+| `2.4` | Làm dở | `logs/merchize-onboarding/drive-psd-audit.json`, `drive-template-audit.md`, `data/templates/blanket.json`, `logs/print-guide/files.csv`, 3 PNG mẫu `4950x6450` / `7950x9450` / `7560x9960` | Merchize trả lời `hoi-merchize.md` (13 mẫu còn lại + `LFBKUS` 60x80 DPI + `FLEBVN` + `CMCCUS`) |
+| `1.5` (đối chiếu `#19`) | Xong | Stripe Sandbox API `pi_3UpIDG95QF7MNRsg0vnPLzm2`: `$54.08` = `$5.00 + $49.08`; `#22`: `$54.08`; `#32` PayPal: `$5.00 + $16.14` | Không |
+| `1.3` (PayPal browser) | Làm dở (3/4 kịch bản) | `#32` (`1J578023231680214`), `#33` (`1ET27914D97008251`), hủy (`7XB4853869010810B`) ở `logs/paypal-sandbox-webhooks/` | Chủ dự án bật Docker + Chrome + Payment Review & đăng nhập PayPal Sandbox để thử `PENDING` |
+| `1.4`, `1.6` (webhook thật) | Làm dở (unit/integration xong) | `webhooks.spec.ts` `7/7`, `p0-security-and-webhooks.spec.ts` `7/7` | Chủ dự án cho phép cài Stripe CLI, mở đường hầm `/webhooks/paypal` (hoặc dựng Staging `4.1`) |
+| `test-payments.sh` | Đang chờ chạy trên commit cuối | Chạy trong `.github/workflows/nightly-gate.yml` (`gate.sh`) trên Ubuntu | Bấm **Run workflow** Nightly Gate trên commit cuối |
+| `test-backup-restore.sh` | Đang chờ | Script sẵn tại `scripts/test-backup-restore.sh` | Cài/bật Ubuntu WSL + Docker Desktop hoặc Staging Ubuntu |
+| `Đợt 3` (`logs/owner/*`) | Xong (chỉ lưu local) | `logs/owner/quyet-dinh.md`, `hoi-merchize.md`, `giao-designer.md` | Chủ dự án điền Duyệt/Sửa & gửi Merchize |
+| `2.2`, `2.3` | Làm dở (đã hạ tick) | `docs/EXECUTION-PLAN.md` | `2.2` chờ Merchize (`7.4`: `ACORUS`, `TM40US`); `2.3` chờ 37 file in (`2.7`) |
+| `0.3` (Nightly Gate) | Đang chờ trên commit cuối | Nightly Gate #8 đạt trên `7701804`; chờ chạy lại trên commit mới | Chủ dự án bấm **Run workflow** Nightly Gate |
