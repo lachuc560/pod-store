@@ -286,3 +286,14 @@ Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về
 - **Chưa xong:**
   - `1.3` (PayPal Sandbox trình duyệt kịch bản treo `PENDING`): Chưa mở được Chrome từ agent vì thiếu `DevToolsActivePort`.
   - `3.4`, `3.5`, `3.6`, `3.3`, `7.11`: Giữ nguyên `placeholder: true` / `DRAFT:` cho tên shop, pháp nhân, địa chỉ bưu chính, email hỗ trợ, `timezone`, `cartReminder`, `holidays`, `tax.json` (chưa duyệt).
+
+## Bàn giao cuối ngày 23/12/2026 (lưu để mai làm tiếp)
+
+- **`origin/main` hiện tại:** đang xanh tại commit `46ce743` (CI `51356730486` + Nightly Gate #12 `51362581770`).
+- **Đã làm và lưu ở commit cục bộ (chưa push):**
+  - Gỡ `"placeholder": true` cho `timezone` (`America/Chicago`), `cartReminder`, và 5 ngày lễ `holidays` trong `data/site.json`; giữ nguyên `marketingEmail.postalAddress`, `data/tax.json`, 3 trang `DRAFT:` (`privacy.md`, `terms.md`, `contact.md`), và chưa chốt `7.3` / `7.7` theo quyết định chủ dự án.
+  - Cập nhật `apps/storefront/src/lib/__tests__/site-data.test.ts` và chạy lại `generate-launch-checklist.mjs --write` (`docs/DEPLOY.md` còn 10 mục JSON placeholder).
+- **Dọn dẹp trước khi nghỉ:** đã tắt toàn bộ đường hầm `localhost.run`, proxy hẹp `59999`, dev server `58000`/`59000`, và xoá webhook tạm `0E4174907C253643Y` trên PayPal Sandbox.
+- **Việc làm tiếp ngày mai:**
+  1. Bật lại dev server (`58000`/`59000`) + proxy/tunnel chỉ `/webhooks/paypal`, bật **Payment Review: On** trên tài khoản PayPal Sandbox Business.
+  2. Chạy trọn luồng `1.3` (`PENDING -> COMPLETED` và `PENDING -> DENIED`), cập nhật `EXECUTION-PLAN.md`, rồi push 1 lần lên `origin/main` và chạy lại CI + Nightly Gate.

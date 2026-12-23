@@ -289,19 +289,12 @@ Run `node scripts/generate-launch-checklist.mjs --write` whenever placeholder da
 - [ ] **Real payment provider transaction with webhook replay and refund (needs the owner):** Execute one real Stripe and/or PayPal transaction covering authorization/capture, order creation, duplicate completion, webhook replay, and refund.
 - [ ] **Real supplier order (needs the owner):** Place and verify one live or manual supplier order (with verified SKU rate cards and print asset delivery) before opening to public traffic.
 
-Summary of open launch blockers detected automatically: **17 JSON placeholder item(s)**, **132 placeholder supplier cost row(s)**, **3 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
+Summary of open launch blockers detected automatically: **10 JSON placeholder item(s)**, **132 placeholder supplier cost row(s)**, **3 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
 
 ### 1. Placeholder JSON data (`"placeholder": true`)
 
-- [ ] `data/site.json` (8 item(s)):
-  - `timezone`
+- [ ] `data/site.json` (1 item(s)):
   - `marketingEmail.postalAddress` -- Store legal name and postal address (required by law in marketing email; none is sent in p
-  - `cartReminder` -- Cart reminder timing: one per cart, only to people who ticked marketing email at checkout
-  - `holidays[0]` -- Christmas
-  - `holidays[1]` -- Valentine's Day
-  - `holidays[2]` -- Mother's Day
-  - `holidays[3]` -- Father's Day
-  - `holidays[4]` -- Christmas
 - [ ] `data/tax.json` (9 item(s)):
   - `$` -- Placeholder US sales tax rate table for development and test checkout. Replace with verifi
   - `regions[0].default_rate` -- Estimated US Sales Tax (Placeholder)

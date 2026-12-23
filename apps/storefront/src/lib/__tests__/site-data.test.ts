@@ -24,8 +24,20 @@ describe("site.json contract (T03-1)", () => {
     expect(site.payLater).toBeUndefined()
     expect(site.delivery?.premiumBenefit).toBeNull()
 
-    // Unapproved items still keep placeholder: true
-    expect(site.holidays?.every((h) => h.placeholder === true)).toBe(true)
+    // Owner-approved timezone, cartReminder, and holidays no longer have placeholder
+    const tz = site.timezone
+    if (tz && typeof tz === "object") {
+      expect(tz.placeholder).toBeUndefined()
+    }
+    const rawSite = site as typeof site & {
+      cartReminder?: { placeholder?: boolean }
+      marketingEmail?: { postalAddress?: { placeholder?: boolean } }
+    }
+    expect(rawSite.cartReminder?.placeholder).toBeUndefined()
+    expect(site.holidays?.every((h) => h.placeholder === undefined)).toBe(true)
+
+    // Unapproved postalAddress still keeps placeholder: true
+    expect(rawSite.marketingEmail?.postalAddress?.placeholder).toBe(true)
 
     // Payment marks contain ONLY Visa, Mastercard, American Express, PayPal
     expect(site.paymentMarks.placeholder).toBeUndefined()
