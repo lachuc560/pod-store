@@ -5,11 +5,11 @@
   "product_type": "blanket",
   "category_path": "Personalized gifts/Blankets",
   "print_area": {
-    "x": 8, "y": 8, "w": 84, "h": 84, "width_in": 50, "height_in": 60, "dpi": 150,
+    "x": 8, "y": 8, "w": 84, "h": 84, "width_in": 53, "height_in": 63, "dpi": 150,
     "sizes": {
-      "30 x 40 in": { "width_in": 30, "height_in": 40 },
-      "50 x 60 in": { "width_in": 50, "height_in": 60 },
-      "60 x 80 in": { "width_in": 60, "height_in": 80, "dpi": 120 }
+      "30 x 40 in": { "width_in": 33, "height_in": 43 },
+      "50 x 60 in": { "width_in": 53, "height_in": 63 },
+      "60 x 80 in": { "width_in": 63, "height_in": 83, "dpi": 120 }
     }
   },
   "option_axes": [
