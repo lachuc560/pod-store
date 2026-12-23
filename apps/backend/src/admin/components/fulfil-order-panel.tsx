@@ -2,7 +2,16 @@ import { Alert, Button, StatusBadge, Text, clx, toast, usePrompt } from "@medusa
 import { useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { adminApi, errorText, useAdminData } from "../lib/api"
-import { attentionReason, count, dateTime, fulfilmentStatus, money, moneyMinor } from "../lib/format"
+import {
+  allRequestsShipped,
+  approvalWording,
+  attentionReason,
+  count,
+  dateTime,
+  fulfilmentStatus,
+  money,
+  moneyMinor,
+} from "../lib/format"
 import { CancelOrderDialog, hasMoneyAction, type CommerceInfo } from "./cancel-order-dialog"
 import { Cell, DataTable, ErrorNote, LoadingRows, Panel, Segmented, linkClass } from "./kit"
 
@@ -172,7 +181,8 @@ export function FulfilOrderPanel({
   const base = `/admin/fulfil/orders/${encodeURIComponent(orderId)}`
   const number = order?.order_number && order.order_number !== orderId ? order.order_number : (orderNumber ?? orderId)
   const productionCancelled = order?.status === "cancelled"
-  const shipped = Boolean(order && SHIPPED.has(order.status))
+  const shipped = Boolean(order && (SHIPPED.has(order.status) || allRequestsShipped(order.requests)))
+  const approval = approvalWording(order?.requests ?? [])
   const activeRequests = order?.requests.some((r) => ACTIVE_REQUEST.has(r.status)) ?? false
   const moneyLeft = hasMoneyAction(commerce)
   const canCancel = !shipped && (productionCancelled ? moneyLeft : moneyLeft || activeRequests || !commerce?.order_cancelled)
@@ -201,12 +211,12 @@ export function FulfilOrderPanel({
               onClick={() =>
                 void run("approve", `${base}/approve-review`, { reason: "Approved in admin order view" }, () => ({
                   ok: true,
-                  title: "Approved",
-                  description: "The order goes to the supplier next.",
+                  title: approval.title,
+                  description: approval.description,
                 }))
               }
             >
-              Approve for production
+              {approval.button}
             </Button>
           )}
           {!productionCancelled && !shipped && !commerce?.order_cancelled && (order || (commerce?.captured ?? 0) > 0) && (

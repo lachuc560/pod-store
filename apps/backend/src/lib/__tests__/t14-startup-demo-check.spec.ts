@@ -21,7 +21,8 @@ describe("Item 9 (Finding 04): production server startup runs demo_data_rows che
   it("spawns built production server against DB with demo rows and exits non-zero naming demo_data_rows", async () => {
     const backendDir = resolve(__dirname, "../../..")
     const builtServerDir = resolve(backendDir, ".medusa/server")
-    const medusaBin = resolve(backendDir, "node_modules/.bin/medusa")
+    const isWin = process.platform === "win32"
+    const medusaBin = resolve(backendDir, isWin ? "node_modules/.bin/medusa.cmd" : "node_modules/.bin/medusa")
 
     expect(existsSync(builtServerDir)).toBe(true)
     expect(existsSync(medusaBin)).toBe(true)
@@ -97,11 +98,17 @@ describe("Item 9 (Finding 04): production server startup runs demo_data_rows che
       }
 
       const result = await new Promise<{ code: number | null; output: string }>((resolvePromise) => {
-        const child = spawn(medusaBin, ["start", "-p", String(port)], {
-          cwd: builtServerDir,
-          env,
-          stdio: ["ignore", "pipe", "pipe"],
-        })
+        const child = isWin
+          ? spawn(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", medusaBin, "start", "-p", String(port)], {
+              cwd: builtServerDir,
+              env,
+              stdio: ["ignore", "pipe", "pipe"],
+            })
+          : spawn(medusaBin, ["start", "-p", String(port)], {
+              cwd: builtServerDir,
+              env,
+              stdio: ["ignore", "pipe", "pipe"],
+            })
         let output = ""
         child.stdout.on("data", (d) => {
           output += d.toString("utf8")

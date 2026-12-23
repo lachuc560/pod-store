@@ -20,7 +20,7 @@ import type { QueryGraphLike } from "./pagination"
 import { resolveStoreName, resolveStoreUrl } from "./store-url"
 import { FULFIL_MODULE } from "../modules/fulfil"
 import type FulfilModuleService from "../modules/fulfil/service"
-import { loadCancellationWindowMinutes } from "../modules/fulfil/workflow"
+import { deriveOrderStatus, loadCancellationWindowMinutes } from "../modules/fulfil/workflow"
 import { POD_MODULE } from "../modules/pod"
 import type PodModuleService from "../modules/pod/service"
 
@@ -697,9 +697,20 @@ export async function buildOrderTrackingPayload(
     const fulfilService = container.resolve(FULFIL_MODULE) as FulfilModuleService
     const states = await fulfilService.listFulfilOrderStates({ order_id: order.id }, { take: 1 })
     fulfilState = states[0] || null
-    const reqs = (await fulfilService.listAllRequests({ order_id: order.id }))
+    const allRequests = await fulfilService.listAllRequests({ order_id: order.id })
+    const reqs = allRequests
       .filter((r) => r.status !== "cancelled")
       .sort((a, b) => a.id.localeCompare(b.id))
+
+    // A refund or dispute can hold the order in needs_attention until staff review it. That is
+    // not the customer's concern: show how far the parcels got.
+    if (
+      fulfilState?.status === "needs_attention" &&
+      reqs.some((r) => r.status === "shipped" || r.status === "delivered")
+    ) {
+      const lines = await fulfilService.listAllOrderLines({ order_id: order.id })
+      fulfilState = { ...fulfilState, status: deriveOrderStatus(lines, allRequests).status }
+    }
 
     const rawShipments: Array<Omit<OrderTrackingShipment, "parcel_index" | "total_parcels">> = []
     for (const req of reqs) {

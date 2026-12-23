@@ -87,6 +87,35 @@ const ATTENTION_REASONS: Record<string, string> = {
   manual_review_required: "A line needs your approval before it goes to the supplier.",
 }
 
+const REQUEST_WAITING = new Set(["pending", "scheduled", "held_for_review"])
+const REQUEST_SENT = new Set(["shipped", "delivered"])
+
+/** True once every parcel has left, whatever the order status says (a dispute keeps it on "needs attention"). */
+export function allRequestsShipped(requests: Array<{ status: string }>): boolean {
+  const live = requests.filter((r) => r.status !== "cancelled")
+  return live.length > 0 && live.every((r) => REQUEST_SENT.has(r.status))
+}
+
+/** Approving only sends something to a supplier while a request is still waiting. */
+export function approvalWording(requests: Array<{ status: string }>): {
+  button: string
+  title: string
+  description: string
+} {
+  if (requests.length === 0 || requests.some((r) => REQUEST_WAITING.has(r.status))) {
+    return {
+      button: "Approve for production",
+      title: "Approved",
+      description: "The order goes to the supplier next.",
+    }
+  }
+  return {
+    button: "Mark as reviewed",
+    title: "Marked as reviewed",
+    description: "Nothing new was sent to the supplier.",
+  }
+}
+
 export function attentionReason(reason: string | null | undefined): string | null {
   if (!reason) return null
   return reason

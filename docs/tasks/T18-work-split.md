@@ -250,3 +250,25 @@ Sau khi Claude xử lý xong các mục **Required** trên và cập nhật tr�
 | `4.6` (`test-backup-restore.sh`) | Xong | `BACKUP_RESTORE_TEST: PASS (products=69, daily=14, weekly=8)` | Không |
 | `1.3` (PayPal Sandbox browser `PENDING`) | Làm dở | Chưa thử được kịch bản `PENDING` trên trình duyệt do Chrome DevTools `403` | Chủ dự án thử trực tiếp trên trình duyệt hoặc mở Chrome debug port |
 | `0.3` (Nightly Gate) | Đang chờ trên commit cuối | Nightly Gate #10 đạt trên `16d63ce`; chờ chạy lại trên commit mới nhất | Chủ dự án bấm **Run workflow** Nightly Gate |
+
+## Claude review `7255868` và sửa tiếp (23/12/2026)
+
+**Đạt.** Bản sửa tranh chấp đồng thời, webhook sandbox, khổ chăn và khoá ví đều đúng. Sửa thêm 2 chỗ, chưa commit:
+
+1. **Cảnh báo thanh toán trên đơn đã gửi hoặc đã giao:** từ `04a7dfa`, đơn giữ `needs_attention` tới khi có người duyệt. Giữ nguyên cách này để không sót khiếu nại, và sửa ba chỗ đi kèm:
+   - Trang theo dõi của khách hiện đúng "Shipped" hoặc "Delivered" theo kiện hàng (`order-confirmation-builder.ts`).
+   - Nút trong Admin đổi thành "Mark as reviewed" khi không còn gì chờ gửi nhà in.
+   - Admin không còn hiện "Cancel order" cho đơn mà mọi kiện đã gửi đi.
+2. **`docs/print-guide` cũ hơn khổ chăn mới:** đã tạo lại `files.csv` và `sheet-0..2.jpg`. Thêm `print-guide.test.mjs` để CI báo khi bảng này lệch với template.
+
+Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về cột lãi vào `logs/owner/quyet-dinh.md`.
+
+**Kết quả ở máy Claude:** typecheck, lint, build backend đạt; backend 436/438 (2 test cần Docker: `t14-rereview` Item 6, `t14-startup-demo-check`); storefront 191/191; catalog-tools 41/41.
+
+**Nhờ Antigravity:** xem thử nút và trang theo dõi trên trình duyệt với đơn `#106` hoặc `#107`, chạy 2 test cần Docker. Khi chủ dự án cho phép thì commit, push, rồi chạy CI và Nightly Gate trên đúng commit đó.
+
+**Antigravity kiểm chứng (23/12/2026):**
+- **2 test Docker:** `t14-rereview-db-redis.spec.ts` **11/11 PASS** (gồm Item 6 restart `podstore-redis-1` giữa chừng); `t14-startup-demo-check.spec.ts` **1/1 PASS** (`5.12s`, đã thêm nhánh `medusa.cmd` qua `cmd.exe /d /s /c` cho `win32`, giữ nguyên hành vi Linux).
+- **Trình duyệt (Edge/Playwright) trên `#107` & `#106`:**
+  - `#107` (`held_for_review`): Admin hiển thị đủ `Approve for production` và `Cancel order`.
+  - `#106` (thử tạm trạng thái `shipped` khi `fulfil_order_state` vẫn `needs_attention`, sau đó trả về `held_for_review`): Admin hiển thị badge `Needs attention`, nút `Mark as reviewed`, ẩn `Cancel order` kèm dòng hướng dẫn dùng Refund ở mục Payments, và giữ nguyên banner cảnh báo thanh toán; `/track-order` trả `200`, hiển thị `Shipped` và mã vận đơn.

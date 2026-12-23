@@ -2,6 +2,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
+import { allRequestsShipped, approvalWording } from "../../../admin/lib/format"
+import { buildOrderTrackingPayload } from "../../../lib/order-confirmation-builder"
 import { recordPaymentAlert } from "../../../lib/payment-alerts"
 import { POD_MODULE } from "../../pod"
 import { FULFIL_MODULE } from "../index"
@@ -250,5 +252,46 @@ describe("payment alert vs concurrent fulfilment scheduling (1.6)", () => {
     )
     expect(byOrder.heldCount).toBe(0)
     expect(h.requests[0].status).toBe("pending")
+  })
+
+  it("keeps the alert for staff but shows the customer a delivered order as delivered", async () => {
+    const h = makeHarness()
+    h.snapshot.canonical_answers = { [Object.keys(h.snapshot.canonical_answers)[0]]: "Anna" }
+    const order = makeOrder("ord_sent", h.snapshot.id)
+    const opts = { ...common, loadOrder: async () => order as never }
+    await runOrderFulfilment(h.container, "ord_sent", opts)
+    const step = async () =>
+      (await buildOrderTrackingPayload(h.container as never, order as never, common.env as never)).status_step
+
+    h.requests[0].status = "in_production"
+    await recomputeFulfilOrderStatus(h.container, "ord_sent")
+    await recordPaymentAlert(h.container, {
+      provider: "stripe",
+      kind: "refund",
+      eventId: "evt_goodwill",
+      eventType: "charge.refunded",
+      orderId: "ord_sent",
+      paymentRef: "pi_ord_sent",
+      reason: "Stripe charge.refunded: goodwill",
+    })
+    expect(allRequestsShipped(h.requests as never)).toBe(false)
+
+    Object.assign(h.requests[0], { status: "shipped", shipped_at: "2026-12-22T01:00:00Z" })
+    expect(await recomputeFulfilOrderStatus(h.container, "ord_sent")).toBe("needs_attention")
+    expect(await step()).toBe("shipped")
+
+    Object.assign(h.requests[0], { status: "delivered", delivered_at: "2026-12-23T01:00:00Z" })
+    expect(await recomputeFulfilOrderStatus(h.container, "ord_sent")).toBe("needs_attention")
+    expect(await step()).toBe("delivered")
+    expect(allRequestsShipped(h.requests as never)).toBe(true)
+    expect(approvalWording(h.requests as never).button).toBe("Mark as reviewed")
+
+    const reviewed = await approveFulfilmentReview(h.container, { orderId: "ord_sent", actor: "admin:owner" }, opts)
+    expect(reviewed.status).toBe("delivered")
+    expect(h.requests.map((r) => r.status)).toEqual(["delivered"])
+
+    expect(approvalWording([{ status: "delivered" }, { status: "held_for_review" }]).button).toBe(
+      "Approve for production"
+    )
   })
 })
