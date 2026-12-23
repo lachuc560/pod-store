@@ -9,6 +9,7 @@ import { graphAllPaged, type QueryGraphLike } from "../../../../../lib/paginatio
 import {
   isPayPalConfigured,
   isStripeConfigured,
+  isStripeWalletsEnabled,
   listEnabledPaymentProviders,
 } from "../../../../../lib/payment-config"
 import { getQuantityBreaksForProductType } from "../../../../../lib/quantity-breaks"
@@ -451,6 +452,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const paypalConfigured = isPayPalConfigured(process.env)
   const expressStripe =
     stripeConfigured &&
+    isStripeWalletsEnabled(process.env) &&
     Boolean((process.env.STRIPE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "").trim())
   const expressPayPal =
     paypalConfigured &&

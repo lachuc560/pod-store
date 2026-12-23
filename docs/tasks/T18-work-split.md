@@ -183,3 +183,27 @@ Sau khi Claude xử lý xong các mục **Required** trên và cập nhật tr�
 **Kết quả trên máy này (Docker Postgres + Redis thật):** typecheck đạt; `docker compose ... config -q` đạt; storefront 188/188; backend 428/433, trong đó `t14-rereview-db-redis` (gồm Item 6) đạt, `t08-fixes` 11/11, `high-value-review` 3/3, `us-address` 8/8. 5 test trượt đều do Windows, không do code: `t14-startup-demo-check` (`spawn medusa ENOENT`), `t06-fixes` Item 22 và `print-placement` (symlink `EPERM`), `print-pixel-diff` (thiếu Chromium), `customer-emails` TLS 587 (không có `openssl`). Cả 5 đã đạt trên Ubuntu ở Nightly Gate #7/#8.
 
 **Chưa chạy:** E2E checkout (Playwright Chromium chưa cài trên Windows). Sẽ chạy bằng Nightly Gate trên commit cuối sau khi chủ dự án cho commit và push.
+
+## Cập nhật 23/12/2026 — Mục 1.7, đối chiếu 1.5, trạng thái 1.3 và chuẩn hoá EXECUTION-PLAN.md
+
+1. **Mục 1.7 (khóa nhãn ví điện tử & nút express Stripe mặc định):**
+   - `apps/backend/src/lib/payment-config.ts`: thêm `isStripeWalletsEnabled()` (chỉ bật khi `STRIPE_WALLETS_ENABLED=1`); nhãn Stripe mặc định đổi thành `"Credit or Debit Card"`, chỉ đổi lại `"Card, Apple Pay or Google Pay"` khi `STRIPE_WALLETS_ENABLED=1`.
+   - `apps/backend/src/api/store/pod/products/[handle]/route.ts` & `apps/storefront/src/components/product/ProductPageClient.tsx`: ẩn nút `"Express checkout with Apple Pay / Google Pay"` theo mặc định (`express_stripe: false` khi `STRIPE_WALLETS_ENABLED` != `1`), giữ nguyên nút `"Express checkout with PayPal"`.
+   - Đã thêm `STRIPE_WALLETS_ENABLED=0` vào `apps/backend/.env.example`, `infra/.env.prod.example`, `docs/DEPLOY.md`, và truyền vào cả `backend-server` lẫn `backend-worker` trong `infra/docker-compose.prod.yml`.
+   - Đã bổ sung unit test cho cả hai trạng thái bật/tắt trong `payment-config.spec.ts`, `products/[handle]/__tests__/route.spec.ts`, và `pdp-ux-fixes.test.tsx`.
+2. **Mục 1.5 (đối chiếu đơn `#19` với Stripe Sandbox):**
+   - Đã kiểm tra trực tiếp PaymentIntent, Charge và Refunds trên Stripe Sandbox API (`pi_3UpIDG95QF7MNRsg0vnPLzm2` / `ch_3UpIDG95QF7MNRsg0kDyMRLE`): thu `$54.08`, hoàn lần 1 `$5.00` (`re_3UpIDG95QF7MNRsg0g9YkUcM`), hoàn lần 2 `$49.08` (`re_3UpIDG95QF7MNRsg0aD4zDv1`), tổng hoàn `$54.08` (khớp từng cent, không sai tiền; chỉ sai số gõ trong `EXECUTION-PLAN.md` và đã sửa lại).
+3. **Mục 1.3 (PayPal Sandbox trên trình duyệt):**
+   - Giữ `[ ]`. Đã xác thực 3/4 kịch bản trên trình duyệt ngày 22/12 (`#32`, `#33`, hủy `7XB4853869010810B`, quay lại muộn & `402`); kịch bản thanh toán treo `PENDING -> COMPLETED/DENIED` mới phủ bằng unit/integration test và `test-payments.sh`, chưa thử live trên trình duyệt (cần Payment Review trên PayPal Sandbox Business; ngày 23/12 Docker Desktop và Chrome debugging đang tắt).
+4. **Chuẩn hoá `docs/EXECUTION-PLAN.md`:**
+   - Cập nhật bảng hiện trạng mục 0 (`23/12/2026`); đưa `0.3`, `2.2` (chờ `ACORUS`/`TM40US` ở `7.4`), `2.3` (còn 37 lỗi `print_art_missing` ở `validate.mjs --strict` chờ `2.7`) về `[ ]`; bổ sung nút express trang sản phẩm vào `1.7`.
+5. **Kết quả kiểm tra trước khi push:**
+   - `pnpm typecheck`: PASS.
+   - `pnpm lint`: PASS.
+   - `node scripts/generate-launch-checklist.mjs --check`: `CHECKLIST: UP TO DATE`.
+   - `node scripts/check-container-hardening.mjs`: PASS (7/7 services).
+   - `pnpm --filter storefront test`: 34/34 files, 191/191 tests PASS.
+   - `pnpm --filter @pod-store/catalog-tools test`: 40/40 tests PASS.
+   - `pnpm --filter @pod-store/personalizer test`: 4/4 files, 24/24 tests PASS.
+   - `pnpm --filter backend exec vitest run src/lib/__tests__/payment-config.spec.ts "src/api/store/pod/products/[handle]/__tests__/route.spec.ts" src/lib/__tests__/payments-flow.spec.ts src/lib/__tests__/p0-security-and-webhooks.spec.ts`: 4/4 files, 32/32 tests PASS.
+   - `pnpm --filter backend test`: 52/67 files (365 tests) PASS; 15 files trượt chỉ do môi trường Windows/Docker Desktop đang tắt trên máy local (10 file `ECONNREFUSED 127.0.0.1:55433`/`56379`: `check-problems-alert`, `customer-erasure`, `marketing-consent`, `t14-rereview-db-redis`, `t16-checkout-recovery`, `t17-recovery-hardening`, `t12-security-fixes`, `t15-review-invite-outbox`, `dashboard`, `replies`; và 5 file Windows-only: `t14-startup-demo-check`, `customer-emails` thiếu `openssl`, `print-pixel-diff` thiếu Chromium, `print-placement` & `t06-fixes` Item 22 lỗi symlink `EPERM`). Toàn bộ sẽ chạy trên Ubuntu CI và Nightly Gate.

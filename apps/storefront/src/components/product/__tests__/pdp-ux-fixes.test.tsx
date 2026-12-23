@@ -11,6 +11,7 @@ import {
 } from "../colour-options"
 import { faqScope, filterOrderFaqs } from "../order-faqs"
 import { labelForTopicSlug, refineRelatedSearchTiles } from "../related-search-tiles"
+import { ExpressCheckoutButtons, shouldShowExpressStripe } from "../ProductPageClient"
 import { ReviewStars } from "../ReviewStars"
 
 const SITE_FAQS = [
@@ -217,5 +218,55 @@ describe("product page title size", () => {
     const base = css.match(/\.title \{[^}]*\}/)?.[0] ?? ""
     expect(base).toContain("font-size: calc(var(--text-base) * 2.5)")
     expect(css).not.toMatch(/\.title \{[^}]*--text-4xl/)
+  })
+})
+
+describe("product page express checkout buttons", () => {
+  it("hides Apple Pay / Google Pay when express_stripe is false while keeping PayPal", () => {
+    expect(
+      shouldShowExpressStripe(
+        { express_stripe: false, express_paypal: true, enabled_methods: [], pay_later: null },
+        true
+      )
+    ).toBe(false)
+
+    const html = renderToStaticMarkup(
+      <ExpressCheckoutButtons showExpressStripe={false} showExpressPayPal={true} />
+    )
+    expect(html).toContain("Express checkout with PayPal")
+    expect(html).toContain('/checkout?express=paypal')
+    expect(html).not.toContain("Apple Pay")
+    expect(html).not.toContain("Google Pay")
+    expect(html).not.toContain("/checkout?express=stripe")
+  })
+
+  it("shows Apple Pay / Google Pay alongside PayPal when express_stripe is true and supported", () => {
+    expect(
+      shouldShowExpressStripe(
+        { express_stripe: true, express_paypal: true, enabled_methods: [], pay_later: null },
+        true
+      )
+    ).toBe(true)
+    expect(
+      shouldShowExpressStripe(
+        { express_stripe: true, express_paypal: true, enabled_methods: [], pay_later: null },
+        false
+      )
+    ).toBe(false)
+
+    const html = renderToStaticMarkup(
+      <ExpressCheckoutButtons showExpressStripe={true} showExpressPayPal={true} />
+    )
+    expect(html).toContain("Express checkout with Apple Pay / Google Pay")
+    expect(html).toContain("/checkout?express=stripe")
+    expect(html).toContain("Express checkout with PayPal")
+    expect(html).toContain("/checkout?express=paypal")
+  })
+
+  it("renders nothing when both express options are disabled", () => {
+    const html = renderToStaticMarkup(
+      <ExpressCheckoutButtons showExpressStripe={false} showExpressPayPal={false} />
+    )
+    expect(html).toBe("")
   })
 })

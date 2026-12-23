@@ -63,6 +63,12 @@ export function isStripeCheckoutReady(
   return isStripeConfigured(env) && nonEmpty(env.STRIPE_PUBLISHABLE_KEY).startsWith("pk_")
 }
 
+export function isStripeWalletsEnabled(
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  return nonEmpty(env.STRIPE_WALLETS_ENABLED) === "1"
+}
+
 export function getStripePublishableKey(
   env: Record<string, string | undefined> = process.env
 ): string | null {
@@ -158,7 +164,9 @@ export function listEnabledPaymentProviders(
     out.push({
       id: STRIPE_PROVIDER_ID,
       code: "stripe",
-      label: "Card, Apple Pay or Google Pay",
+      label: isStripeWalletsEnabled(env)
+        ? "Card, Apple Pay or Google Pay"
+        : "Credit or Debit Card",
       description: "Processed by Stripe. Your card details never touch our server.",
       test_mode: /^(sk|rk)_test_/.test(key),
     })

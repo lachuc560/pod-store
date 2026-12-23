@@ -379,4 +379,74 @@ describe("GET /store/pod/products/:handle", () => {
     )
     expect(state.statusCode).toBe(404)
   })
+
+  it("gates express_stripe and Stripe card label behind STRIPE_WALLETS_ENABLED=1 while keeping PayPal express enabled", async () => {
+    const keys = [
+      "STRIPE_API_KEY",
+      "STRIPE_PUBLISHABLE_KEY",
+      "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+      "STRIPE_WALLETS_ENABLED",
+      "PAYPAL_CLIENT_ID",
+      "PAYPAL_CLIENT_SECRET",
+    ] as const
+    const prev = Object.fromEntries(keys.map((k) => [k, process.env[k]]))
+
+    try {
+      process.env.STRIPE_API_KEY = "sk_test_fixture"
+      process.env.STRIPE_PUBLISHABLE_KEY = "pk_test_fixture"
+      process.env.PAYPAL_CLIENT_ID = "paypal_fixture_client"
+      process.env.PAYPAL_CLIENT_SECRET = "paypal_fixture_secret"
+      delete process.env.STRIPE_WALLETS_ENABLED
+
+      const run = async () => {
+        const scope = createSeededProductScope()
+        const { res, state } = mockResponse()
+        await GET(
+          {
+            params: { handle: "wreath-ornament" },
+            query: {},
+            publishable_key_context: { key: "pk_test", sales_channel_ids: ["sc_default"] },
+            scope,
+          } as unknown as MedusaRequest,
+          res
+        )
+        expect(state.statusCode).toBe(200)
+        return state.body as {
+          payment_options: {
+            express_stripe: boolean
+            express_paypal: boolean
+            enabled_methods: Array<{ code: string; label: string }>
+          }
+        }
+      }
+
+      const unsetBody = await run()
+      expect(unsetBody.payment_options.express_stripe).toBe(false)
+      expect(unsetBody.payment_options.express_paypal).toBe(true)
+      expect(
+        unsetBody.payment_options.enabled_methods.find((m) => m.code === "stripe")?.label
+      ).toBe("Credit or Debit Card")
+
+      process.env.STRIPE_WALLETS_ENABLED = "0"
+      const zeroBody = await run()
+      expect(zeroBody.payment_options.express_stripe).toBe(false)
+      expect(zeroBody.payment_options.express_paypal).toBe(true)
+      expect(
+        zeroBody.payment_options.enabled_methods.find((m) => m.code === "stripe")?.label
+      ).toBe("Credit or Debit Card")
+
+      process.env.STRIPE_WALLETS_ENABLED = "1"
+      const enabledBody = await run()
+      expect(enabledBody.payment_options.express_stripe).toBe(true)
+      expect(enabledBody.payment_options.express_paypal).toBe(true)
+      expect(
+        enabledBody.payment_options.enabled_methods.find((m) => m.code === "stripe")?.label
+      ).toBe("Card, Apple Pay or Google Pay")
+    } finally {
+      for (const k of keys) {
+        if (prev[k] === undefined) delete process.env[k]
+        else process.env[k] = prev[k]
+      }
+    }
+  })
 })

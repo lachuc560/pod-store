@@ -17,6 +17,7 @@ import {
 import type {
   ProductDetailPayload,
   ProductDetailVariant,
+  ProductPaymentOptions,
 } from "@/lib/product"
 import { computeConfiguredTotal, computeTierUnitPrice } from "@/lib/product-pricing"
 import { Button } from "@/ui/Button"
@@ -51,6 +52,37 @@ function hasPhotoUploadField(config: PersonaliserConfig | null | undefined): boo
     config &&
       Array.isArray(config.fields) &&
       config.fields.some((f) => f.type === "photo")
+  )
+}
+
+export function shouldShowExpressStripe(
+  paymentOptions: ProductPaymentOptions | null | undefined,
+  supportsWalletRequest: boolean
+): boolean {
+  return paymentOptions?.express_stripe === true && supportsWalletRequest
+}
+
+export function ExpressCheckoutButtons({
+  showExpressStripe,
+  showExpressPayPal,
+}: {
+  showExpressStripe: boolean
+  showExpressPayPal: boolean
+}) {
+  if (!showExpressStripe && !showExpressPayPal) return null
+  return (
+    <div className={styles.expressPayRow} data-testid="express-payment-area">
+      {showExpressStripe && (
+        <a href="/checkout?express=stripe" className={styles.expressBtn}>
+          Express checkout with Apple Pay / Google Pay
+        </a>
+      )}
+      {showExpressPayPal && (
+        <a href="/checkout?express=paypal" className={styles.expressBtn}>
+          Express checkout with PayPal
+        </a>
+      )}
+    </div>
   )
 }
 
@@ -261,9 +293,12 @@ export function ProductPageClient({
     } catch {
       // Ignore storage failures
     }
-    if (detail.payment_options?.express_stripe && typeof window.PaymentRequest === "function") {
-      setSupportsWalletRequest(true)
-    }
+    setSupportsWalletRequest(
+      Boolean(
+        detail.payment_options?.express_stripe === true &&
+          typeof window.PaymentRequest === "function"
+      )
+    )
   }, [detail.payment_options?.express_stripe])
 
   useEffect(() => {
@@ -708,8 +743,8 @@ export function ProductPageClient({
   }, [])
 
   const paymentOptions = detail.payment_options ?? null
-  const showExpressStripe = Boolean(paymentOptions?.express_stripe && supportsWalletRequest)
-  const showExpressPayPal = Boolean(paymentOptions?.express_paypal)
+  const showExpressStripe = shouldShowExpressStripe(paymentOptions, supportsWalletRequest)
+  const showExpressPayPal = paymentOptions?.express_paypal === true
   const showExpressArea = showExpressStripe || showExpressPayPal
 
   const payLaterCfg = paymentOptions?.pay_later ?? null
@@ -1172,20 +1207,10 @@ export function ProductPageClient({
                   <strong>{formatPriceUsd(payLaterAmount)}</strong> with {payLaterCfg.provider}.
                 </p>
               )}
-              {showExpressArea && (
-                <div className={styles.expressPayRow} data-testid="express-payment-area">
-                  {showExpressStripe && (
-                    <a href="/checkout?express=stripe" className={styles.expressBtn}>
-                      Express checkout with Apple Pay / Google Pay
-                    </a>
-                  )}
-                  {showExpressPayPal && (
-                    <a href="/checkout?express=paypal" className={styles.expressBtn}>
-                      Express checkout with PayPal
-                    </a>
-                  )}
-                </div>
-              )}
+              <ExpressCheckoutButtons
+                showExpressStripe={showExpressStripe}
+                showExpressPayPal={showExpressPayPal}
+              />
               {paymentOptionsSlot}
             </div>
           </ProductAccordionSection>

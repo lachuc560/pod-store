@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   buildPaymentProvidersConfig,
+  isStripeWalletsEnabled,
   listEnabledPaymentProviderIds,
   listEnabledPaymentProviders,
   MANUAL_TEST_PROVIDER_ID,
@@ -110,5 +113,53 @@ describe("payment provider configuration", () => {
     } finally {
       process.env.NODE_ENV = originalEnv
     }
+  })
+
+  it("hides Stripe digital wallet label by default and enables it only when STRIPE_WALLETS_ENABLED=1", () => {
+    expect(isStripeWalletsEnabled({})).toBe(false)
+    expect(isStripeWalletsEnabled({ STRIPE_WALLETS_ENABLED: "0" })).toBe(false)
+    expect(isStripeWalletsEnabled({ STRIPE_WALLETS_ENABLED: "false" })).toBe(false)
+    expect(isStripeWalletsEnabled({ STRIPE_WALLETS_ENABLED: "true" })).toBe(false)
+    expect(isStripeWalletsEnabled({ STRIPE_WALLETS_ENABLED: "1" })).toBe(true)
+
+    const baseEnv = {
+      NODE_ENV: "production",
+      STRIPE_API_KEY: "sk_test_fixture",
+      STRIPE_PUBLISHABLE_KEY: "pk_test_fixture",
+      PAYPAL_CLIENT_ID: "paypal_fixture_client",
+      PAYPAL_CLIENT_SECRET: "paypal_fixture_secret",
+    }
+
+    const defaultProviders = listEnabledPaymentProviders(baseEnv)
+    expect(defaultProviders.find((p) => p.code === "stripe")?.label).toBe("Credit or Debit Card")
+    expect(defaultProviders.find((p) => p.code === "paypal")?.label).toBe("PayPal")
+
+    const disabledProviders = listEnabledPaymentProviders({
+      ...baseEnv,
+      STRIPE_WALLETS_ENABLED: "0",
+    })
+    expect(disabledProviders.find((p) => p.code === "stripe")?.label).toBe("Credit or Debit Card")
+    expect(disabledProviders.find((p) => p.code === "paypal")?.label).toBe("PayPal")
+
+    const enabledProviders = listEnabledPaymentProviders({
+      ...baseEnv,
+      STRIPE_WALLETS_ENABLED: "1",
+    })
+    expect(enabledProviders.find((p) => p.code === "stripe")?.label).toBe(
+      "Card, Apple Pay or Google Pay"
+    )
+    expect(enabledProviders.find((p) => p.code === "paypal")?.label).toBe("PayPal")
+  })
+
+  it("wires STRIPE_WALLETS_ENABLED defaulting to 0 into prod compose and env examples", () => {
+    const repoRoot = resolve(__dirname, "../../../../..")
+    const compose = readFileSync(resolve(repoRoot, "infra/docker-compose.prod.yml"), "utf8")
+    expect(compose.match(/STRIPE_WALLETS_ENABLED: \$\{STRIPE_WALLETS_ENABLED:-0\}/g)).toHaveLength(2)
+
+    const backendEnvExample = readFileSync(resolve(repoRoot, "apps/backend/.env.example"), "utf8")
+    expect(backendEnvExample).toContain("STRIPE_WALLETS_ENABLED=0")
+
+    const prodEnvExample = readFileSync(resolve(repoRoot, "infra/.env.prod.example"), "utf8")
+    expect(prodEnvExample).toContain("STRIPE_WALLETS_ENABLED=0")
   })
 })
