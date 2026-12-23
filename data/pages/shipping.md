@@ -14,9 +14,9 @@ Exact production and arrival estimates are shown on each product page and at che
 
 - **Items shipping from US workshops to US addresses**: typically 3 to 6 business days after dispatch.
 - **Items shipping from international partner workshops to US addresses**: typically 7 to 12 business days after dispatch.
-- **International orders (Canada, United Kingdom, Australia)**: typically 7 to 14 business days after dispatch, depending on workshop origin and customs clearance.
+- **Shipping destinations**: we currently ship to United States addresses only.
 
-Orders over \$75 qualify for free US standard shipping. You will receive a tracking email as soon as each package leaves the workshop.
+Orders of \$75 or more after discounts qualify for free US standard shipping. You will receive a tracking email as soon as each package leaves the workshop.
 
 ## Split shipments
 

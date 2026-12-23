@@ -4,6 +4,8 @@
 # Usage: scripts/test-payments.sh [--keep]   (--keep leaves the servers up for debugging)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+NODE_ROOT="$ROOT"
+command -v cygpath >/dev/null 2>&1 && NODE_ROOT="$(cygpath -m "$ROOT")"
 LOG="$ROOT/logs/payments"; mkdir -p "$LOG"
 KEEP="${1:-}"
 # Other projects on this machine use nearby ports, so take the first free one from each start.
@@ -45,7 +47,7 @@ DEV_REDIS_URL="$(grep '^REDIS_URL=' "$ROOT/apps/backend/.env" | cut -d= -f2-)"
   export STRIPE_API_KEY="$STRIPE_SECRET" STRIPE_PUBLISHABLE_KEY="$STRIPE_PUBLIC"
   export PAYPAL_CLIENT_ID=fake-client PAYPAL_CLIENT_SECRET=fake-secret PAYPAL_API_BASE_URL="http://localhost:$FAKE_PAYMENTS_PORT"
   export STORE_URL="http://localhost:$SF_PORT" STOREFRONT_URL="http://localhost:$SF_PORT" STORE_CORS="http://localhost:$SF_PORT"
-  export MEDUSA_DISABLE_ADMIN=true NODE_ENV=development NODE_OPTIONS="--require $ROOT/scripts/testing/stripe-redirect.cjs"
+  export MEDUSA_DISABLE_ADMIN=true NODE_ENV=development NODE_OPTIONS="--require $NODE_ROOT/scripts/testing/stripe-redirect.cjs"
   export BACKEND_PORT
   # logs/*.env is git-ignored; lets scripts/testing/restart-payments-backend.sh reuse it.
   { for v in DATABASE_URL REDIS_URL STRIPE_API_KEY STRIPE_PUBLISHABLE_KEY STRIPE_WEBHOOK_SECRET PAYPAL_CLIENT_ID \

@@ -55,12 +55,13 @@ describe("backend cart routes schema and authoritative totals (A21, A25, A26, A4
     }
 
     // Region has CA even though currency is USD -> destination country is CA, NOT US!
+    // Since US-only shipping is enabled, CA returns null shipping_estimate instead of falling back to US.
     expect(resolveCartCountryFromRegion(cart)).toBe("CA")
     const totals = computeAuthoritativeCartTotals(cart)
     expect(totals.country).toBe("CA")
     expect(totals.subtotal).toBe(39.9)
-    expect(totals.shipping_estimate).toBe(8.95)
-    expect(totals.total_estimate).toBe(48.85)
+    expect(totals.shipping_estimate).toBeNull()
+    expect(totals.total_estimate).toBe(39.9)
 
     // Unsupported country gets null shipping estimate instead of falling back to US
     const jpCart = {

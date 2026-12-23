@@ -12,6 +12,7 @@ import { parseUpdateLineBody } from "../../api/store/pod/carts/[id]/items/[lineI
 import { POST as checkoutCompletePost } from "../../api/store/pod/checkout/complete/route"
 import * as captureAuthorizedPaymentsMod from "../../jobs/capture-authorized-payments"
 import * as cleanupAbandonedUploadsMod from "../../jobs/cleanup-abandoned-uploads"
+import * as cleanupDeliveredOrderUploadsMod from "../../jobs/cleanup-delivered-order-uploads"
 import * as processEmailOutboxMod from "../../jobs/process-email-outbox"
 import * as reconcileOrphanUploadsMod from "../../jobs/reconcile-orphan-uploads"
 import * as reconcilePostOrderTasksMod from "../../jobs/reconcile-post-order-tasks"
@@ -407,6 +408,7 @@ describe("T17 Item 3 (N24): reconciliation job registration via Medusa JobLoader
 
       const jobModulesByBasename: Record<string, unknown> = {
         "cleanup-abandoned-uploads.ts": cleanupAbandonedUploadsMod,
+        "cleanup-delivered-order-uploads.ts": cleanupDeliveredOrderUploadsMod,
         "process-email-outbox.ts": processEmailOutboxMod,
         "reconcile-orphan-uploads.ts": reconcileOrphanUploadsMod,
         "reconcile-post-order-tasks.ts": reconcilePostOrderTasksMod,

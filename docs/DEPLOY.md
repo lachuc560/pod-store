@@ -289,46 +289,19 @@ Run `node scripts/generate-launch-checklist.mjs --write` whenever placeholder da
 - [ ] **Real payment provider transaction with webhook replay and refund (needs the owner):** Execute one real Stripe and/or PayPal transaction covering authorization/capture, order creation, duplicate completion, webhook replay, and refund.
 - [ ] **Real supplier order (needs the owner):** Place and verify one live or manual supplier order (with verified SKU rate cards and print asset delivery) before opening to public traffic.
 
-Summary of open launch blockers detected automatically: **42 JSON placeholder item(s)**, **132 placeholder supplier cost row(s)**, **3 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
+Summary of open launch blockers detected automatically: **17 JSON placeholder item(s)**, **132 placeholder supplier cost row(s)**, **3 DRAFT page(s)**, **2 dry-run supplier(s)**, and **0 unverified supplier API mapping(s)**.
 
 ### 1. Placeholder JSON data (`"placeholder": true`)
 
-- [ ] `data/pricing.json` (15 item(s)):
-  - `$`
-  - `quantityBreaks.ornament`
-  - `quantityBreaks.mug`
-  - `quantityBreaks.tshirt`
-  - `quantityBreaks.hoodie`
-  - `quantityBreaks.sweatshirt`
-  - `quantityBreaks.plaque`
-  - `quantityBreaks.light`
-  - `quantityBreaks.blanket`
-  - `quantityBreaks.canvas`
-  - `quantityBreaks.sign`
-  - `quantityBreaks.keychain`
-  - `quantityBreaks.tumbler`
-  - `quantityBreaks.pillow`
-  - `quantityBreaks.poster`
-- [ ] `data/shipping.json` (5 item(s)):
-  - `free_shipping_threshold`
-  - `rates.CA`
-  - `rates.GB`
-  - `rates.AU`
-  - `methods[1]` -- Premium Shipping
-- [ ] `data/site.json` (13 item(s)):
+- [ ] `data/site.json` (8 item(s)):
   - `timezone`
-  - `seasonal` -- Gifts made to keep
-  - `freeShippingThreshold`
-  - `payLater`
   - `marketingEmail.postalAddress` -- Store legal name and postal address (required by law in marketing email; none is sent in p
   - `cartReminder` -- Cart reminder timing: one per cart, only to people who ticked marketing email at checkout
-  - `badges.seasonal`
   - `holidays[0]` -- Christmas
   - `holidays[1]` -- Valentine's Day
   - `holidays[2]` -- Mother's Day
   - `holidays[3]` -- Father's Day
   - `holidays[4]` -- Christmas
-  - `promo` -- Save 10% on eligible items with code WELCOME10 at checkout.
 - [ ] `data/tax.json` (9 item(s)):
   - `$` -- Placeholder US sales tax rate table for development and test checkout. Replace with verifi
   - `regions[0].default_rate` -- Estimated US Sales Tax (Placeholder)

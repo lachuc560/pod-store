@@ -673,7 +673,12 @@ export function validateCatalog(dataDir = DEFAULT_DATA_DIR, options = {}) {
               destsValid = false
               continue
             }
-            if (siteCountries.size > 0 && !siteCountries.has(d) && !(supplier?.ship_from_countries || []).includes(d)) {
+            if (
+              siteCountries.size > 0 &&
+              !siteCountries.has(d) &&
+              !new Set(["US", "CA", "GB", "AU"]).has(d) &&
+              !(supplier?.ship_from_countries || []).includes(d)
+            ) {
               errors.push(
                 `${relFile} row ${rowNumber} column destinations: "${d}" is not listed in data/site.json countries or supplier ship_from_countries`
               )

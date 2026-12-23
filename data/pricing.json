@@ -1,9 +1,7 @@
 {
-  "placeholder": true,
   "currency": "USD",
   "quantityBreaks": {
     "ornament": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -11,7 +9,6 @@
       ]
     },
     "mug": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -19,7 +16,6 @@
       ]
     },
     "tshirt": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -27,7 +23,6 @@
       ]
     },
     "hoodie": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -35,7 +30,6 @@
       ]
     },
     "sweatshirt": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -43,7 +37,6 @@
       ]
     },
     "plaque": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -51,7 +44,6 @@
       ]
     },
     "light": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -59,7 +51,6 @@
       ]
     },
     "blanket": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -67,7 +58,6 @@
       ]
     },
     "canvas": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -75,7 +65,6 @@
       ]
     },
     "sign": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -83,7 +72,6 @@
       ]
     },
     "keychain": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -91,7 +79,6 @@
       ]
     },
     "tumbler": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -99,7 +86,6 @@
       ]
     },
     "pillow": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },
@@ -107,7 +93,6 @@
       ]
     },
     "poster": {
-      "placeholder": true,
       "tiers": [
         { "minQty": 2, "percentOff": 5 },
         { "minQty": 3, "percentOff": 10 },

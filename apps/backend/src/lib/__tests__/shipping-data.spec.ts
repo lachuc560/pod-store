@@ -14,33 +14,30 @@ describe("data/shipping.json Merchize US alignment (3.2)", () => {
     clearDeliveryCaches()
   })
 
-  it("keeps free_shipping_threshold placeholder:true while finalizing US standard rate and transit", () => {
+  it("finalizes US-only standard shipping ($6.95), disables premium, and approves $75 free shipping threshold", () => {
     const table = loadShippingTable(REPO_DATA_DIR) as unknown as Record<string, unknown>
     expect(table.placeholder).not.toBe(true)
 
     expect(table.free_shipping_threshold).toEqual({
       amount: 75,
       currency: "USD",
-      placeholder: true,
     })
 
     const typed = loadShippingTable(REPO_DATA_DIR)
-    expect(typed.rates?.US).toEqual({
-      standard: 6.95,
-      premium: 14.95,
-      currency: "USD",
+    expect(typed.rates).toEqual({
+      US: {
+        standard: 6.95,
+        currency: "USD",
+      },
     })
     expect(typed.rates?.US?.placeholder).not.toBe(true)
-
-    for (const country of ["CA", "GB", "AU"] as const) {
-      expect(typed.rates?.[country]?.placeholder).toBe(true)
-    }
+    expect(typed.rates?.US?.premium).toBeUndefined()
 
     const standardMethod = typed.methods?.find((m) => m.code === "standard")
     const premiumMethod = typed.methods?.find((m) => m.code === "premium")
     expect(standardMethod).toBeDefined()
     expect(standardMethod?.placeholder).not.toBe(true)
-    expect(premiumMethod?.placeholder).toBe(true)
+    expect(premiumMethod).toBeUndefined()
 
     expect(typed.transit_days.US?.US).toEqual({ min: 3, max: 6 })
     expect(typed.transit_days.VN?.US).toEqual({ min: 7, max: 12 })
@@ -64,19 +61,14 @@ describe("data/shipping.json Merchize US alignment (3.2)", () => {
     expect(usEstimate!.placeholder).toBe(false)
     expect(usEstimate!.shipping_rate).toEqual({
       standard: 6.95,
-      premium: 14.95,
       currency: "USD",
       placeholder: false,
     })
+    expect(usEstimate!.options).toHaveLength(1)
     expect(usEstimate!.options?.[0]).toMatchObject({
       code: "standard",
       price: 6.95,
       placeholder: false,
-    })
-    expect(usEstimate!.options?.[1]).toMatchObject({
-      code: "premium",
-      price: 14.95,
-      placeholder: true,
     })
 
     const vnEstimate = computeDeliveryEstimate({

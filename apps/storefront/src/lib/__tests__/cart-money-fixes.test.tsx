@@ -11,8 +11,10 @@ vi.mock("@/lib/account-server", () => ({
 }))
 
 import { CartSummary } from "@/components/CartSummary"
+import { CheckoutSummary } from "@/app/checkout/CheckoutSummary"
 import { deleteMedusaCartLineItem, type EnrichedCart } from "@/lib/cart-server"
-import { buildCheckoutPrefill } from "@/lib/checkout-server"
+import { buildCheckoutPrefill, type CheckoutSession } from "@/lib/checkout-server"
+import { computeFreeShippingProgress, formatFreeShippingBannerMessage } from "@/lib/free-shipping"
 
 function cart(overrides: Partial<EnrichedCart> = {}): EnrichedCart {
   return {
@@ -66,6 +68,90 @@ describe("bug 5: cart summary shows the applied code and discount", () => {
     const html = renderToStaticMarkup(<CartSummary cart={cart()} />)
     // 40.45 of 75 is 54%, not 60% from the undiscounted subtotal.
     expect(html).toContain('aria-valuenow="54"')
+  })
+
+  it("keeps banner, cart summary, and checkout summary identical when subtotal is $80.00 before WELCOME10 and $72.00 after", () => {
+    const progress = computeFreeShippingProgress({
+      subtotal: 80,
+      discountTotal: 8,
+      thresholdAmount: 75,
+      currency: "USD",
+    })
+    expect(progress).toEqual({
+      amount: 75,
+      currency: "USD",
+      itemsAfterDiscount: 72,
+      remaining: 3,
+      qualified: false,
+      percent: 96,
+    })
+    const expectedBanner = formatFreeShippingBannerMessage(progress!)
+    expect(expectedBanner).toBe(
+      "Add $3.00 more for free standard shipping ($75.00 or more after discounts)."
+    )
+
+    const cartOverBeforePromo = cart({
+      count: 2,
+      subtotal: 80,
+      discount_total: 8,
+      promo_codes: ["WELCOME10"],
+      shipping_estimate: 6.95,
+      free_shipping_threshold: { amount: 75, currency: "USD", remaining: 3, qualified: false },
+      total_estimate: 78.95,
+    })
+    const cartHtml = renderToStaticMarkup(<CartSummary cart={cartOverBeforePromo} />)
+    expect(cartHtml).toContain(expectedBanner)
+    expect(cartHtml).toContain("$6.95")
+    expect(cartHtml).toContain("$78.95")
+
+    const session: CheckoutSession = {
+      cart_id: cartOverBeforePromo.id!,
+      region_id: "reg_us",
+      currency: "USD",
+      email: "buyer@example.com",
+      shipping_address: null,
+      selected_shipping_option_id: null,
+      shipping_options: [
+        {
+          id: "so_std",
+          code: "standard",
+          name: "Standard Shipping",
+          amount: 6.95,
+          currency: "USD",
+          estimate_label: null,
+          arrival_start: null,
+          arrival_end: null,
+        },
+      ],
+      payment_providers: [],
+      payment_collection_id: null,
+      active_payment_session: null,
+      promo_codes: ["WELCOME10"],
+      totals: {
+        subtotal: 80,
+        discount_total: 8,
+        shipping_total: 0,
+        tax_total: 0,
+        total: 72,
+      },
+      site_statements: {
+        returns: null,
+        delivery_note: null,
+        free_shipping_threshold: { amount: 75, currency: "USD" },
+      },
+      item_count: 2,
+    }
+    const checkoutHtml = renderToStaticMarkup(
+      <CheckoutSummary
+        cart={cartOverBeforePromo}
+        session={session}
+        onSessionUpdate={() => {}}
+        mode="desktop"
+      />
+    )
+    expect(checkoutHtml).toContain(expectedBanner)
+    expect(checkoutHtml).toContain("$6.95")
+    expect(checkoutHtml).toContain("$78.95")
   })
 })
 

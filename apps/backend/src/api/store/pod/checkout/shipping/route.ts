@@ -32,6 +32,16 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   try {
+    const preSession = await loadCheckoutSession(req.scope, cartId)
+    if (!preSession) {
+      res.status(404).json({ error: "Cart not found." })
+      return
+    }
+    if (!preSession.shipping_options.some((o) => o.id === optionId)) {
+      res.status(400).json({ error: "The selected delivery method is not available." })
+      return
+    }
+
     await addShippingMethodToCartWorkflow(req.scope).run({
       input: {
         cart_id: cartId,

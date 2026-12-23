@@ -16,9 +16,9 @@
   ],
   "pricing": {
     "currency": "USD",
-    "base_price": 12.95,
+    "base_price": 14.95,
     "option_deltas": {
-      "Size": { "3 in": 0, "4 in": 3 }
+      "Size": { "3 in": 0, "4 in": 1 }
     }
   },
   "size_chart": null,

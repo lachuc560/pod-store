@@ -127,6 +127,58 @@ describe("bug 1: one standard-shipping rule for the cart quote and checkout", ()
     expect(totals.total_estimate).toBe(109.24)
   })
 
+  it("charges $6.95 against real repo data/ when subtotal is over $75 ($80.00) before WELCOME10 (-$8.00) and $72.00 after", async () => {
+    const totals = computeAuthoritativeCartTotals(
+      {
+        id: "cart_real_over_under",
+        currency_code: "usd",
+        region: US_REGION,
+        item_subtotal: 80,
+        discount_subtotal: 8,
+        promotions: [{ code: "WELCOME10" }],
+        items: [{ id: "l1", title: "Blanket", quantity: 2, unit_price: 40 }],
+      },
+      "US"
+    )
+    expect(totals.subtotal).toBe(80)
+    expect(totals.discount_total).toBe(8)
+    expect(totals.items_after_discount).toBe(72)
+    expect(totals.free_shipping_threshold?.amount).toBe(75)
+    expect(totals.free_shipping_threshold?.qualified).toBe(false)
+    expect(totals.free_shipping_threshold?.remaining).toBe(3)
+    expect(totals.shipping_estimate).toBe(6.95)
+    expect(totals.total_estimate).toBe(78.95)
+
+    const provider = new PodStandardShippingProviderService()
+    const pricedBelow = await provider.calculatePrice(
+      {},
+      {},
+      {
+        [POD_SHIPPING_CONTEXT_KEY]: {
+          itemsAfterDiscount: 72,
+          currency: "USD",
+          country: "US",
+          itemCount: 2,
+        },
+      } as never
+    )
+    expect(pricedBelow.calculated_amount).toBe(6.95)
+
+    const pricedAbove = await provider.calculatePrice(
+      {},
+      {},
+      {
+        [POD_SHIPPING_CONTEXT_KEY]: {
+          itemsAfterDiscount: 76.5,
+          currency: "USD",
+          country: "US",
+          itemCount: 2,
+        },
+      } as never
+    )
+    expect(pricedAbove.calculated_amount).toBe(0)
+  })
+
   it("has no threshold for another currency and no price for an empty cart", () => {
     expect(
       quoteStandardShipping({ itemsAfterDiscount: 500, currency: "EUR", country: "US", itemCount: 1 }, dir)
@@ -136,6 +188,12 @@ describe("bug 1: one standard-shipping rule for the cart quote and checkout", ()
       quoteStandardShipping({ itemsAfterDiscount: 0, currency: "USD", country: "US", itemCount: 0 }, dir)
         .amount
     ).toBeNull()
+    const unsupported = quoteStandardShipping(
+      { itemsAfterDiscount: 80, currency: "USD", country: "CA", itemCount: 1 },
+      dir
+    )
+    expect(unsupported.amount).toBeNull()
+    expect(unsupported.free).toBe(false)
   })
 
   it("prices the real checkout option with the same rule on both sides of the threshold", async () => {

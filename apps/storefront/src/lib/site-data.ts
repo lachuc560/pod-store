@@ -58,8 +58,9 @@ export interface SeasonalConfig {
   secondaryHref: string
   image: string
   imageAlt: string
-  endDate: string
-  endDateLabel: string
+  endDate?: string
+  endDateLabel?: string
+  evergreen?: boolean
   placeholder?: boolean
 }
 
@@ -327,6 +328,8 @@ export function resolveExploreTopic(topic: string): {
 }
 
 export function isSeasonalActive(seasonal: SeasonalConfig, now = new Date()): boolean {
+  if (seasonal.evergreen) return true
+  if (!seasonal.endDate) return false
   const end = new Date(seasonal.endDate)
   if (Number.isNaN(end.getTime())) return false
   return now.getTime() <= end.getTime()

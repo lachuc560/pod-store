@@ -4,7 +4,11 @@ import { listShippingOptionsForCartWithPricingWorkflow } from "@medusajs/medusa/
 import { readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { buildVariantKey } from "./catalog-data"
-import { computeDeliveryEstimate, inferShippingMethodCode } from "./delivery-estimate"
+import {
+  computeDeliveryEstimate,
+  inferShippingMethodCode,
+  loadShippingTable,
+} from "./delivery-estimate"
 import type { QueryGraphLike } from "./pagination"
 import {
   listEnabledPaymentProviders,
@@ -510,6 +514,23 @@ export async function loadCheckoutSession(
     computeCartDeliveryWindow(container, variantIds, destinationCountry, "premium"),
   ])
 
+  const shippingTable = loadShippingTable()
+  const enabledMethodCodes = new Set(
+    (shippingTable.methods || []).map((m) => m.code)
+  )
+  const destRates = shippingTable.rates?.[destinationCountry]
+  const isMethodEnabled = (code: "standard" | "premium"): boolean => {
+    if (enabledMethodCodes.size > 0 && !enabledMethodCodes.has(code)) return false
+    if (code === "premium") {
+      return Boolean(
+        destRates &&
+          typeof destRates.premium === "number" &&
+          Number.isFinite(destRates.premium)
+      )
+    }
+    return true
+  }
+
   let shippingOptions: CheckoutShippingOptionDTO[] = []
   if (itemCount > 0) {
     try {
@@ -528,27 +549,29 @@ export async function loadCheckoutSession(
           amount?: number
           calculated_price?: { calculated_amount?: number }
         }>
-      ).map((opt) => {
-        const amt =
-          typeof opt.calculated_price?.calculated_amount === "number"
-            ? opt.calculated_price.calculated_amount
-            : typeof opt.amount === "number"
-              ? opt.amount
-              : 0
-        const code = inferShippingMethodCode(opt.name)
-        const deliveryWindow = code === "premium" ? (premiumWindow ?? standardWindow) : standardWindow
-        return {
-          id: opt.id,
-          code,
-          name: opt.name,
-          amount: Number(amt.toFixed(2)),
-          currency,
-          estimate_label: deliveryWindow?.estimate_label ?? null,
-          arrival_start: deliveryWindow?.arrival_start ?? null,
-          arrival_end: deliveryWindow?.arrival_end ?? null,
-          placeholder: Boolean(deliveryWindow?.placeholder ?? true),
-        }
-      })
+      )
+        .filter((opt) => isMethodEnabled(inferShippingMethodCode(opt.name)))
+        .map((opt) => {
+          const amt =
+            typeof opt.calculated_price?.calculated_amount === "number"
+              ? opt.calculated_price.calculated_amount
+              : typeof opt.amount === "number"
+                ? opt.amount
+                : 0
+          const code = inferShippingMethodCode(opt.name)
+          const deliveryWindow = code === "premium" ? (premiumWindow ?? standardWindow) : standardWindow
+          return {
+            id: opt.id,
+            code,
+            name: opt.name,
+            amount: Number(amt.toFixed(2)),
+            currency,
+            estimate_label: deliveryWindow?.estimate_label ?? null,
+            arrival_start: deliveryWindow?.arrival_start ?? null,
+            arrival_end: deliveryWindow?.arrival_end ?? null,
+            placeholder: Boolean(deliveryWindow?.placeholder ?? true),
+          }
+        })
     } catch {
       shippingOptions = []
     }

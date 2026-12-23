@@ -122,11 +122,8 @@ for (const width of [390, 1280]) {
       await expect(page.getByTestId("timeline-production")).toBeVisible()
       await expect(page.getByTestId("timeline-shipping")).toBeVisible()
       await expect(page.getByTestId("timeline-arrival")).toBeVisible()
-      const premiumOpt = page.getByTestId("delivery-option-premium")
-      await expect(premiumOpt).toBeVisible()
-      await premiumOpt.click()
-      await expect(premiumOpt).toHaveAttribute("aria-checked", "true")
-      await expect(page.getByTestId("delivery-shipping-price")).toContainText("Premium shipping")
+      await expect(page.getByTestId("delivery-option-premium")).toHaveCount(0)
+      await expect(page.getByTestId("delivery-shipping-price")).toContainText("Standard shipping")
 
       // 3. Returns popover under price (desktop; on phones policies live in Guarantee & policies accordion)
       if (width >= 990) {

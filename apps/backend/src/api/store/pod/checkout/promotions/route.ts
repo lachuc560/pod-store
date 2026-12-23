@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { Modules, PromotionActions } from "@medusajs/framework/utils"
 import {
+  refreshCartItemsWorkflow,
   updateCartPromotionsWorkflow,
   updateCartWorkflow,
   updateTaxLinesWorkflow,
@@ -60,6 +61,12 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         action: actionRaw === "remove" ? PromotionActions.REMOVE : PromotionActions.ADD,
         force_refresh_payment_collection: true,
       },
+    })
+
+    // Re-run calculated shipping pricing (and tax/payment) after the discount changes,
+    // so orders crossing the $75 post-discount threshold update shipping immediately.
+    await refreshCartItemsWorkflow(req.scope).run({
+      input: { cart_id: cartId },
     })
 
     try {

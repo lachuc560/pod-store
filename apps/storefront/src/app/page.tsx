@@ -148,7 +148,7 @@ export default async function HomePage() {
           data-testid="home-seasonal-block"
         >
           <div className={styles.seasonalCopy}>
-            <span className={styles.seasonalBadge}>{holidayCutoff ? site.seasonal.badge : "Holiday gifts"}</span>
+            <span className={styles.seasonalBadge}>{holidayCutoff ? site.seasonal.badge : site.seasonal.evergreen ? site.seasonal.badge : "Holiday gifts"}</span>
             <h1 id="home-lead-heading" className={styles.heroTitle}>
               {site.seasonal.heading}
             </h1>

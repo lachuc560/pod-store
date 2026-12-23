@@ -16,7 +16,7 @@
   ],
   "pricing": {
     "currency": "USD",
-    "base_price": 29.95,
+    "base_price": 32.95,
     "option_deltas": {
       "Size": { "16 x 16 in": 0, "18 x 18 in": 5 }
     }

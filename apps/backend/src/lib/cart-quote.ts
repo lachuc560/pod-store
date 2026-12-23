@@ -170,7 +170,7 @@ export function quoteStandardShipping(
     return { amount: null, free: false, threshold, base_rate: baseRate, rate_placeholder: ratePlaceholder }
   }
 
-  const free = Boolean(threshold?.qualified)
+  const free = baseRate !== null && Boolean(threshold?.qualified)
   return {
     amount: free ? 0 : baseRate,
     free,

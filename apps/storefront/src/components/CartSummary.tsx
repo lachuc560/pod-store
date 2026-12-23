@@ -2,6 +2,10 @@
 
 import type { EnrichedCart } from "@/lib/cart-server"
 import { formatPriceUsd } from "@/lib/filters"
+import {
+  computeFreeShippingProgress,
+  formatFreeShippingBannerMessage,
+} from "@/lib/free-shipping"
 import styles from "./CartSummary.module.css"
 
 export interface CartSummaryProps {
@@ -13,22 +17,23 @@ export function CartSummary({ cart }: CartSummaryProps) {
   // A cart payload from before this field existed has no discount_total or promo_codes.
   const discount =
     typeof cart.discount_total === "number" && cart.discount_total > 0 ? cart.discount_total : 0
-  // The threshold is measured after discounts, the same amount checkout prices shipping on.
-  const afterDiscount = Math.max(0, cart.subtotal - discount)
-  const pct =
-    fs && fs.amount > 0
-      ? Math.min(100, Math.round((afterDiscount / fs.amount) * 100))
-      : 0
+  const progress = fs
+    ? computeFreeShippingProgress({
+        subtotal: cart.subtotal,
+        discountTotal: discount,
+        thresholdAmount: fs.amount,
+        currency: fs.currency,
+      })
+    : null
+  const pct = progress?.percent ?? 0
   const codes = Array.isArray(cart.promo_codes) ? cart.promo_codes.join(", ") : ""
 
   return (
     <div className={styles.summary} data-testid="cart-summary">
-      {fs && (
+      {progress && (
         <div className={styles.progressBox} data-testid="free-shipping-progress">
           <p className={styles.progressText}>
-            {fs.qualified
-              ? `Your order qualifies for free standard shipping (${formatPriceUsd(fs.amount)} or more after discounts).`
-              : `Add ${formatPriceUsd(fs.remaining)} more for free standard shipping (${formatPriceUsd(fs.amount)} or more after discounts).`}
+            {formatFreeShippingBannerMessage(progress)}
           </p>
           <div
             className={styles.progressTrack}

@@ -1,5 +1,5 @@
 {
-  "countries": ["US", "CA", "GB", "AU"],
+  "countries": ["US"],
   "timezone": {
     "value": "America/Chicago",
     "placeholder": true
@@ -33,18 +33,16 @@
     }
   ],
   "seasonal": {
-    "badge": "Holiday cut-off",
+    "badge": "Made to order",
     "heading": "Gifts made to keep",
-    "subheading": "Personalize ornaments, mugs, plaques, and blankets with family names and dates. Printed to order and shipped right to their door.",
-    "ctaLabel": "Shop holiday gifts",
-    "ctaHref": "/explore/christmas",
-    "secondaryLabel": "Browse ornaments",
-    "secondaryHref": "/shop/ornament",
-    "image": "/img/ornament-wreath.jpg",
-    "imageAlt": "Family name wreath ceramic ornament personalized with a watercolor botanical border",
-    "endDate": "2026-12-26T05:59:59Z",
-    "cutoffNote": "The hero no longer states its own order-by date. The cut-off line and countdown come from the delivery estimate (production days plus standard transit days in shipping.json, counted back from the Christmas entry in holidays below). endDate only decides when this hero stops showing: end of Christmas Day, store time.",
-    "placeholder": true
+    "subheading": "Personalize mugs, blankets, plaques, and wall art with family names and dates. Preview your gift live before you buy, shipped across the US.",
+    "ctaLabel": "Shop personalized gifts",
+    "ctaHref": "/shop/personalized-gifts",
+    "secondaryLabel": "Browse custom mugs",
+    "secondaryHref": "/shop/mug",
+    "image": "/img/garden-sales.jpg",
+    "imageAlt": "Wildflower ceramic mug personalized with family names",
+    "evergreen": true
   },
   "topics": [
     {
@@ -223,8 +221,7 @@
   },
   "freeShippingThreshold": {
     "amount": 75,
-    "currency": "USD",
-    "placeholder": true
+    "currency": "USD"
   },
   "returnsStatement": {
     "text": "30-day reprint or refund if anything arrives damaged or misprinted."
@@ -243,14 +240,7 @@
   },
   "delivery": {
     "onTimeShare": null,
-    "premiumBenefit": "Priority production queue and faster tracked shipping."
-  },
-  "payLater": {
-    "installments": 4,
-    "minAmount": 35,
-    "maxAmount": 1500,
-    "currency": "USD",
-    "placeholder": true
+    "premiumBenefit": null
   },
   "cancellationWindow": {
     "minutes": 60
@@ -283,11 +273,10 @@
     "popularMinCarts": 5,
     "newDays": 21,
     "seasonal": {
-      "label": "Holiday pick",
-      "occasion": "christmas",
-      "startDate": "2026-11-01",
-      "endDate": "2026-12-25",
-      "placeholder": true
+      "label": "Gift favorite",
+      "occasion": "birthday",
+      "startDate": "2026-01-01",
+      "endDate": "2027-12-31"
     }
   },
   "nonWorkingDays": [
@@ -313,8 +302,7 @@
     "code": "WELCOME10",
     "text": "Save 10% on eligible items with code WELCOME10 at checkout.",
     "start": "2026-01-01T00:00:00Z",
-    "end": "2027-12-31T23:59:59Z",
-    "placeholder": true
+    "end": "2027-12-31T23:59:59Z"
   },
   "brandStory": {
     "heading": "Made to order, previewed before you buy",

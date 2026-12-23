@@ -5,6 +5,10 @@ import { ChevronDown, ChevronUp, Tag, X } from "lucide-react"
 import { useId, useState, type FormEvent } from "react"
 import type { EnrichedCart } from "@/lib/cart-server"
 import type { CheckoutSession } from "@/lib/checkout-server"
+import {
+  computeFreeShippingProgress,
+  formatFreeShippingBannerMessage,
+} from "@/lib/free-shipping"
 import { Button } from "@/ui/Button"
 import { StoreImage } from "@/ui/StoreImage"
 import { computeCheckoutDisplayTotals, findStandardShippingAmount } from "./checkout-totals"
@@ -39,6 +43,16 @@ export function CheckoutSummary({
     standardOptionAmount: findStandardShippingAmount(session.shipping_options),
   })
   const total = display.total
+  const freeShippingThreshold =
+    session.site_statements?.free_shipping_threshold ?? cart.free_shipping_threshold ?? null
+  const freeShippingProgress = freeShippingThreshold
+    ? computeFreeShippingProgress({
+        subtotal,
+        discountTotal: discount_total,
+        thresholdAmount: freeShippingThreshold.amount,
+        currency: freeShippingThreshold.currency || currency,
+      })
+    : null
 
   async function handleApplyPromo(e: FormEvent) {
     e.preventDefault()
@@ -211,6 +225,11 @@ export function CheckoutSummary({
         )}
       </form>
 
+      {freeShippingProgress && (
+        <p className={styles.promoLabel} data-testid="checkout-free-shipping-progress">
+          {formatFreeShippingBannerMessage(freeShippingProgress)}
+        </p>
+      )}
       <dl className={styles.totalsList}>
         <div className={styles.totalRow}>
           <dt>Subtotal</dt>

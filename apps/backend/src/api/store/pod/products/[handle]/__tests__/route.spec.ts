@@ -215,7 +215,7 @@ describe("GET /store/pod/products/:handle", () => {
     expect(body.product.handle).toBe("wreath-ornament")
     expect(body.product.variants[0]).toMatchObject({
       available: true,
-      price: 12.95,
+      price: 14.95,
       compare_at_price: 16.95,
       ship_from: "US",
       production_days_min: 1,

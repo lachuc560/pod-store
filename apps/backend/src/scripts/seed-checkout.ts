@@ -285,9 +285,16 @@ export async function ensureCheckoutSeeded(
   }
 
   const PREMIUM_SHIPPING_NAME = "Premium Shipping"
+  const premiumMethodEnabled = Boolean(
+    shippingTable.methods?.some((m) => m.code === "premium")
+  )
   const usPremiumRate = shippingTable.rates?.US?.premium
-  if (typeof usPremiumRate === "number" && Number.isFinite(usPremiumRate)) {
-    const premiumOpt = existingOptions.find((o) => o.name === PREMIUM_SHIPPING_NAME)
+  const premiumOpt = existingOptions.find((o) => o.name === PREMIUM_SHIPPING_NAME)
+  if (
+    premiumMethodEnabled &&
+    typeof usPremiumRate === "number" &&
+    Number.isFinite(usPremiumRate)
+  ) {
     if (!premiumOpt) {
       await createShippingOptionsWorkflow(container).run({
         input: [
@@ -348,6 +355,9 @@ export async function ensureCheckoutSeeded(
       })
       logger.info(`Verified shipping option "${PREMIUM_SHIPPING_NAME}" ($${usPremiumRate.toFixed(2)})`)
     }
+  } else if (premiumOpt) {
+    await fulfillmentService.deleteShippingOptions([premiumOpt.id])
+    logger.info(`Removed disabled shipping option "${PREMIUM_SHIPPING_NAME}" (${premiumOpt.id})`)
   }
 
   // 6. Link all existing products without a shipping profile to the default shipping profile (batched)

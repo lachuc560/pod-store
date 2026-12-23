@@ -272,3 +272,17 @@ Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về
 - **Trình duyệt (Edge/Playwright) trên `#107` & `#106`:**
   - `#107` (`held_for_review`): Admin hiển thị đủ `Approve for production` và `Cancel order`.
   - `#106` (thử tạm trạng thái `shipped` khi `fulfil_order_state` vẫn `needs_attention`, sau đó trả về `held_for_review`): Admin hiển thị badge `Needs attention`, nút `Mark as reviewed`, ẩn `Cancel order` kèm dòng hướng dẫn dùng Refund ở mục Payments, và giữ nguyên banner cảnh báo thanh toán; `/track-order` trả `200`, hiển thị `Shipped` và mã vận đơn.
+
+---
+
+## Áp dụng quyết định của Chủ dự án (23/12/2026)
+
+- **Đã xong:**
+  - `3.1`: Cập nhật giá (`ornament 3 in = $14.95`, `pillow 16x16 = $32.95`, `pillow 18x18 = $37.95`), gỡ `placeholder` trong `data/pricing.json`, `check-margins --strict` đạt `528/528` (`0` lỗ).
+  - `3.2`: Chốt bán chỉ Mỹ (`countries: ["US"]`), ship chuẩn `$6.95`, tắt hẳn Premium Shipping (`seed-checkout.ts`, `checkout-helpers.ts`, `shipping/route.ts`), freeship `$75` sau giảm giá đồng bộ trên banner (`free-shipping.ts`), `CartSummary`, `CheckoutSummary`, `promotions/route.ts` và `quoteStandardShipping`, kèm test đơn `>$75` trước giảm / `<$75` sau giảm.
+  - `1.7`: Gỡ `payLater` khỏi `data/site.json`; giữ `WELCOME10` 10%.
+  - `7.6`: Job hằng ngày `cleanup-delivered-order-uploads` (tự xoá ảnh khách 90 ngày sau `delivered`, bỏ qua đơn chưa giao/dispute/`needs_attention`, chạy lại idempotent) kèm test Postgres thật.
+  - Nội dung quanh năm: Đổi `seasonal` hero & `badges.seasonal` trong `data/site.json` sang nội dung quanh năm.
+- **Chưa xong:**
+  - `1.3` (PayPal Sandbox trình duyệt kịch bản treo `PENDING`): Chưa mở được Chrome từ agent vì thiếu `DevToolsActivePort`.
+  - `3.4`, `3.5`, `3.6`, `3.3`, `7.11`: Giữ nguyên `placeholder: true` / `DRAFT:` cho tên shop, pháp nhân, địa chỉ bưu chính, email hỗ trợ, `timezone`, `cartReminder`, `holidays`, `tax.json` (chưa duyệt).

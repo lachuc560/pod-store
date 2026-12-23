@@ -253,7 +253,7 @@ test.describe("T15 experience fixes (N20, N21, N22, section 5 items 2-4)", () =>
       await expect(cards.first()).toBeVisible({ timeout: 10000 })
 
       // N22: Verify two-row shipping option on phones (row 1 = method + price, row 2 = full arrival on one line)
-      // and premium shipping benefit line from data/site.json
+      // with Premium shipping disabled per owner decision
       const shippingMetrics = await page.evaluate(() => {
         const optionCards = [...document.querySelectorAll<HTMLElement>('[data-testid="shipping-option-card"]')]
         return optionCards.map((card) => {
@@ -271,14 +271,13 @@ test.describe("T15 experience fixes (N20, N21, N22, section 5 items 2-4)", () =>
         })
       })
       console.log(`MEASURED_T15_SHIPPING_${width}=${JSON.stringify(shippingMetrics)}`)
-      expect(shippingMetrics.length).toBeGreaterThanOrEqual(2)
+      expect(shippingMetrics.length).toBe(1)
       for (const m of shippingMetrics) {
         expect(m.row1Top).toBeLessThan(m.estTop)
         // Single-line arrival range (never wrapped onto two lines)
         expect(m.estHeight).toBeLessThanOrEqual(26)
       }
-      const premiumCard = shippingMetrics.find((m) => m.code === "premium")
-      expect(premiumCard?.benefitText).toBeTruthy()
+      expect(shippingMetrics.find((m) => m.code === "premium")).toBeUndefined()
 
       await scrollAndCapture(page, `checkout-step2-${width}.png`)
 
