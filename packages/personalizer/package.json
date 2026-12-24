@@ -28,6 +28,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "opentype.js": "^2.0.0"
+    "opentype.js": "^2.0.2"
   }
 }
