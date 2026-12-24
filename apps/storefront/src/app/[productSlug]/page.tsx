@@ -1,12 +1,10 @@
 import { Flag, HelpCircle, ShieldCheck } from "lucide-react"
 import type { Metadata } from "next"
-import { cookies } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 import { preload } from "react-dom"
 import { isConfigPersonalised, resolveStageBaseImage } from "@pod-store/personalizer"
 import { JsonLd } from "@/components/JsonLd"
-import { COUNTRY_COOKIE_NAME, REGION_COOKIE_NAME } from "@/lib/cookie-options"
 import { DeliveryEstimateStatic } from "@/components/product/DeliveryEstimateStatic"
 import { ExploreRelatedSearches } from "@/components/product/ExploreRelatedSearches"
 import belowStyles from "@/components/product/ProductBelowFold.module.css"
@@ -18,6 +16,7 @@ import { ProductReviewsLoader } from "@/components/product/ProductReviewsLoader"
 import { ProductReviewsStatic } from "@/components/product/ProductReviewsStatic"
 import { RecentlyViewedSection } from "@/components/product/RecentlyViewedSection"
 import { ShareMenu } from "@/components/product/ShareMenu"
+import { StagePlaceholder } from "@/components/product/StagePlaceholder"
 import { filterOrderFaqs } from "@/components/product/order-faqs"
 import { refineRelatedSearchTiles } from "@/components/product/related-search-tiles"
 import { RELATED_CARDS_PER_ROW, RelatedCarousel } from "@/components/product/RelatedCarousel"
@@ -25,7 +24,6 @@ import { formatPriceUsd, productHref } from "@/lib/filters"
 import { isApparelProductType } from "@/lib/format"
 import { warmLocalImageAvif } from "@/lib/image-cache"
 import { buildBreadcrumbListJsonLd, buildProductJsonLd } from "@/lib/jsonld"
-import { fetchStoreRegions } from "@/lib/medusa"
 import {
   fetchProductDetail,
   fetchProductReviews,
@@ -33,6 +31,7 @@ import {
   parseProductSlugParam,
   type ProductDetailPayload,
 } from "@/lib/product"
+import { toClientProductDetail } from "@/lib/product-client-detail"
 import { buildRelatedSearchTiles, rankRelatedProducts } from "@/lib/related-products"
 import {
   fetchRecentApprovedReviews,
@@ -40,6 +39,7 @@ import {
   getStoreOrigin,
   searchCatalog,
 } from "@/lib/search"
+import { resolveShopperRegion } from "@/lib/shopper-region"
 import {
   getCatalogSiteData,
   getFreeShippingThresholdUsd,
@@ -290,39 +290,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound()
   }
 
-  const cookieStore = await cookies()
-  const preferredRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value?.trim() || null
-  const preferredCountry = cookieStore.get(COUNTRY_COOKIE_NAME)?.value?.trim().toUpperCase() || null
-
-  const regionsRes = await fetchStoreRegions()
-  const activeRegion =
-    regionsRes.ok && regionsRes.regions.length > 0
-      ? (preferredRegionId
-          ? regionsRes.regions.find((r) => r.id === preferredRegionId)
-          : undefined) ||
-        (preferredCountry
-          ? regionsRes.regions.find((r) =>
-              (r.countries || []).some((c) => c.iso_2?.toUpperCase() === preferredCountry)
-            )
-          : undefined) ||
-        regionsRes.regions.find((r) =>
-          (r.countries || []).some((c) => c.iso_2?.toUpperCase() === "US")
-        ) ||
-        regionsRes.regions[0]
-      : null
-
-  const regionCountry =
-    (preferredCountry &&
-    activeRegion?.countries?.some((c) => c.iso_2?.toUpperCase() === preferredCountry)
-      ? preferredCountry
-      : null) ||
-    activeRegion?.countries?.find((c) => c.iso_2?.toUpperCase() === "US")?.iso_2?.toUpperCase() ||
-    activeRegion?.countries?.[0]?.iso_2?.toUpperCase() ||
-    "US"
+  const shopper = await resolveShopperRegion()
 
   const detailRes = await fetchProductDetail(parsed.handle, {
-    regionId: activeRegion?.id,
-    country: regionCountry,
+    regionId: shopper.regionId,
+    country: shopper.country,
   })
 
   if (!detailRes.ok) {
@@ -376,76 +348,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const stagePlaceholder =
     isPersonalisedProduct && lcpRaw ? (
-      <div className={clientStyles.pzStageShell} aria-hidden="true">
-        <div className={clientStyles.pzStageLabelRow}>
-          <span className={clientStyles.pzStageLabel}>Live preview</span>
-          <span className={clientStyles.pzStageModeTag}>Example</span>
-        </div>
-        <div className={clientStyles.pzStageBox}>
-          <StoreImage
-            src={
-              /^\/img\/.+\.(?:jpe?g|png|webp)$/i.test(lcpRaw) && !lcpRaw.includes("?")
-                ? `${lcpRaw}?w=240`
-                : lcpRaw
-            }
-            alt={detail.product.title}
-            width={240}
-            height={240}
-            priority
-            className={clientStyles.pzStageImg}
-          />
-        </div>
-        <p className={clientStyles.pzStageHint}>Live preview updates as you customize</p>
-      </div>
+      <StagePlaceholder key="stage" src={lcpRaw} alt={detail.product.title} />
     ) : null
-
-  const defaultDeliveryKey = detail.delivery_estimate
-    ? JSON.stringify(detail.delivery_estimate)
-    : null
-  const slimDetail: ProductDetailPayload = {
-    ...detail,
-    shipping: null,
-    payment_options: detail.payment_options
-      ? {
-          ...detail.payment_options,
-          enabled_methods: [],
-        }
-      : null,
-    template: {
-      ...detail.template,
-      id: "",
-      category_path: "",
-      personaliser_fingerprint: null,
-    },
-    product: {
-      ...detail.product,
-      pitch: "",
-      rating: null,
-      review_count: 0,
-      real_review_count: 0,
-      real_rating: null,
-      categories: [],
-      options: detail.template.option_axes.length > 0 ? [] : detail.product.options,
-      variants: detail.product.variants.map((v) => ({
-        ...v,
-        ship_from: null,
-        production_days_min: null,
-        production_days_max: null,
-        delivery_estimate:
-          v.delivery_estimate && JSON.stringify(v.delivery_estimate) === defaultDeliveryKey
-            ? null
-            : v.delivery_estimate,
-      })),
-    },
-    design: {
-      ...detail.design,
-      id: "",
-      uid: "",
-      title: "",
-      pitch: "",
-      tags: { recipient: [], occasion: [], interest: [], style: [] },
-    },
-  }
 
   const supportTicketHref = `/support?product=${encodeURIComponent(detail.product.handle)}`
   const reportDesignHref = `/support?topic=report-design&product=${encodeURIComponent(detail.product.handle)}`
@@ -611,7 +515,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <Breadcrumbs items={breadcrumbs} className={clientStyles.productBreadcrumbs} />
 
       <ProductPageClient
-        detail={{ ...slimDetail, siblings: [] }}
+        detail={toClientProductDetail(detail)}
         returnsStatement={site.returnsStatement?.text ?? null}
         returnsPolicy={
           site.returnsPolicy

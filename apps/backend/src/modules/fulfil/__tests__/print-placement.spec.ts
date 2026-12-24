@@ -126,6 +126,64 @@ describe("print placement: the file matches the product the customer saw", () =>
     expect(ink.width).toBeGreaterThan(0.36)
   })
 
+  it("prints the shopper's photo and words on every own-photo product, inside the printed area", async () => {
+    // Four colors, so a stretched, shifted or missing photo shows up in the pixels.
+    const photo = await sharp({ create: { width: 1600, height: 1600, channels: 3, background: "#d02020" } })
+      .composite([
+        { input: { create: { width: 800, height: 800, channels: 3, background: "#2040d0" } }, left: 800, top: 0 },
+        { input: { create: { width: 800, height: 800, channels: 3, background: "#20a040" } }, left: 0, top: 800 },
+      ])
+      .png()
+      .toBuffer()
+    const designs = published.filter((d) => d.uid.startsWith("photo-"))
+    expect(designs.map((d) => d.uid).sort()).toEqual([
+      "photo-blanket",
+      "photo-mug",
+      "photo-ornament",
+      "photo-plaque",
+      "photo-tshirt",
+    ])
+
+    for (const { uid } of designs) {
+      const { tpl, config } = resolved(uid)
+      const answers: PersonaliserData = {
+        photo: { id: "podup_1", zoom: 1, x: 0, y: 0, cut: false },
+        line1: "The Parkers",
+        line2: "Summer at the lake",
+      }
+      for (const size of printSizesOf(tpl.print_area)) {
+        const spec = resolvePrintSpec(config, tpl.print_area, size)
+        const file = await build(
+          uid,
+          answers,
+          {
+            variantKey: size ? `Size=${size}` : null,
+            env: { ...process.env, ASSET_SIGNING_SECRET: "test_signing_secret_for_print_placement" },
+            loadPhotoBinary: async () => ({ buffer: photo, contentType: "image/png", width: 1600, height: 1600 }),
+          }
+        )
+        const { data, info } = await sharp(file.pngBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+        const at = (xPct: number, yPct: number) => {
+          const x = Math.round(((xPct - spec.box.x) / spec.box.w) * info.width)
+          const y = Math.round(((yPct - spec.box.y) / spec.box.h) * info.height)
+          return [...data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4)]
+        }
+        const box = config.fields.find((f) => f.id === "photo")!.layer as Record<"x" | "y" | "w" | "h", number>
+        const quarter = (qx: number, qy: number) => at(box.x + box.w * qx, box.y + box.h * qy)
+        expect(quarter(0.25, 0.25), `${uid} ${size}`).toEqual([208, 32, 32, 255])
+        expect(quarter(0.75, 0.25), `${uid} ${size}`).toEqual([32, 64, 208, 255])
+        expect(quarter(0.25, 0.75), `${uid} ${size}`).toEqual([32, 160, 64, 255])
+        // Nothing around the photo: the product's own color stays.
+        expect(at(box.x - 0.6, box.y + box.h / 2)[3], `${uid} ${size}`).toBe(0)
+        // A person looks at every photo; nothing else may be wrong with the file.
+        expect(file.manualReviewReasons, `${uid} ${size}`).toContain(
+          'Customer photo for "Your photo". Check it before printing.'
+        )
+        expect(file.manualReviewReasons.join(" "), `${uid} ${size}`).not.toMatch(/outside|below minimum|not be loaded/)
+      }
+    }
+  }, 120_000)
+
   it("wraps a mug file around the mug: the pictured side sits three quarters along", async () => {
     const file = await build("garden", { heading: "Grandma's Garden" }, { variantKey: "Size=11 oz" })
     expect(file.widthPx / file.heightPx).toBeCloseTo(8.5 / 3.5, 1)

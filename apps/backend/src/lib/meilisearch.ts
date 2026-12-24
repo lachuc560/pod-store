@@ -26,6 +26,7 @@ export interface ProductSearchDocument {
   thumbnail: string | null
   hover_image?: string | null
   is_personalised?: boolean
+  accepts_photo?: boolean
   colour_swatches?: ColourSwatch[]
   option_hint?: string | null
   badge?: ProductBadge | null

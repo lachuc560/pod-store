@@ -14,6 +14,8 @@ Lệnh tạo ra trong `logs/print-guide/`:
 - `<mẫu>__<sản phẩm>.jpg`: ảnh sản phẩm có vẽ khung. File PNG phủ đúng khung lớn nhất trong ảnh.
 - `sheet-0.jpg` đến `sheet-4.jpg`: xem nhanh tất cả.
 
+Năm sản phẩm in ảnh khách (`photo-mug`, `photo-ornament`, `photo-blanket`, `photo-plaque`, `photo-tshirt`) không có trong danh sách, vì chỉ in ảnh và chữ của khách. Designer không phải làm file cho chúng.
+
 ## Quy tắc của một file in
 
 - PNG nền trong suốt, đúng tỉ lệ khung, đủ px như trong `files.csv`.

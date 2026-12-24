@@ -1,0 +1,165 @@
+.studio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.stepTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.typeList,
+.designList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.typeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.typeLink[aria-current] {
+  border-color: var(--color-interactive-selected-border);
+  background: var(--color-interactive-selected-bg);
+  color: var(--color-badge-primary-text);
+}
+
+/* Phones scroll the designs sideways, so the preview stays close to the choice. */
+.designList {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: var(--space-1);
+  scroll-snap-type: x proximity;
+}
+
+.designList > li {
+  flex: 0 0 148px;
+  scroll-snap-align: start;
+}
+
+.designLink {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.designLink[aria-current] {
+  border-color: var(--color-interactive-selected-border);
+  background: var(--color-interactive-selected-bg);
+}
+
+.designMedia {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-sunken);
+}
+
+.designImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.selectedMark {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+}
+
+.designName {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+
+.designMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: auto;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.photoTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+  color: var(--color-badge-primary-text);
+}
+
+.note {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.detailLink {
+  color: var(--color-text-link);
+}
+
+.typeLink:focus-visible,
+.designLink:focus-visible,
+.detailLink:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+@media (hover: hover) {
+  .typeLink:hover,
+  .designLink:hover {
+    border-color: var(--color-interactive-selected-border);
+  }
+}
+
+@media (min-width: 990px) {
+  .designList > li {
+    flex-basis: 180px;
+  }
+}

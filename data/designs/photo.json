@@ -1,0 +1,987 @@
+[
+  {
+    "uid": "photo-mug",
+    "title": "Your Photo Mug",
+    "pitch": "A plain white mug with nothing on it but your own photo and up to two lines of text. See it on the mug before you order.",
+    "templates": [
+      "mug"
+    ],
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "family",
+        "her",
+        "him",
+        "friends"
+      ],
+      "occasion": [
+        "birthday",
+        "christmas"
+      ],
+      "interest": [
+        "coffee"
+      ],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/photo-mug-example.jpg",
+      "img/mug-white-blank.jpg"
+    ],
+    "print_mode": "text-only",
+    "sample_values": {
+      "line1": "The Parkers",
+      "line2": "Summer at the lake"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/mug-white-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": -42.49,
+          "y": 30.24,
+          "w": 120.65,
+          "h": 49.68
+        },
+        "layouts": {
+          "field": "shape",
+          "by": {
+            "rounded": {
+              "layers": {
+                "photo": {
+                  "shape": "rounded"
+                }
+              }
+            },
+            "circle": {
+              "layers": {
+                "photo": {
+                  "shape": "circle"
+                }
+              }
+            },
+            "heart": {
+              "layers": {
+                "photo": {
+                  "shape": "heart"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "photo",
+          "type": "photo",
+          "label": "Your photo",
+          "minPx": 800,
+          "allowLowResolution": true,
+          "layer": {
+            "x": 35.2,
+            "y": 34.5,
+            "w": 24,
+            "h": 24,
+            "shape": "rounded"
+          }
+        },
+        {
+          "id": "shape",
+          "type": "choice",
+          "display": "pill",
+          "label": "Photo shape",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Circle",
+              "value": "circle"
+            },
+            {
+              "label": "Heart",
+              "value": "heart"
+            }
+          ]
+        },
+        {
+          "id": "line1",
+          "type": "text",
+          "label": "First line",
+          "max": 22,
+          "placeholder": "The Parkers",
+          "required": false,
+          "layer": {
+            "x": 47.2,
+            "y": 64.6,
+            "size": 5,
+            "fontFrom": "lettering",
+            "maxWidth": 32,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line2",
+          "type": "text",
+          "label": "Second line",
+          "max": 30,
+          "placeholder": "Summer at the lake",
+          "required": false,
+          "layer": {
+            "x": 47.2,
+            "y": 71,
+            "size": 2.6,
+            "fontFrom": "lettering",
+            "maxWidth": 30,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "lettering",
+          "type": "choice",
+          "display": "pill",
+          "label": "Lettering",
+          "options": [
+            {
+              "label": "Script",
+              "value": "script"
+            },
+            {
+              "label": "Classic",
+              "value": "serif"
+            },
+            {
+              "label": "Handwritten",
+              "value": "hand"
+            },
+            {
+              "label": "Plain",
+              "value": "sans"
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Text color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "photo-ornament",
+    "title": "Your Photo Ornament",
+    "pitch": "A white ceramic ornament with your photo and up to two lines of text, such as a name and a year.",
+    "templates": [
+      "ornament"
+    ],
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "family",
+        "parents",
+        "grandparents"
+      ],
+      "occasion": [
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/photo-ornament-example.jpg",
+      "img/ornament-white-blank.jpg"
+    ],
+    "print_mode": "text-only",
+    "sample_values": {
+      "line1": "The Parkers",
+      "line2": "Summer at the lake"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/ornament-white-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 20,
+          "y": 28,
+          "w": 61,
+          "h": 61
+        },
+        "layouts": {
+          "field": "shape",
+          "by": {
+            "rounded": {
+              "layers": {
+                "photo": {
+                  "shape": "rounded"
+                }
+              }
+            },
+            "circle": {
+              "layers": {
+                "photo": {
+                  "shape": "circle"
+                }
+              }
+            },
+            "heart": {
+              "layers": {
+                "photo": {
+                  "shape": "heart"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "photo",
+          "type": "photo",
+          "label": "Your photo",
+          "minPx": 800,
+          "allowLowResolution": true,
+          "layer": {
+            "x": 37.4,
+            "y": 37.5,
+            "w": 26,
+            "h": 26,
+            "shape": "rounded"
+          }
+        },
+        {
+          "id": "shape",
+          "type": "choice",
+          "display": "pill",
+          "label": "Photo shape",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Circle",
+              "value": "circle"
+            },
+            {
+              "label": "Heart",
+              "value": "heart"
+            }
+          ]
+        },
+        {
+          "id": "line1",
+          "type": "text",
+          "label": "First line",
+          "max": 22,
+          "placeholder": "The Parkers",
+          "required": false,
+          "layer": {
+            "x": 50.4,
+            "y": 69.8,
+            "size": 5.6,
+            "fontFrom": "lettering",
+            "maxWidth": 40,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line2",
+          "type": "text",
+          "label": "Second line",
+          "max": 30,
+          "placeholder": "Summer at the lake",
+          "required": false,
+          "layer": {
+            "x": 50.4,
+            "y": 77,
+            "size": 2.6,
+            "fontFrom": "lettering",
+            "maxWidth": 28,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "lettering",
+          "type": "choice",
+          "display": "pill",
+          "label": "Lettering",
+          "options": [
+            {
+              "label": "Script",
+              "value": "script"
+            },
+            {
+              "label": "Classic",
+              "value": "serif"
+            },
+            {
+              "label": "Handwritten",
+              "value": "hand"
+            },
+            {
+              "label": "Plain",
+              "value": "sans"
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Text color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "photo-blanket",
+    "title": "Your Photo Blanket",
+    "pitch": "A soft white blanket with one large photo and up to two lines of text underneath. Use the sharpest photo you have, because it prints big.",
+    "templates": [
+      "blanket"
+    ],
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "family",
+        "parents",
+        "grandparents",
+        "pets"
+      ],
+      "occasion": [
+        "birthday",
+        "christmas"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/photo-blanket-example.jpg",
+      "img/blanket-white-blank.jpg"
+    ],
+    "print_mode": "text-only",
+    "sample_values": {
+      "line1": "The Parkers",
+      "line2": "Summer at the lake"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/blanket-white-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 16,
+          "y": 8,
+          "w": 68,
+          "h": 84
+        },
+        "layouts": {
+          "field": "shape",
+          "by": {
+            "rounded": {
+              "layers": {
+                "photo": {
+                  "shape": "rounded"
+                }
+              }
+            },
+            "circle": {
+              "layers": {
+                "photo": {
+                  "shape": "circle"
+                }
+              }
+            },
+            "heart": {
+              "layers": {
+                "photo": {
+                  "shape": "heart"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "photo",
+          "type": "photo",
+          "label": "Your photo",
+          "minPx": 1500,
+          "allowLowResolution": true,
+          "layer": {
+            "x": 30.4,
+            "y": 18,
+            "w": 40,
+            "h": 40,
+            "shape": "rounded"
+          }
+        },
+        {
+          "id": "shape",
+          "type": "choice",
+          "display": "pill",
+          "label": "Photo shape",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Circle",
+              "value": "circle"
+            },
+            {
+              "label": "Heart",
+              "value": "heart"
+            }
+          ]
+        },
+        {
+          "id": "line1",
+          "type": "text",
+          "label": "First line",
+          "max": 22,
+          "placeholder": "The Parkers",
+          "required": false,
+          "layer": {
+            "x": 50.4,
+            "y": 67,
+            "size": 8,
+            "fontFrom": "lettering",
+            "maxWidth": 54,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line2",
+          "type": "text",
+          "label": "Second line",
+          "max": 30,
+          "placeholder": "Summer at the lake",
+          "required": false,
+          "layer": {
+            "x": 50.4,
+            "y": 76.5,
+            "size": 3.2,
+            "fontFrom": "lettering",
+            "maxWidth": 48,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "lettering",
+          "type": "choice",
+          "display": "pill",
+          "label": "Lettering",
+          "options": [
+            {
+              "label": "Script",
+              "value": "script"
+            },
+            {
+              "label": "Classic",
+              "value": "serif"
+            },
+            {
+              "label": "Handwritten",
+              "value": "hand"
+            },
+            {
+              "label": "Plain",
+              "value": "sans"
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Text color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "photo-plaque",
+    "title": "Your Photo Plaque",
+    "pitch": "An acrylic plaque for a desk or shelf with your photo and up to two lines of text.",
+    "templates": [
+      "plaque"
+    ],
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "family",
+        "couples",
+        "friends",
+        "pets"
+      ],
+      "occasion": [
+        "anniversary",
+        "memorial"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/photo-plaque-example.jpg",
+      "img/plaque-white-blank.jpg"
+    ],
+    "print_mode": "text-only",
+    "sample_values": {
+      "line1": "The Parkers",
+      "line2": "Summer at the lake"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/plaque-white-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 25,
+          "y": 15,
+          "w": 50,
+          "h": 68
+        },
+        "layouts": {
+          "field": "shape",
+          "by": {
+            "rounded": {
+              "layers": {
+                "photo": {
+                  "shape": "rounded"
+                }
+              }
+            },
+            "circle": {
+              "layers": {
+                "photo": {
+                  "shape": "circle"
+                }
+              }
+            },
+            "heart": {
+              "layers": {
+                "photo": {
+                  "shape": "heart"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fields": {
+        "name": null
+      },
+      "add": [
+        {
+          "id": "photo",
+          "type": "photo",
+          "label": "Your photo",
+          "minPx": 1000,
+          "allowLowResolution": true,
+          "layer": {
+            "x": 33.2,
+            "y": 20.5,
+            "w": 34,
+            "h": 34,
+            "shape": "rounded"
+          }
+        },
+        {
+          "id": "shape",
+          "type": "choice",
+          "display": "pill",
+          "label": "Photo shape",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Circle",
+              "value": "circle"
+            },
+            {
+              "label": "Heart",
+              "value": "heart"
+            }
+          ]
+        },
+        {
+          "id": "line1",
+          "type": "text",
+          "label": "First line",
+          "max": 22,
+          "placeholder": "The Parkers",
+          "required": false,
+          "layer": {
+            "x": 50.2,
+            "y": 62.5,
+            "size": 6.4,
+            "fontFrom": "lettering",
+            "maxWidth": 42,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line2",
+          "type": "text",
+          "label": "Second line",
+          "max": 30,
+          "placeholder": "Summer at the lake",
+          "required": false,
+          "layer": {
+            "x": 50.2,
+            "y": 71,
+            "size": 2.6,
+            "fontFrom": "lettering",
+            "maxWidth": 38,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "lettering",
+          "type": "choice",
+          "display": "pill",
+          "label": "Lettering",
+          "options": [
+            {
+              "label": "Script",
+              "value": "script"
+            },
+            {
+              "label": "Classic",
+              "value": "serif"
+            },
+            {
+              "label": "Handwritten",
+              "value": "hand"
+            },
+            {
+              "label": "Plain",
+              "value": "sans"
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Text color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#2b2623"
+            },
+            {
+              "label": "Forest",
+              "value": "#2f5d4a"
+            },
+            {
+              "label": "Navy",
+              "value": "#27406b"
+            },
+            {
+              "label": "Berry red",
+              "value": "#a8323c"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  },
+  {
+    "uid": "photo-tshirt",
+    "title": "Your Photo T-Shirt",
+    "pitch": "A gray cotton t-shirt with your photo on the chest and up to two lines of text below it.",
+    "templates": [
+      "tshirt"
+    ],
+    "compare_at_price": null,
+    "tags": {
+      "recipient": [
+        "family",
+        "him",
+        "her",
+        "friends"
+      ],
+      "occasion": [
+        "birthday"
+      ],
+      "interest": [],
+      "style": [
+        "classic"
+      ]
+    },
+    "art_image_paths": [
+      "img/photo-tshirt-example.jpg",
+      "img/tshirt-gray-blank.jpg"
+    ],
+    "print_mode": "text-only",
+    "sample_values": {
+      "line1": "The Parkers",
+      "line2": "Summer at the lake"
+    },
+    "overrides": {
+      "stage": {
+        "image": "img/tshirt-gray-blank.jpg",
+        "ratio": 1,
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        "print_box": {
+          "x": 32.75,
+          "y": 24,
+          "w": 34.5,
+          "h": 46
+        },
+        "layouts": {
+          "field": "shape",
+          "by": {
+            "rounded": {
+              "layers": {
+                "photo": {
+                  "shape": "rounded"
+                }
+              }
+            },
+            "circle": {
+              "layers": {
+                "photo": {
+                  "shape": "circle"
+                }
+              }
+            },
+            "heart": {
+              "layers": {
+                "photo": {
+                  "shape": "heart"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fields": {
+        "headline": null
+      },
+      "add": [
+        {
+          "id": "photo",
+          "type": "photo",
+          "label": "Your photo",
+          "minPx": 1200,
+          "allowLowResolution": true,
+          "layer": {
+            "x": 39,
+            "y": 27,
+            "w": 22,
+            "h": 22,
+            "shape": "rounded"
+          }
+        },
+        {
+          "id": "shape",
+          "type": "choice",
+          "display": "pill",
+          "label": "Photo shape",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Circle",
+              "value": "circle"
+            },
+            {
+              "label": "Heart",
+              "value": "heart"
+            }
+          ]
+        },
+        {
+          "id": "line1",
+          "type": "text",
+          "label": "First line",
+          "max": 16,
+          "placeholder": "The Parkers",
+          "required": false,
+          "layer": {
+            "x": 50,
+            "y": 54.5,
+            "size": 3.6,
+            "fontFrom": "lettering",
+            "maxWidth": 32,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "line2",
+          "type": "text",
+          "label": "Second line",
+          "max": 24,
+          "placeholder": "Summer at the lake",
+          "required": false,
+          "layer": {
+            "x": 50,
+            "y": 60.5,
+            "size": 1.9,
+            "fontFrom": "lettering",
+            "maxWidth": 32,
+            "colorFrom": "ink"
+          }
+        },
+        {
+          "id": "lettering",
+          "type": "choice",
+          "display": "pill",
+          "label": "Lettering",
+          "options": [
+            {
+              "label": "Script",
+              "value": "script"
+            },
+            {
+              "label": "Classic",
+              "value": "serif"
+            },
+            {
+              "label": "Handwritten",
+              "value": "hand"
+            },
+            {
+              "label": "Plain",
+              "value": "sans"
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "type": "choice",
+          "display": "swatch",
+          "label": "Text color",
+          "options": [
+            {
+              "label": "Ink black",
+              "value": "#1f1f1f"
+            },
+            {
+              "label": "White",
+              "value": "#ffffff"
+            },
+            {
+              "label": "Navy",
+              "value": "#1f3154"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "ready"
+  }
+]

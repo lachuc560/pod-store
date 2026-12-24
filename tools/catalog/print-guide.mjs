@@ -48,7 +48,8 @@ const designs = readdirSync(join(DATA, "designs"))
     const parsed = readJson(join(DATA, "designs", f))
     return Array.isArray(parsed) ? parsed : parsed.designs
   })
-  .filter((d) => d.status === "ready" && (!only || only.includes(d.uid)))
+  // A "text-only" design prints only what the shopper adds, so the designer owes it no file.
+  .filter((d) => d.status === "ready" && d.print_mode !== "text-only" && (!only || only.includes(d.uid)))
 
 const FONTS = {
   script: ["Great Vibes", "great-vibes.ttf"],

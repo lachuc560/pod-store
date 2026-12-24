@@ -214,7 +214,7 @@ Chia việc giữa Claude và Antigravity: [T18-work-split.md](tasks/T18-work-sp
 ### Bước 7 — Chuẩn bị trước khi chạy Quảng cáo quy mô lớn (P1)
 
 - [ ] **1.8 (P1):** Bật Apple Pay & Google Pay live: thêm `/.well-known/apple-developer-merchantid-domain-association`, xác thực domain trong Stripe Live, test thật trên iPhone (Safari) & Android (Chrome), bật `STRIPE_WALLETS_ENABLED=1` (và `STRIPE_AUTOMATIC_PAYMENT_METHODS=1`) để hiện lại nhãn `"Card, Apple Pay or Google Pay"` và nút express trên trang sản phẩm.
-- [ ] **1.7 (P1):** Quyết định và bật thật trả góp (`payLater`) nếu tương thích `capture: false` của Stripe, hoặc giữ nguyên trạng thái đã gỡ.
+- [x] **1.7 (P1):** Quyết định về trả góp (`payLater`). *(Chủ dự án chốt 24/12: không làm, giữ trạng thái đã gỡ.)*
 - [ ] **2.10 (P1):** Tích hợp webhook nhận trạng thái/mã vận đơn từ Merchize (kèm xác thực chữ ký + mở đường dẫn trong [infra/Caddyfile](../infra/Caddyfile)). *(Đã hoàn thiện route `POST /webhooks/merchize` xác thực `merchize-webhook-key`, idempotency claim, xử lý tracking đa kiện/status/lỗi địa chỉ-importer, mở đường dẫn trong `infra/Caddyfile`, pass `merchize-webhook.spec.ts` + HTTP live test local; chờ domain HTTPS thật để đăng ký URL lên Merchize Seller Dashboard).*
 - [ ] **2.11 (P1):** Tích hợp nhà in dự phòng thứ 2 cho các sản phẩm bán chạy.
 - [ ] **3.7 (P1):** Thu thập ảnh & đánh giá thật từ đơn hàng thật qua email mời đánh giá hậu giao hàng.
@@ -228,9 +228,9 @@ Chia việc giữa Claude và Antigravity: [T18-work-split.md](tasks/T18-work-sp
 - [ ] **6.1 (P2):** Mở dần 24 thiết kế đang để nháp khi đủ file in 300 DPI và SKU nhà in.
 - [ ] **6.2 (P2):** Báo cáo doanh thu & ROAS theo kênh quảng cáo.
 - [ ] **6.3 (P2):** Mở thị trường Anh (UK), Canada (CA), Úc (AU): Medusa Regions, VAT/GST, phí ship, chính sách riêng từng nước.
-- [ ] **6.4 (P2):** Xây trang tự thiết kế đầy đủ cho `/create`.
-- [ ] **6.5 (P2 + vận hành CVE):** Lập lịch nâng cấp định kỳ Medusa và Next.js (riêng bản vá lỗ hổng bảo mật CVE nghiêm trọng phải xử lý ngay trong vận hành, không chờ P2).
-- [ ] **1.9 (Khuyến nghị bỏ / P2):** Không làm trang nhập khóa thanh toán trong Admin vì rủi ro bảo mật cao; dùng Secret Manager (`4.8`).
+- [x] **6.4 (P2):** Xây trang tự thiết kế đầy đủ cho `/create`. *(24/12: chọn sản phẩm, chọn mẫu hoặc ảnh của mình, xem trước và thêm vào giỏ trên cùng một trang. Thêm 5 sản phẩm in ảnh khách trong [photo.json](../data/designs/photo.json), không cần file của designer. Khách chỉnh trong khung có sẵn, không kéo thả tự do. Khổ in vẫn chờ mẫu thật như mọi sản phẩm khác, `2.8`.)*
+- [ ] **6.5 (P2 + vận hành CVE):** Lập lịch nâng cấp định kỳ Medusa và Next.js (riêng bản vá lỗ hổng bảo mật CVE nghiêm trọng phải xử lý ngay trong vận hành, không chờ P2). *(24/12: [dependabot.yml](../.github/dependabot.yml) mở PR hằng tuần, [dependency-audit.yml](../.github/workflows/dependency-audit.yml) quét hằng ngày, quy trình ở DEPLOY mục 5b. Đã vá 4 lỗ hổng mức cao của `sharp` và `dompurify`. **Còn chờ:** chạy thử workflow `Dependency Audit` một lần trên GitHub.)*
+- [x] **1.9 (Khuyến nghị bỏ / P2):** Không làm trang nhập khóa thanh toán trong Admin vì rủi ro bảo mật cao; dùng Secret Manager (`4.8`). *(Chủ dự án chốt bỏ 24/12.)*
 
 ---
 

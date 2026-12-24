@@ -142,6 +142,13 @@ bash scripts/deploy.sh deploy \
   --env-file infra/.env.prod
 ```
 
+## 5b. Dependency Updates
+
+- **Every day** `.github/workflows/dependency-audit.yml` runs `pnpm audit --prod --audit-level high`. A red run means a package we ship has a known high or critical vulnerability. Fix it the same day: raise the version (or add an entry under `overrides` in `pnpm-workspace.yaml` when another package pins it), run the tests below, then deploy.
+- **Every Monday** Dependabot (`.github/dependabot.yml`) opens pull requests, grouped as Medusa, Next.js with React, and everything else. Nothing merges by itself.
+- **Before merging:** CI is green. For Medusa, Next.js, React, `sharp` or a payment package, also run Nightly Gate on the branch, and `bash scripts/test-payments.sh` when checkout code or a payment package changed. For Medusa, read its release notes for database migrations first; `scripts/deploy.sh` backs up before it migrates.
+- Major versions are a planned task, not a routine merge.
+
 ## 6. Rollback Procedure
 
 Be explicit about database compatibility before rolling back:

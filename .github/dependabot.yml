@@ -1,0 +1,30 @@
+# Weekly update pull requests. They are never merged by themselves: CI must pass, and a Medusa or
+# Next.js change also needs a Nightly Gate run on its branch (docs/DEPLOY.md, "Dependency updates").
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:20"
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    # A new release waits a week, so a broken or hijacked one is usually pulled before we see it.
+    cooldown:
+      default-days: 7
+    groups:
+      medusa:
+        patterns: ["@medusajs/*"]
+      next:
+        patterns: ["next", "react", "react-dom", "@types/react", "@types/react-dom"]
+      other-small:
+        patterns: ["*"]
+        exclude-patterns: ["@medusajs/*", "next", "react", "react-dom", "@types/react", "@types/react-dom"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+      timezone: Asia/Ho_Chi_Minh

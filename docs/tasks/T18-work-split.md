@@ -337,3 +337,36 @@ Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về
 - Kiểm tra tĩnh & margin: `pnpm typecheck`, `pnpm lint`, `pnpm catalog:validate`, `node scripts/generate-launch-checklist.mjs --check` (`CHECKLIST: UP TO DATE`), `check-margins --strict --shipping-map logs/merchize-onboarding/merchize-shipping-rates.json` (`scenarios=528 negative=0 missing_supply=0`) đều đạt.
 - 2 test cần Docker + test dọn ảnh 90 ngày: `t14-startup-demo-check.spec.ts` (`1/1`), `t14-rereview-db-redis.spec.ts` (`11/11`), `cleanup-delivered-order-uploads.spec.ts` (`1/1`) đều đạt (`13/13`).
 - `pnpm test` theo từng workspace: `@pod-store/personalizer` (`4/4` file, `24/24` test PASS), `@pod-store/catalog-tools` (`41/41` test PASS), `storefront` (`34/34` file, `192/192` test PASS), `backend` (`66/69` file, `437/440` test PASS; 3 test trượt chỉ do môi trường Windows: `customer-emails.spec.ts` thiếu `openssl`, `print-placement.spec.ts` & `t06-fixes.spec.ts` Item 22 lỗi `EPERM symlink` — xác minh đầy đủ trên Ubuntu CI).
+
+## Claude: trang `/create`, lịch vá bảo mật, kế hoạch test (24/12/2026)
+
+Đã ghi vào thư mục, **chưa commit**. Nền là `122d81d`.
+
+- **`6.4` Trang `/create`:** chọn sản phẩm, chọn mẫu hoặc ảnh của mình, xem trước, thêm vào giỏ trên một trang. Địa chỉ dạng `/create?type=mug&design=...`, có tham số thì `noindex`.
+- **5 sản phẩm in ảnh khách** (`data/designs/photo.json`): cốc, ornament, chăn, plaque, áo thun. Giá lấy theo giá gốc của từng loại đã duyệt. `print_mode: text-only`, nên không cần file của designer. Ảnh nền là ảnh sản phẩm có sẵn đã xoá hoạ tiết. Mọi đơn có ảnh vẫn bị giữ chờ duyệt.
+- **Lỗi có từ trước, đã sửa:** bản xem trước không tải kiểu chữ thật, khách thấy chữ dự phòng còn file in dùng Great Vibes, Caveat. Đã khai báo font trong `globals.css`, có test `preview-fonts.test.ts`.
+- **`6.5` Bản vá:** `dependabot.yml` (PR hằng tuần), `dependency-audit.yml` (quét hằng ngày), quy trình ở DEPLOY mục 5b. **Hai file này chưa có trong thư mục:** `.github/` không cho Claude ghi từ xa, chủ dự án nhận file trong chat và tự chép vào. Nâng `sharp` lên `0.35.6` và ép `dompurify` từ `3.5.0`, hết 4 lỗ hổng mức cao. `sharp` đọc ảnh khách tải lên nên phải vá ngay.
+- **`1.7`, `1.9`:** chủ dự án chốt không làm, đã tick.
+- **Kế hoạch test:** `docs/TEST-PLAN.md`.
+
+**Kết quả ở máy Claude:** typecheck, validate, checklist, hardening đạt; backend 439/441 (2 test cần Docker); storefront 196/196; personalizer 24/24; catalog-tools 41/41; e2e trên bản build 66/67. Test còn lại (`t13-tester-findings` Items 4 & 12) đo 30px thay vì 28px, chạy trên code `122d81d` ở máy này cũng ra 30px.
+
+**Nhờ Antigravity:**
+1. `pnpm install`, `pnpm catalog:import:live`, `pnpm --filter backend run search:reindex` (chỉ mục có thêm trường `accepts_photo`, thiếu bước này thì `/create` không thấy sản phẩm ảnh). Mở `/create`, làm T1 đến T4 trong `docs/TEST-PLAN.md`.
+2. Chạy `pnpm test`, 2 test cần Docker, `bash scripts/test-payments.sh`.
+3. Xem chủ dự án đã chép `.github/dependabot.yml` và `.github/workflows/dependency-audit.yml` chưa. Chưa có thì hỏi, không tự viết lại. Commit, push khi chủ dự án cho phép, chạy CI và Nightly Gate trên đúng commit đó. Để ý điểm tốc độ trang sản phẩm, vì trang giờ tải thêm font.
+
+**Cần hỏi Merchize:** plaque là acrylic trong suốt, ảnh khách có được in lớp trắng lót phía sau không.
+
+**Còn hở, chưa sửa:** `customer:erase` vẫn để lại bản sao file in và CSV trên ổ đĩa máy chủ.
+
+**Antigravity kiểm chứng (24/12/2026):**
+- `pnpm install --frozen-lockfile` (`1134` entries), `pnpm --filter @pod-store/personalizer run build`, `pnpm catalog:import:live` (`designs: created=5`, `products: created=5`, `links: created=10`, `IMPORT: created=20 updated=0 unchanged=566`), `pnpm --filter backend run search:reindex` (`indexed=45 skipped=29`), kiểm tra `/api/search?limit=100` có đủ `5` sản phẩm `accepts_photo: true` (`photo-mug-mug`, `photo-ornament-ornament`, `photo-blanket-blanket`, `photo-plaque-plaque`, `photo-tshirt-tshirt`).
+- `/create` + **T1–T4** trên trình duyệt (Playwright Chromium, bản build production `58000`/`59000`):
+  - `e2e/create-studio.spec.ts`: `3/3` PASS (`1280px`, `390px`, đổi sản phẩm/thiết kế).
+  - **T1–T4 trên Desktop (`1280x900`) & Mobile (`390x844`)**: Đạt toàn bộ. T1: ảnh dọc `1200x1800` & ngang `1800x1200` không méo tỷ lệ, kéo/zoom/pan cập nhật hình trên cốc, `?type=mug&design=` có `noindex`. T2: chữ dài tối đa (`22`/`30` ký tự) nằm gọn trong SVG, tải đủ 4 font thật `/fonts/*.woff2` (`Great Vibes`, `Playfair Display`, `Caveat`, `DM Sans`), đổi đủ 3 khung (`Rounded`, `Circle`, `Heart`) và màu chữ. T3: ảnh `400x400` hiện cảnh báo `"This photo is small (400 x 400) and may print blurry."`, file `.txt` bị chặn với `"That file is not a supported photo. Choose a JPG, PNG, or WebP."`. T4: sửa chữ trong giỏ (`Updated Parkers`) cập nhật cả chi tiết lẫn hình SVG xem trước; giá số lượng `1/2/3/4` đạt đúng `$19.95` / `$37.90` (-5%) / `$53.85` (-10%) / `$67.84` (-15%).
+- Kiểm tra tĩnh & bảo mật: `pnpm typecheck`, `pnpm lint`, `pnpm catalog:validate`, `node scripts/generate-launch-checklist.mjs --check` (`CHECKLIST: UP TO DATE`), `check-container-hardening.mjs`, `check-no-prod-down-v.mjs`, `pnpm audit --prod --audit-level high` (`0` lỗi mức cao/nghiêm trọng), `check-margins --strict --shipping-map logs/merchize-onboarding/merchize-shipping-rates.json` (`scenarios=528 negative=0 missing_supply=0`) đều đạt.
+- 2 test cần Docker: `t14-startup-demo-check.spec.ts` (`1/1`) và `t14-rereview-db-redis.spec.ts` (`11/11`) đạt `12/12`.
+- Toàn bộ test workspace: `@pod-store/personalizer` (`24/24`), `@pod-store/catalog-tools` (`41/41`), `tools/reviews/test/*.test.mjs` (đạt), `storefront` (`36/36` file, `196/196`), `backend` (`66/69` file, `438/441`; chỉ trượt 3 test phụ thuộc hệ điều hành Windows: `customer-emails.spec.ts` thiếu `openssl`, `print-placement.spec.ts` & `t06-fixes.spec.ts` Item 22 lỗi `EPERM symlink`).
+- `bash scripts/test-payments.sh`: `18/18` PASS (`8.6m`).
+- **Mục 3 (`.github/`):** Đã được chủ dự án xác nhận và chép nguyên văn 2 file từ `Claude outputs/` vào `.github/dependabot.yml` và `.github/workflows/dependency-audit.yml` trước khi commit/push.

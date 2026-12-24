@@ -62,6 +62,8 @@ export interface SearchProductHit {
   placeholder?: boolean
   demo?: boolean
   is_personalised?: boolean
+  /** The shopper can upload a photo for this design. */
+  accepts_photo?: boolean
   rating?: number | null
   review_count?: number | null
 }

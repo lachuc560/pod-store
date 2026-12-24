@@ -12,3 +12,7 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - lucide-react@1.86.0
+
+# Security fix for a package that @medusajs/cloud pins. Remove once Medusa ships 3.5.0 or newer.
+overrides:
+  dompurify: ^3.5.0

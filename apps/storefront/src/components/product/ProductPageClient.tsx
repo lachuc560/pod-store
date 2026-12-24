@@ -109,6 +109,8 @@ export interface ProductPageClientProps {
   siblingsSlot?: ReactNode
   /** Share control rendered beside the wishlist heart next to the buy button. */
   shareSlot?: ReactNode
+  /** Heading level of the product title. A page with its own `h1` passes 3. */
+  titleLevel?: 1 | 3
 }
 
 function ProductAccordionSection({
@@ -206,7 +208,9 @@ export function ProductPageClient({
   paymentOptionsSlot = null,
   siblingsSlot = null,
   shareSlot = null,
+  titleLevel = 1,
 }: ProductPageClientProps) {
+  const TitleTag = titleLevel === 3 ? "h3" : "h1"
   const { addItems } = useCart()
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() =>
     makeInitialOptions(detail)
@@ -807,7 +811,7 @@ export function ProductPageClient({
         </span>
       )}
 
-      <h1 className={styles.title}>{detail.product.title}</h1>
+      <TitleTag className={styles.title}>{detail.product.title}</TitleTag>
 
       {ratingSlot}
 

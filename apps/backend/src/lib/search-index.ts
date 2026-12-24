@@ -444,6 +444,7 @@ export function buildSearchDocument(
     thumbnail: normalizeImageUrl(product.thumbnail),
     hover_image: hoverImage,
     is_personalised: isPersonalised,
+    accepts_photo: personaliserFields.some((f) => (f as { type?: string }).type === "photo"),
     colour_swatches: colourSwatches,
     option_hint: optionHint,
     badge: enrichment?.badge ?? null,

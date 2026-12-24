@@ -28,7 +28,7 @@ const REAL_DATA_DIR = resolve(process.cwd(), "../../data")
 function withMiniCatalog(fn: (dir: string) => Promise<void>) {
   const dir = mkdtempSync(join(tmpdir(), "pod-import-test-"))
   cpSync(REAL_DATA_DIR, dir, { recursive: true })
-  for (const f of ["apparel.json", "decor.json"]) {
+  for (const f of ["apparel.json", "decor.json", "photo.json"]) {
     writeFileSync(join(dir, "designs", f), "[]\n")
   }
   const keepsake = JSON.parse(readFileSync(join(dir, "designs/keepsake.json"), "utf8")) as Array<{
