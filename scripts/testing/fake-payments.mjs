@@ -5,19 +5,32 @@
  * confirmed before its payment can be captured) so tests fail when our code skips a step.
  * Listens on loopback only.
  */
-import { createHmac, randomBytes } from "node:crypto"
+import { createHmac, createSign, generateKeyPairSync, randomBytes } from "node:crypto"
 import { createServer } from "node:http"
 
 const PORT = Number(process.env.FAKE_PAYMENTS_PORT || 59190)
 const BACKEND = process.env.FAKE_PAYMENTS_BACKEND || "http://localhost:59110"
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || ""
+const PAYPAL_WEBHOOK_ID = process.env.PAYPAL_WEBHOOK_ID || ""
 const SELF = `http://localhost:${PORT}`
+
+const { publicKey: PAYPAL_PUBLIC_PEM, privateKey: PAYPAL_PRIVATE_PEM } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: "spki", format: "pem" },
+  privateKeyEncoding: { type: "pkcs8", format: "pem" },
+})
 
 const paypalOrders = new Map()
 const intents = new Map()
 const log = []
 const replays = new Map()
-const flags = { paypalDecline: false, paypalLoseCapture: false, paypalReadsFail: 0, stripeCaptureFailures: 0 }
+const flags = {
+  paypalDecline: false,
+  paypalPending: false,
+  paypalLoseCapture: false,
+  paypalReadsFail: 0,
+  stripeCaptureFailures: 0,
+}
 
 const id = (prefix) => `${prefix}${randomBytes(8).toString("hex").toUpperCase()}`
 
@@ -60,6 +73,10 @@ function findCapture(captureId) {
 
 async function paypal(req, res, url, raw) {
   const path = url.pathname
+  if (req.method === "GET" && path === "/v1/notifications/certs/FAKE-PAYPAL-CERT") {
+    res.writeHead(200, { "Content-Type": "application/x-pem-file" })
+    return res.end(PAYPAL_PUBLIC_PEM)
+  }
   if (path === "/v1/oauth2/token") return send(res, 200, { access_token: "fake-token", expires_in: 3600 })
   if (req.headers.authorization !== "Bearer fake-token") return send(res, 401, { name: "AUTHENTICATION_FAILURE" })
   const body = raw ? JSON.parse(raw) : {}
@@ -107,8 +124,19 @@ async function paypal(req, res, url, raw) {
         return paypalError(res, 422, "INSTRUMENT_DECLINED")
       }
       const unit = order.purchase_units[0]
+      const captureStatus = flags.paypalPending ? "PENDING" : "COMPLETED"
+      if (flags.paypalPending) flags.paypalPending = false
       unit.payments = {
-        captures: [{ id: id("CAP"), status: "COMPLETED", amount: unit.amount, custom_id: unit.custom_id, refunds: [] }],
+        captures: [
+          {
+            id: id("CAP"),
+            status: captureStatus,
+            ...(captureStatus === "PENDING" ? { status_details: { reason: "PENDING_REVIEW" } } : {}),
+            amount: unit.amount,
+            custom_id: unit.custom_id,
+            refunds: [],
+          },
+        ],
       }
       order.status = "COMPLETED"
       log.push({ kind: "paypal.capture", order: order.id, amount: unit.amount.value })
@@ -222,6 +250,58 @@ async function stripe(req, res, url, raw) {
   return stripeError(res, 404, "not_found", path)
 }
 
+/** Standard IEEE 802.3 CRC32 used by PayPal webhook transmission signing. */
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256)
+  for (let i = 0; i < 256; i++) {
+    let c = i
+    for (let j = 0; j < 8; j++) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+    table[i] = c >>> 0
+  }
+  return table
+})()
+
+function crc32Unsigned(data) {
+  const buf = Buffer.from(data, "utf8")
+  let crc = 0xffffffff
+  for (let i = 0; i < buf.length; i++) crc = CRC32_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8)
+  return (crc ^ 0xffffffff) >>> 0
+}
+
+/** Delivers an RSA-SHA256 signed PayPal webhook, the way PayPal does. */
+async function deliverPayPalWebhook(eventType, capture) {
+  const body = JSON.stringify({
+    id: id("WH-EVT-"),
+    event_type: eventType,
+    resource: {
+      id: capture.id,
+      status: capture.status,
+      amount: capture.amount,
+      custom_id: capture.custom_id,
+    },
+  })
+  const transmissionId = id("tx-")
+  const transmissionTime = new Date().toISOString()
+  const signingStr = `${transmissionId}|${transmissionTime}|${PAYPAL_WEBHOOK_ID}|${crc32Unsigned(body)}`
+  const signer = createSign("RSA-SHA256")
+  signer.update(signingStr, "utf8")
+  signer.end()
+  const sig = signer.sign(PAYPAL_PRIVATE_PEM, "base64")
+  const r = await fetch(`${BACKEND}/webhooks/paypal`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "paypal-transmission-id": transmissionId,
+      "paypal-transmission-time": transmissionTime,
+      "paypal-transmission-sig": sig,
+      "paypal-cert-url": "https://api.sandbox.paypal.com/v1/notifications/certs/FAKE-PAYPAL-CERT",
+      "paypal-auth-algo": "SHA256withRSA",
+    },
+    body,
+  })
+  return { status: r.status, body: await r.json().catch(() => null) }
+}
+
 /** Delivers a correctly signed Stripe webhook, the way Stripe would. */
 async function deliverStripeWebhook(type, pi) {
   const body = JSON.stringify({ id: id("evt_"), type, data: { object: pi } })
@@ -248,6 +328,15 @@ createServer(async (req, res) => {
     if (url.pathname === "/__test/stripe/webhook") {
       const { type, intent } = JSON.parse(raw)
       return send(res, 200, await deliverStripeWebhook(type, intents.get(intent)))
+    }
+    if (url.pathname === "/__test/paypal/settle") {
+      const { capture: captureId, status } = JSON.parse(raw)
+      const cap = findCapture(captureId)
+      if (!cap) return send(res, 404, { error: "Capture not found" })
+      cap.status = status
+      delete cap.status_details
+      const eventType = status === "COMPLETED" ? "PAYMENT.CAPTURE.COMPLETED" : "PAYMENT.CAPTURE.DENIED"
+      return send(res, 200, await deliverPayPalWebhook(eventType, cap))
     }
     if (url.pathname === "/paypal/approve") {
       const order = paypalOrders.get(url.searchParams.get("token"))

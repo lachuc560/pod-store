@@ -34,3 +34,14 @@ https.request = function request(...args) {
   })
   return req
 }
+
+if (typeof globalThis.fetch === "function") {
+  const originalFetch = globalThis.fetch.bind(globalThis)
+  globalThis.fetch = function redirectedFetch(input, init) {
+    const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input?.url
+    if (rawUrl === "https://api.sandbox.paypal.com/v1/notifications/certs/FAKE-PAYPAL-CERT") {
+      return originalFetch(`http://127.0.0.1:${port}/v1/notifications/certs/FAKE-PAYPAL-CERT`, init)
+    }
+    return originalFetch(input, init)
+  }
+}

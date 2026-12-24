@@ -297,3 +297,13 @@ Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về
 - **Việc làm tiếp ngày mai:**
   1. Bật lại dev server (`58000`/`59000`) + proxy/tunnel chỉ `/webhooks/paypal`, bật **Payment Review: On** trên tài khoản PayPal Sandbox Business.
   2. Chạy trọn luồng `1.3` (`PENDING -> COMPLETED` và `PENDING -> DENIED`), cập nhật `EXECUTION-PLAN.md`, rồi push 1 lần lên `origin/main` và chạy lại CI + Nightly Gate.
+
+## Hoàn tất PayPal PENDING `1.3` (24/12/2026)
+
+- **Thử live trên trình duyệt + PayPal Sandbox Business (`Payment Review: On`):**
+  - Đơn `#132` (`order_01MAJW11KZ9J3J8GGR9APBCZBS`, PayPal Order `4NP24251Y0138564L`, Capture `06D43614S91570211`, `PENDING_REVIEW` `$56.05`): xác nhận trong Postgres giữ `payment_session.status = 'pending_authorization'`, `captured = 0`, `0` dòng `fulfil_request`.
+  - Giao diện PayPal Sandbox hiện tại không có nút bấm tay Accept/Deny cho `PENDING_REVIEW` (đã xác nhận qua ảnh màn hình); đã tắt đường hầm `localhost.run`, proxy `59999`, dev server `58000`/`59000`, và xoá webhook tạm `1A789949P86226545` (`204`).
+- **Bổ sung E2E full-stack & kiểm đạt `scripts/test-payments.sh` (`18/18` PASS, `8.8m`):**
+  - Cập nhật `scripts/test-payments.sh`, `scripts/testing/stripe-redirect.cjs`, `scripts/testing/fake-payments.mjs` (ký RSA-SHA256 + CRC32 chuẩn PayPal), và `apps/storefront/e2e-payments/payments.spec.ts`:
+    - `PENDING -> PAYMENT.CAPTURE.COMPLETED`: chặn tự huỷ `409` khi đang `pending_authorization` (trong test `DENIED`), sau `PAYMENT.CAPTURE.COMPLETED` mới thu tiền và đẩy `fulfil_request` (`1`).
+    - `PENDING -> PAYMENT.CAPTURE.DENIED`: chuyển `payment_session.status = 'error'`, mở khoá tự huỷ `200`, `canceled`, `$0` thu, `$0` hoàn, `0` `fulfil_request`.

@@ -459,4 +459,115 @@ test.describe("PayPal", () => {
     await expect(page.getByTestId("checkout-place-error")).toBeVisible()
     expect(orderMoney(email)).toHaveLength(0)
   })
+
+  test("a pending PayPal payment stays out of production until PAYMENT.CAPTURE.COMPLETED arrives", async ({ page }) => {
+    const email = mail("pppending-ok")
+    await toPaymentStep(page, email)
+    await choosePayPal(page)
+    await fake("/__test/flags", { paypalPending: true })
+    await page.getByTestId("place-order-btn").click()
+    await page.locator("#approve").click()
+    await page.waitForURL("**/order/**")
+
+    const [pendingOrder] = orderMoney(email)
+    expect(pendingOrder).toBeTruthy()
+    expect(pendingOrder.captured).toBe(0)
+    expect(
+      sql(
+        `select ps.status from payment_session ps join order_payment_collection l on l.payment_collection_id=ps.payment_collection_id where l.order_id='${pendingOrder.id}' and ps.deleted_at is null`
+      )
+    ).toBe("pending_authorization")
+    expect(
+      Number(sql(`select count(*) from fulfil_request where order_id='${pendingOrder.id}' and deleted_at is null`))
+    ).toBe(0)
+
+    const captureId = sql(
+      `select ps.data->>'capture_id' from payment_session ps join order_payment_collection l on l.payment_collection_id=ps.payment_collection_id where l.order_id='${pendingOrder.id}' and ps.deleted_at is null`
+    )
+    expect(captureId).toBeTruthy()
+    const settle = await fake<{ status: number }>("/__test/paypal/settle", {
+      capture: captureId,
+      status: "COMPLETED",
+    })
+    expect(settle.status).toBe(200)
+
+    await expect.poll(() => cents(orderMoney(email)[0]?.captured ?? 0), { timeout: 60_000 }).toBe(
+      cents(pendingOrder.amount)
+    )
+    await expect
+      .poll(
+        () =>
+          Number(sql(`select count(*) from fulfil_request where order_id='${pendingOrder.id}' and deleted_at is null`)),
+        { timeout: 60_000 }
+      )
+      .toBe(1)
+  })
+
+  test("a pending PayPal payment denied via PAYMENT.CAPTURE.DENIED marks session error and lets the order cancel cleanly", async ({
+    page,
+  }) => {
+    const email = mail("pppending-deny")
+    await toPaymentStep(page, email)
+    await choosePayPal(page)
+    await fake("/__test/flags", { paypalPending: true })
+    await page.getByTestId("place-order-btn").click()
+    await page.locator("#approve").click()
+    await page.waitForURL("**/order/**")
+
+    const [pendingOrder] = orderMoney(email)
+    expect(pendingOrder).toBeTruthy()
+    expect(pendingOrder.captured).toBe(0)
+    expect(
+      Number(sql(`select count(*) from fulfil_request where order_id='${pendingOrder.id}' and deleted_at is null`))
+    ).toBe(0)
+
+    const displayId = sql(`select display_id from "order" where id='${pendingOrder.id}'`)
+    const blockedCancel = await page.evaluate(
+      async (n) =>
+        (await fetch("/api/orders/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_number: n }),
+        })).status,
+      displayId
+    )
+    expect(blockedCancel).toBe(409)
+
+    const captureId = sql(
+      `select ps.data->>'capture_id' from payment_session ps join order_payment_collection l on l.payment_collection_id=ps.payment_collection_id where l.order_id='${pendingOrder.id}' and ps.deleted_at is null`
+    )
+    const settle = await fake<{ status: number }>("/__test/paypal/settle", {
+      capture: captureId,
+      status: "DECLINED",
+    })
+    expect(settle.status).toBe(200)
+
+    await expect
+      .poll(
+        () =>
+          sql(
+            `select ps.status from payment_session ps join order_payment_collection l on l.payment_collection_id=ps.payment_collection_id where l.order_id='${pendingOrder.id}' and ps.deleted_at is null`
+          ),
+        { timeout: 30_000 }
+      )
+      .toBe("error")
+
+    const cancelRes = await page.evaluate(
+      async (n) =>
+        (await fetch("/api/orders/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_number: n }),
+        })).status,
+      displayId
+    )
+    expect(cancelRes).toBe(200)
+    const [afterCancel] = orderMoney(email)
+    expect(afterCancel.status).toBe("canceled")
+    expect(afterCancel.captured).toBe(0)
+    expect(afterCancel.refunded).toBe(0)
+    expect(
+      Number(sql(`select count(*) from fulfil_request where order_id='${pendingOrder.id}' and deleted_at is null`))
+    ).toBe(0)
+  })
 })

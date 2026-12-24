@@ -18,6 +18,7 @@ DB=podstore_payments_test
 PG() { docker exec -i podstore-postgres-1 psql -U podstore -d "$1" -v ON_ERROR_STOP=1 -qAt; }
 # Test-only values. Built here so no key-shaped string is committed.
 export STRIPE_WEBHOOK_SECRET="whsec""_$(openssl rand -hex 16)"
+export PAYPAL_WEBHOOK_ID="WH_TEST_$(openssl rand -hex 8)"
 STRIPE_SECRET="sk""_test_$(openssl rand -hex 12)"
 STRIPE_PUBLIC="pk""_test_$(openssl rand -hex 12)"
 PIDS=()
@@ -51,7 +52,7 @@ DEV_REDIS_URL="$(grep '^REDIS_URL=' "$ROOT/apps/backend/.env" | cut -d= -f2-)"
   export BACKEND_PORT
   # logs/*.env is git-ignored; lets scripts/testing/restart-payments-backend.sh reuse it.
   { for v in DATABASE_URL REDIS_URL STRIPE_API_KEY STRIPE_PUBLISHABLE_KEY STRIPE_WEBHOOK_SECRET PAYPAL_CLIENT_ID \
-      PAYPAL_CLIENT_SECRET PAYPAL_API_BASE_URL STORE_URL STOREFRONT_URL STORE_CORS MEDUSA_DISABLE_ADMIN NODE_ENV \
+      PAYPAL_CLIENT_SECRET PAYPAL_API_BASE_URL PAYPAL_WEBHOOK_ID STORE_URL STOREFRONT_URL STORE_CORS MEDUSA_DISABLE_ADMIN NODE_ENV \
       NODE_OPTIONS FAKE_PAYMENTS_PORT BACKEND_PORT MAIL_LOG_DIR; do printf '%s=%q\n' "$v" "${!v}"; done; } >"$LOG/backend.env"
   chmod 600 "$LOG/backend.env"
   # Same step scripts/deploy.sh runs: links the configured providers to the US region.
