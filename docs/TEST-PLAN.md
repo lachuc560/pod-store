@@ -17,7 +17,7 @@ Chạy lại mỗi khi có commit mới. Máy lo hết, không cần bấm tay.
 | A5 | Khách bấm thật trên trình duyệt | `pnpm --filter storefront run e2e` | `e2e/create-studio.spec.ts` 3/3 đạt (cùng 66/67 bản Claude) |
 | A6 | Lỗ hổng bảo mật của thư viện | `pnpm audit --prod --audit-level high` | Đạt, 0 lỗi mức cao/nghiêm trọng |
 | A7 | Thanh toán giả lập (thẻ bị từ chối, PayPal treo, hoàn tiền) | `bash scripts/test-payments.sh` | Đạt 18/18 (`8.6m`) |
-| A8 | Toàn bộ, gồm tốc độ trang | Nightly Gate trên GitHub | Chưa chạy trên bản này |
+| A8 | Toàn bộ, gồm tốc độ trang | Nightly Gate trên GitHub | Nightly Gate #15 (`51535741021`, `9798d6d`): Đỏ 1 test `t13-tester-findings` (khoảng cách breadcrumb 30px vs <=28px do thứ tự CSS Turbopack; Lighthouse PDP đạt `99`, LCP `1814ms`, CLS `0.0`). Đã sửa CSS trong `ProductPageServer.module.css`, chờ chạy lại Nightly Gate #16 |
 
 ## 2. Test tay trên máy (làm được ngay)
 

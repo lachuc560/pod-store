@@ -7,7 +7,7 @@
   gap: var(--space-2);
 }
 
-.productBreadcrumbs {
+.productPage .productBreadcrumbs {
   margin-bottom: var(--space-0);
 }
 
