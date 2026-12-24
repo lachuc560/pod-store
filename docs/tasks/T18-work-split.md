@@ -307,3 +307,33 @@ Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về
   - Cập nhật `scripts/test-payments.sh`, `scripts/testing/stripe-redirect.cjs`, `scripts/testing/fake-payments.mjs` (ký RSA-SHA256 + CRC32 chuẩn PayPal), và `apps/storefront/e2e-payments/payments.spec.ts`:
     - `PENDING -> PAYMENT.CAPTURE.COMPLETED`: chặn tự huỷ `409` khi đang `pending_authorization` (trong test `DENIED`), sau `PAYMENT.CAPTURE.COMPLETED` mới thu tiền và đẩy `fulfil_request` (`1`).
     - `PENDING -> PAYMENT.CAPTURE.DENIED`: chuyển `payment_session.status = 'error'`, mở khoá tự huỷ `200`, `canceled`, `$0` thu, `$0` hoàn, `0` `fulfil_request`.
+
+## Claude: 4 chỗ sửa sau khi review `1a26779` (24/12/2026, chủ dự án đã duyệt)
+
+Đã ghi vào thư mục, **chưa commit**.
+
+- **Giá gạch ngang:** `compare_at_price` của 19 thiết kế trong `data/designs/keepsake.json` về `null`, vì shop chưa từng bán giá đó. `convert-keepsake.mjs` không sinh lại nữa. Giá gạch khi mua nhiều (giá lẻ thật) và ô nhập trong admin giữ nguyên.
+- **Dọn ảnh sau 90 ngày (`7.6`):**
+  - Dọn thêm ảnh của đơn **đã huỷ** (tính từ `cancelled_at`), kể cả đơn bị huỷ khi còn chờ duyệt ảnh.
+  - Xoá cả **file in** làm từ ảnh: file đang dùng, file của lần gửi trước (đọc từ `fulfil_request.payload_json`), bản sao trên ổ đĩa riêng (`print`, `private`) và trong gói đơn thủ công (`manual/*-bundle`). Code ở `src/lib/order-print-files.ts`.
+  - File in xoá lỗi thì giữ nguyên khoá, ảnh ở trạng thái `deleting`, lần chạy sau thử lại.
+  - Vẫn bỏ qua đơn có dispute, `needs_attention`, hoặc còn kiện chưa giao.
+- **`privacy.md`:** bỏ câu "30-day reprint support", ghi đúng 90 ngày sau khi giao hoặc huỷ. Vẫn giữ `DRAFT:`.
+- **`about.md`:** chỉ còn "shoppers in the United States".
+- `docs/DEPLOY.md` (bảng job) và `docs/EXECUTION-PLAN.md` (`7.6`) đã cập nhật.
+
+**Kết quả ở máy Claude:** typecheck, lint, `catalog:validate`, checklist đạt; storefront 192/192; catalog-tools 41/41; backend 438/440 (2 test cần Docker: `t14-rereview-db-redis` Item 6, `t14-startup-demo-check`). Nhập danh mục cũ rồi mới vào Postgres thật: biến thể có giá gạch từ 42 về 0. Bước đồng bộ Meilisearch chưa chạy được ở đó.
+
+**Nhờ Antigravity:**
+1. Chạy `pnpm catalog:import:live` rồi `pnpm --filter backend run search:reindex`, mở trang chủ và một trang sản phẩm xem không còn giá gạch ngang.
+2. Chạy lại 2 test cần Docker ở trên và `pnpm test`.
+3. Commit, push khi chủ dự án cho phép, rồi chạy CI và Nightly Gate trên đúng commit đó.
+
+**Còn hở, chưa sửa (ngoài phần được duyệt):** `customer:erase` xoá file in trong kho nhưng không xoá bản sao trên ổ đĩa riêng, gói đơn thủ công và file CSV có địa chỉ khách.
+
+**Antigravity kiểm chứng (24/12/2026):**
+- `pnpm catalog:import:live` (`updated=19`, `unchanged=547`), `pnpm --filter backend run search:reindex` (`indexed=40 skipped=29`), Postgres xác nhận `0` biến thể thuộc `data/designs/` còn `compare_at_price` (DB dev cục bộ chỉ còn 1 sản phẩm thử tạo tay cũ `custom-family-name-ceramic-mug-mug` không thuộc repo).
+- Kiểm tra trình duyệt (Playwright Chromium): trang chủ `http://localhost:58000/` (`14` card, `0` sản phẩm catalog còn giá gạch ngang) và trang sản phẩm `/wreath-ornament-pprod_01MABT0J0VPS1NCY84ZPK4A7Y9` (`$14.95`, `0` giá gạch ngang).
+- Kiểm tra tĩnh & margin: `pnpm typecheck`, `pnpm lint`, `pnpm catalog:validate`, `node scripts/generate-launch-checklist.mjs --check` (`CHECKLIST: UP TO DATE`), `check-margins --strict --shipping-map logs/merchize-onboarding/merchize-shipping-rates.json` (`scenarios=528 negative=0 missing_supply=0`) đều đạt.
+- 2 test cần Docker + test dọn ảnh 90 ngày: `t14-startup-demo-check.spec.ts` (`1/1`), `t14-rereview-db-redis.spec.ts` (`11/11`), `cleanup-delivered-order-uploads.spec.ts` (`1/1`) đều đạt (`13/13`).
+- `pnpm test` theo từng workspace: `@pod-store/personalizer` (`4/4` file, `24/24` test PASS), `@pod-store/catalog-tools` (`41/41` test PASS), `storefront` (`34/34` file, `192/192` test PASS), `backend` (`66/69` file, `437/440` test PASS; 3 test trượt chỉ do môi trường Windows: `customer-emails.spec.ts` thiếu `openssl`, `print-placement.spec.ts` & `t06-fixes.spec.ts` Item 22 lỗi `EPERM symlink` — xác minh đầy đủ trên Ubuntu CI).

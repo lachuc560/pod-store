@@ -7,7 +7,7 @@
       "ornament"
     ],
     "price": 14.95,
-    "compare_at_price": 16.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "family",
@@ -136,7 +136,7 @@
       "mug"
     ],
     "price": 19.95,
-    "compare_at_price": 24.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "her",
@@ -279,7 +279,7 @@
       "plaque"
     ],
     "price": 29.95,
-    "compare_at_price": 39.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "couples",
@@ -514,7 +514,7 @@
       "blanket"
     ],
     "price": 49.95,
-    "compare_at_price": 59.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "her",
@@ -753,7 +753,7 @@
       "sign"
     ],
     "price": 32.95,
-    "compare_at_price": 42.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "family",
@@ -1229,7 +1229,7 @@
       "pillow"
     ],
     "price": 32.95,
-    "compare_at_price": 39.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "pets"
@@ -1442,7 +1442,7 @@
       "mug"
     ],
     "price": 19.95,
-    "compare_at_price": 24.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "him",
@@ -1646,7 +1646,7 @@
       "mug"
     ],
     "price": 21.95,
-    "compare_at_price": 26.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "her",
@@ -2027,7 +2027,7 @@
       "blanket"
     ],
     "price": 39.95,
-    "compare_at_price": 49.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "her",
@@ -2637,7 +2637,7 @@
       "blanket"
     ],
     "price": 34.95,
-    "compare_at_price": 44.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "kids"
@@ -2762,7 +2762,7 @@
       "ornament"
     ],
     "price": 14.95,
-    "compare_at_price": 18.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "kids",
@@ -2992,7 +2992,7 @@
       "keychain"
     ],
     "price": 14.95,
-    "compare_at_price": 18.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "couples",
@@ -3223,7 +3223,7 @@
       "sign"
     ],
     "price": 32.95,
-    "compare_at_price": 42.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "family",
@@ -3353,7 +3353,7 @@
       "canvas"
     ],
     "price": 39.95,
-    "compare_at_price": 49.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "couples",
@@ -3907,7 +3907,7 @@
       "sign"
     ],
     "price": 32.95,
-    "compare_at_price": 42.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "grandparents",
@@ -4021,7 +4021,7 @@
       "sign"
     ],
     "price": 32.95,
-    "compare_at_price": 42.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "grandparents",
@@ -4134,7 +4134,7 @@
       "ornament"
     ],
     "price": 14.95,
-    "compare_at_price": 18.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "grandparents",
@@ -4261,7 +4261,7 @@
       "canvas"
     ],
     "price": 39.95,
-    "compare_at_price": 49.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "couples",
@@ -4500,7 +4500,7 @@
       "sign"
     ],
     "price": 32.95,
-    "compare_at_price": 42.95,
+    "compare_at_price": null,
     "tags": {
       "recipient": [
         "family",

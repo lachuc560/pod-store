@@ -273,6 +273,7 @@ All scheduled jobs live in `apps/backend/src/jobs/` and are executed by the `bac
 | `reconcile-search-index` | `*/15 * * * *` | Reconciles the Meilisearch product index against PostgreSQL to repair missing, stale, or orphaned entries. |
 | `cleanup-abandoned-uploads` | `0 * * * *` | Claims and removes abandoned unattached customer photo uploads past their retention window, with stale-claim recovery and attachment protection. |
 | `refresh-product-badges` | `0 * * * *` | Recomputes product badges and refreshes the search index hourly. |
+| `cleanup-delivered-order-uploads` | `30 3 * * *` | Deletes customer photos and the print files made from them (storage, private disk, manual bundles) 90 days after the order was delivered or canceled. Skips orders with a dispute or an open problem. `data/pages/privacy.md` states the same period. |
 | `reconcile-orphan-uploads` | `0 3 * * 0` | Weekly sweep reconciling orphaned upload files in object/local storage against database records. |
 
 ## 9. Launch Checklist (Auto-Generated)

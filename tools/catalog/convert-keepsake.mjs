@@ -149,10 +149,6 @@ function main() {
     collectImageRefs(entry, allImages)
 
     const priceUsd = Number((prod.price / 100).toFixed(2))
-    const compareUsd =
-      typeof prod.compare === "number" && prod.compare > prod.price
-        ? Number((prod.compare / 100).toFixed(2))
-        : null
 
     const designRecord = {
       uid,
@@ -160,7 +156,8 @@ function main() {
       pitch: prod.pitch,
       templates: [templateHandle],
       price: priceUsd,
-      compare_at_price: compareUsd,
+      // The prototype's "was" prices were never charged by this shop, so they are not carried over.
+      compare_at_price: null,
       tags: {
         recipient: Array.isArray(prod.tags.for) ? [...prod.tags.for] : [],
         occasion: Array.isArray(prod.tags.occasion) ? [...prod.tags.occasion] : [],

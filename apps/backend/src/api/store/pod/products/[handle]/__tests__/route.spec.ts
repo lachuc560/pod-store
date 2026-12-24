@@ -216,12 +216,13 @@ describe("GET /store/pod/products/:handle", () => {
     expect(body.product.variants[0]).toMatchObject({
       available: true,
       price: 14.95,
-      compare_at_price: 16.95,
       ship_from: "US",
       production_days_min: 1,
       production_days_max: 3,
       placeholder: false,
     })
+    // No "was" price: this shop has never charged a higher one.
+    expect(body.product.variants[0].compare_at_price).toBeUndefined()
     expect(body.placeholder).toBe(false)
     expect(body.shipping).toEqual({
       country: "US",

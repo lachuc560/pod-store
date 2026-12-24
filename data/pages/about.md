@@ -1,6 +1,6 @@
 # About Us
 
-We make personalized gifts, printed apparel, and custom home decor printed to order for shoppers in the United States and select international destinations.
+We make personalized gifts, printed apparel, and custom home decor printed to order for shoppers in the United States.
 
 ## How every item is made
 

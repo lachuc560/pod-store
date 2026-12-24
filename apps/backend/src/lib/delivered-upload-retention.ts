@@ -1,8 +1,8 @@
 import type { IFileModuleService, MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { deletePrintFilesOfOrder, deleteStorageFileIdempotent } from "./order-print-files"
 import {
   DELETING_UPLOAD_LEASE_MS,
-  isMissingStorageFileError,
   type KnexQueryLike,
   resolvePgConnectionOptional,
 } from "./upload-attachments"
@@ -25,11 +25,13 @@ export interface CleanupDeliveredUploadsResult {
 }
 
 /**
- * Atomically claims customer `personalisation` uploads attached to orders that:
- *  1) Have `fulfil_order_state.status = 'delivered'`, `manual_review = false`,
- *     empty `attention_reason`, and no dispute audit log entry, AND
- *  2) Have at least one non-cancelled `fulfil_request`, and EVERY non-cancelled
- *     `fulfil_request` on the order is `'delivered'` with `delivered_at <= cutoff`.
+ * Atomically claims customer `personalisation` uploads attached to orders with an empty
+ * `attention_reason` and no dispute audit log entry that are either:
+ *  1) `'delivered'` with `manual_review = false` and at least one delivered `fulfil_request`, or
+ *  2) `'cancelled'` on or before the cutoff. A hold that was never approved (`manual_review`)
+ *     means nothing once the order is canceled.
+ * In both cases EVERY non-cancelled `fulfil_request` must be `'delivered'` with
+ * `delivered_at <= cutoff`.
  *
  * Also re-claims stale `'deleting'` rows whose lease expired (> 15 min) so retries
  * remain idempotent after transient storage failures.
@@ -63,8 +65,6 @@ export async function claimDeliveredOrderUploadsForDeletion(
            u."status" = 'attached'
            or (u."status" = 'deleting' and u."updated_at" < ?)
          )
-         and s."status" = 'delivered'
-         and coalesce(s."manual_review", false) = false
          and coalesce(trim(s."attention_reason"), '') = ''
          and not exists (
            select 1
@@ -76,12 +76,22 @@ export async function claimDeliveredOrderUploadsForDeletion(
                or lower(coalesce(a."reason", '')) like '%dispute%'
              )
          )
-         and exists (
-           select 1
-           from "fulfil_request" q_has
-           where q_has."order_id" = s."order_id"
-             and q_has."deleted_at" is null
-             and q_has."status" <> 'cancelled'
+         and (
+           (
+             s."status" = 'delivered'
+             and coalesce(s."manual_review", false) = false
+             and exists (
+               select 1
+               from "fulfil_request" q_has
+               where q_has."order_id" = s."order_id"
+                 and q_has."deleted_at" is null
+                 and q_has."status" <> 'cancelled'
+             )
+           )
+           or (
+             s."status" = 'cancelled'
+             and coalesce(s."cancelled_at", s."updated_at") <= ?
+           )
          )
          and not exists (
            select 1
@@ -110,7 +120,7 @@ export async function claimDeliveredOrderUploadsForDeletion(
          or (u."status" = 'deleting' and u."updated_at" < ?)
        )
      returning u."id", u."storage_key", c."order_id"`,
-    [staleDeletingCutoff, cutoff, limit, now, staleDeletingCutoff]
+    [staleDeletingCutoff, cutoff, cutoff, limit, now, staleDeletingCutoff]
   )
 
   return (res.rows || []).map((r) => ({
@@ -134,20 +144,6 @@ export async function deleteClaimedDeliveredUploadRow(
   return Boolean(res.rows && res.rows.length > 0)
 }
 
-async function deleteStorageFileIdempotent(
-  fileService: IFileModuleService,
-  storageKey: string
-): Promise<void> {
-  try {
-    await fileService.deleteFiles([storageKey])
-  } catch (err) {
-    if (isMissingStorageFileError(err)) {
-      return
-    }
-    throw err
-  }
-}
-
 export interface CleanupDeliveredOrderUploadsOptions {
   nowMs?: number
   retentionDays?: number
@@ -155,10 +151,10 @@ export interface CleanupDeliveredOrderUploadsOptions {
 }
 
 /**
- * Daily retention job (7.6): deletes customer-uploaded personalization photos 90 days
- * after all parcels of a clean `delivered` order were delivered. Never deletes uploads
- * for undelivered orders, orders under dispute, or orders flagged `needs_attention` /
- * `manual_review`.
+ * Daily retention job (7.6): deletes customer-uploaded personalization photos, and the print
+ * files made from them, 90 days after every parcel was delivered or the order was canceled.
+ * Never touches undelivered orders, orders under dispute, or orders flagged `needs_attention` /
+ * `manual_review`. `data/pages/privacy.md` promises the same period to shoppers.
  */
 export async function cleanupDeliveredOrderUploads(
   container: Pick<MedusaContainer, "resolve">,
@@ -191,6 +187,8 @@ export async function cleanupDeliveredOrderUploads(
 
     for (const item of claimed) {
       try {
+        // Print files first: if one fails, the upload stays `deleting` and the next run tries again.
+        await deletePrintFilesOfOrder(pg, fileService, item.order_id)
         await deleteStorageFileIdempotent(fileService, item.storage_key)
         await deleteClaimedDeliveredUploadRow(pg, item.id)
         deleted += 1

@@ -294,7 +294,7 @@ export function resolveRepoDataDir(customDir?: string): string {
   return resolve(cwd, "data")
 }
 
-function safeSlug(input: string): string {
+export function safeSlug(input: string): string {
   return (
     String(input || "")
       .replace(/[^a-zA-Z0-9._-]+/g, "-")
