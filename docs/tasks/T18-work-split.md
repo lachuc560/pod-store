@@ -375,3 +375,35 @@ Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về
   - **Dependency Audit (#1, `51535762652`):** đạt (`success`) -> đã tick mục `6.5` trong `docs/EXECUTION-PLAN.md`.
   - **Nightly Gate (#15, `51535741021`):** trượt duy nhất 1 mục `storefront e2e` (`e2e/t13-tester-findings.spec.ts` Items 4 & 12: khoảng cách breadcrumb tới Live preview trên màn 375px đo `30px` so với `<=28px`, do thứ tự xuất CSS Turbopack làm `.nav` của `Breadcrumbs` đè `.productBreadcrumbs`). Toàn bộ mục còn lại đạt (Lighthouse: `/` `perf=97, lcp_ms=1886, cls=0.0`; `/shop/mug` `perf=98, lcp_ms=1843, cls=0.0`; **PDP `/wreath-ornament-pprod_01MAKFB0XRXB1ZCDT96052E2GP` `perf=99, lcp_ms=1814, cls=0.0`**; `payment flows` `18/18`).
   - **Sửa lỗi CSS:** nâng độ ưu tiên thành `.productPage .productBreadcrumbs` trong `apps/storefront/src/components/product/ProductPageServer.module.css` (không sửa test hay `gate.sh`), kiểm chứng cục bộ trên bản build production: `t13-tester-findings` `Items 4 & 12` (`1/1`) và `create-studio.spec.ts` (`3/3`) đạt.
+- **Kiểm chứng toàn bộ `T5`–`T12` trên commit `e48dfd5` (24/12/2026, bản build production + Stripe Sandbox thật + Admin API/Postgres):**
+  - `T5` (Desktop & Mobile): `$38.95` -> ship `$6.95`; `$76.85` trước `WELCOME10` -> `Free`; `$69.16` sau `WELCOME10` -> ship `$6.95`.
+  - `T6` (Desktop & Mobile): sai bang/ZIP, SĐT ngoài Mỹ, APO, `country_code: "GB"` (`400`) đều bị chặn.
+  - `T7` (Stripe Sandbox): thẻ từ chối `4000...0002` (`"Your card has been declined."`), thẻ 3DS `4000...3184` bấm `FAIL` (`"We are unable to authenticate your payment method..."`), thẻ thành công `4242...` tạo đơn `#178` (`order_01MAKJXVMMA43CH0A6J0HFPX4C`) + email xác nhận.
+  - `T8`: kiểm tra tạo phiên PayPal trả URL `sandbox.paypal.com/checkoutnow` và `/checkout?paypal=cancel` giữ nguyên giỏ hàng (bấm duyệt/huỷ/treo trực tiếp đã kiểm trước đó ở `#32`, `#33`, `7XB4853869010810B`, `#132` + `test-payments.sh` `18/18`).
+  - `T9` & `T10`: đơn ảnh `#178` bị giữ ở `held_for_review`, duyệt qua Admin chuyển `submitted` (`flreq_01MAKJXY5QP0HW8HSZADTT0NWJ`) và dựng file in `flprint_178_ordli_01MAKJXVMNR8H3FFMZDRPGDVRP_g1_g1.png`; đối chiếu trực quan khớp 100% ảnh, khung tim, `"The Parkers"` / `"Summer at the lake"`, font `Great Vibes`, màu Navy.
+  - `T11`: đơn `#180` (`order_01MAKJZG2TS970EQHBCB1X1QJD`) tự huỷ trong 60 phút trên `/track-order` -> Stripe Sandbox hoàn `9074/9074` cents (`$90.74`) + email huỷ; đơn `#178` Admin hoàn 1 phần `$5.00` rồi hoàn nốt `$23.58` -> Stripe Sandbox hoàn đủ `2858/2858` cents (`$28.58`).
+  - `T12` (Desktop & Mobile): tra `#178` sai email bị chặn, đúng email hiện đơn và timeline.
+- **Xử lý lỗi Nightly Gate #16 (commit `e48dfd5`, 24–25/12/2026):**
+  - **Attempt 1 (`51547410611`):** Storefront E2E `67/67` đạt, Payments E2E `18/18` đạt, chỉ Lighthouse trượt trên trang sản phẩm do `.productBreadcrumbs` (`2.4px` vượt khung) — đã sửa ở commit `e48dfd5`.
+  - **Attempt 2 (`51547410611`):** Lighthouse đạt `3/3` (`/` `94` LCP `1959ms`, `/shop/mug` `98` LCP `1861ms`, PDP `98` LCP `1849ms`, `CLS=0.0`), Storefront E2E đạt `67/67`, Payments E2E đạt `17/18`. Trượt duy nhất test #12 (`PayPal › cancelling on PayPal`) do `StripePaymentFields.tsx` gọi `payment.destroy()` trong `useEffect` cleanup mà không bọc `try/catch`, gây văng `IntegrationError` làm sập Checkout khi chuyển sang PayPal lúc Element đang khởi tạo dở.
+  - **Sửa lỗi (`apps/storefront/src/app/checkout/StripePaymentFields.tsx`):** tách `destroyStripePaymentElement(payment)` bọc `try/catch` cho cleanup khi unmount/đổi cổng thanh toán; thêm unit test `apps/storefront/src/app/checkout/__tests__/stripe-payment-fields.test.tsx`.
+  - **Kiểm chứng sau khi sửa:** `pnpm --filter storefront run typecheck` đạt, `pnpm --filter storefront run test` đạt (`37` file, `198/198` test), `bash scripts/test-payments.sh` đạt `18/18` (7.3m).
+
+## Claude: `customer:erase` xoá cả file trên ổ đĩa (24/12/2026)
+
+Đã ghi vào thư mục, **chưa commit**. Nền là `e48dfd5`.
+
+- **Lỗi:** lệnh chỉ xoá file in đang dùng trong kho. Còn sót: bản sao file in trên ổ đĩa (`print`, `private`), gói và CSV của đơn thủ công (có tên, địa chỉ, chữ khách gõ), file JSON gửi nhà in trong `logs/fulfil`, và file in của lần gửi trước khi đơn đổi nhà in.
+- **Đã sửa:** xoá hết các file trên, đồng thời bỏ đường dẫn của chúng trong `fulfil_request`. Danh sách file được đọc trước khi xoá dữ liệu, đọc lỗi thì dừng và không xoá gì. Một file xoá lỗi không chặn các file khác, cuối lệnh nêu tên file còn sót. Chạy lại lần nữa vẫn an toàn.
+- **Sửa thêm sau khi tự review (15:20):** dò cả cơ sở dữ liệu sau khi xoá thì còn 3 chỗ: chữ khách gõ trong `order_item.metadata`, tên và địa chỉ trong `pod_idempotency_key.response_body`, email trong `post_order_task.payload`. Đã xoá cả 3. Có test dò mọi bảng, chỉ cho phép email còn ở bản ghi đơn hàng.
+- **Tự hết hạn:** `workflow_execution` của Medusa giữ dữ liệu đặt hàng 3 ngày rồi tự xoá.
+- **Job 90 ngày** dùng chung code này (`order-print-files.ts`), cách chạy không đổi, vẫn giữ CSV của đơn.
+- **Lệnh xoá không với tới được:** CSV hoặc gói mà nhân viên đã tải về hoặc đã gửi nhà in. Đã ghi ở `docs/DEPLOY.md` mục 8.
+
+**Kết quả ở máy Claude:** typecheck, lint, checklist đạt; backend 441/443 (2 test cần Docker); storefront 196/196; e2e trên bản build 67/67, gồm cả test khoảng cách 28px đã sửa ở `e48dfd5`. Chạy lệnh thật trên Postgres có đơn hàng: xem thử không đổi gì, xoá thật mất 1 file trong kho và 3 file trên ổ đĩa, chạy lại báo còn 0.
+
+**Đã xem lại `e48dfd5`:** sửa CSS đúng chỗ, không đụng test hay gate.
+
+**Nhờ Antigravity:**
+1. Chạy `pnpm --filter backend run test`, gồm 2 test cần Docker.
+2. Commit, push khi chủ dự án cho phép, chạy CI và Nightly Gate trên đúng commit đó.

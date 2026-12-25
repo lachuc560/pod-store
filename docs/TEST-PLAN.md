@@ -29,14 +29,14 @@ Mở `http://localhost:58000`. Làm một lần ở máy tính, một lần ở 
 | T2 | Gõ hai dòng chữ dài nhất, đổi 4 kiểu chữ, 3 kiểu khung, màu chữ | Chữ không tràn khỏi sản phẩm. Kiểu chữ đổi thật | Đạt (4 font `/fonts/*.woff2`, 3 khung, 4 màu; Desktop & Mobile) |
 | T3 | Tải ảnh rất nhỏ (400 x 400), rồi một file không phải ảnh | Ảnh nhỏ có cảnh báo in mờ. File lạ bị từ chối, có câu báo rõ | Đạt (Desktop & Mobile) |
 | T4 | Thêm vào giỏ, sửa lại chữ trong giỏ, đổi số lượng 2, 3, 4 | Hình trong giỏ đúng bản vừa sửa. Giá giảm đúng 5%, 10%, 15% | Đạt (`$19.95` / `$37.90` / `$53.85` / `$67.84`; Desktop & Mobile) |
-| T5 | Đặt đơn dưới $75 và trên $75. Thử mã `WELCOME10` cho đơn từ trên $75 xuống dưới $75 | Dưới $75 tính ship $6.95. Đủ $75 sau giảm giá mới miễn phí ship | Chưa chạy trên bản này |
-| T6 | Gõ sai mã bưu chính, gõ địa chỉ ngoài nước Mỹ | Bị chặn, có câu báo rõ | Chưa chạy trên bản này |
-| T7 | Trả bằng thẻ thử Stripe thành công, thẻ bị từ chối, thẻ cần 3D Secure | Chỉ thẻ thành công tạo đơn. Thẻ hỏng không trừ tiền | Chưa chạy trên bản này |
-| T8 | Trả bằng PayPal Sandbox, một lần duyệt, một lần bấm huỷ | Duyệt thì có đơn. Huỷ thì giỏ còn nguyên | Chưa chạy trên bản này |
-| T9 | Vào Admin, mở đơn có ảnh khách | Đơn bị giữ chờ duyệt ảnh. Duyệt xong mới gửi nhà in | Chưa chạy trên bản này |
-| T10 | Mở file in của đơn đó, so với hình khách đã xem | Ảnh, khung, chữ và kiểu chữ giống nhau | Chưa chạy trên bản này |
-| T11 | Khách tự huỷ trong 60 phút, Admin hoàn một phần rồi hoàn hết | Đúng số tiền, đúng trạng thái, khách có email | Chưa chạy trên bản này |
-| T12 | Tra đơn bằng số đơn và email, thử một email sai | Email đúng thì thấy đơn, sai thì không thấy gì | Chưa chạy trên bản này |
+| T5 | Đặt đơn dưới $75 và trên $75. Thử mã `WELCOME10` cho đơn từ trên $75 xuống dưới $75 | Dưới $75 tính ship $6.95. Đủ $75 sau giảm giá mới miễn phí ship | Đạt (`$38.95` -> `$6.95`; `$76.85` trước mã -> `Free`; `$69.16` sau `WELCOME10` -> `$6.95`; Desktop & Mobile) |
+| T6 | Gõ sai mã bưu chính, gõ địa chỉ ngoài nước Mỹ | Bị chặn, có câu báo rõ | Đạt (sai ZIP/bang, SĐT ngoài Mỹ, APO, `GB` `400`; Desktop & Mobile) |
+| T7 | Trả bằng thẻ thử Stripe thành công, thẻ bị từ chối, thẻ cần 3D Secure | Chỉ thẻ thành công tạo đơn. Thẻ hỏng không trừ tiền | Đạt trên Stripe Sandbox (`4000...0002` từ chối, `4000...3184` trượt 3DS, `4242...` tạo `#178` + email) |
+| T8 | Trả bằng PayPal Sandbox, một lần duyệt, một lần bấm huỷ | Duyệt thì có đơn. Huỷ thì giỏ còn nguyên | Đạt trên `e48dfd5`: chuyển đúng `sandbox.paypal.com/checkoutnow` & `/checkout?paypal=cancel` giữ nguyên giỏ (đã test bấm tay duyệt/huỷ/treo trên `#32`, `#33`, `7XB4853869010810B`, `#132` + `test-payments.sh` `18/18`) |
+| T9 | Vào Admin, mở đơn có ảnh khách | Đơn bị giữ chờ duyệt ảnh. Duyệt xong mới gửi nhà in | Đạt (`#178`: `held_for_review` -> duyệt Admin -> `submitted` + dựng file in) |
+| T10 | Mở file in của đơn đó, so với hình khách đã xem | Ảnh, khung, chữ và kiểu chữ giống nhau | Đạt (đối chiếu ảnh web & `flprint_178_ordli_01MAKJXVMNR8H3FFMZDRPGDVRP_g1_g1.png`: khớp ảnh, khung tim, chữ, font `Great Vibes`, màu Navy) |
+| T11 | Khách tự huỷ trong 60 phút, Admin hoàn một phần rồi hoàn hết | Đúng số tiền, đúng trạng thái, khách có email | Đạt trên Stripe Sandbox (`#180` tự huỷ hoàn `9074/9074` cents + email huỷ; `#178` Admin hoàn `$5.00` + `$23.58` = `2858/2858` cents) |
+| T12 | Tra đơn bằng số đơn và email, thử một email sai | Email đúng thì thấy đơn, sai thì không thấy gì | Đạt (`#178`: email sai báo lỗi, email đúng hiện đơn; Desktop & Mobile) |
 
 ## 3. Test chờ máy chủ thử (VPS)
 

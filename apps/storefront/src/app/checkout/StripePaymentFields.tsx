@@ -6,6 +6,7 @@ import {
   isApprovedIntentStatus,
   type StripeElements,
   type StripeInstance,
+  type StripePaymentElement,
 } from "@/lib/stripe-js"
 import { Button } from "@/ui/Button"
 import styles from "./page.module.css"
@@ -26,6 +27,18 @@ export interface StripePaymentHandle {
 
 const NOT_READY = "The card form is still loading. Wait a moment and try again."
 const DECLINED = "Your card was not approved. Nothing was charged. Try another card."
+
+/** Safely tears down a Stripe Payment Element; Stripe throws if unmounted mid-initialization. */
+export function destroyStripePaymentElement(
+  payment: Pick<StripePaymentElement, "destroy"> | null | undefined
+): void {
+  if (!payment) return
+  try {
+    payment.destroy()
+  } catch {
+    // Ignore teardown errors when switching away from Stripe before it finishes mounting.
+  }
+}
 
 /** Stripe draws its fields in an iframe, so it needs our token values, not class names. */
 function readAppearance(): Record<string, unknown> {
@@ -84,7 +97,7 @@ export function StripePaymentFields({
         payment.mount(hostRef.current)
         stripeRef.current = stripe
         elementsRef.current = elements
-        destroy = () => payment.destroy()
+        destroy = () => destroyStripePaymentElement(payment)
       })
       .catch(() => !cancelled && setState("failed"))
 
