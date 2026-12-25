@@ -130,6 +130,35 @@ async function toPaymentStep(page: Page, email: string) {
 const mail = (tag: string) => `pay-${tag}-${Date.now()}@example.com`
 const cents = (n: number) => Math.round(n * 100)
 
+function clearTestRateLimits(): void {
+  execFileSync(
+    "docker",
+    [
+      "exec",
+      "podstore-redis-1",
+      "redis-cli",
+      "-n",
+      "5",
+      "EVAL",
+      "for _, k in ipairs(redis.call('KEYS', 'pod:rl:*')) do redis.call('DEL', k) end; return 0",
+      "0",
+    ],
+    { encoding: "utf8" }
+  )
+}
+
+// Each test models an independent shopper; isolate fake-provider flags and Redis DB 5 rate-limit keys between tests.
+test.beforeEach(async () => {
+  await fake("/__test/flags", {
+    paypalDecline: false,
+    paypalPending: false,
+    paypalLoseCapture: false,
+    paypalReadsFail: 0,
+    stripeCaptureFailures: 0,
+  })
+  clearTestRateLimits()
+})
+
 test.describe("Stripe", () => {
   test.beforeEach(({ page }) => installStripe(page))
 

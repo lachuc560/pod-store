@@ -12,12 +12,12 @@ Chạy lại mỗi khi có commit mới. Máy lo hết, không cần bấm tay.
 |---|---|---|---|
 | A1 | Kiểu dữ liệu, danh mục, checklist | `pnpm typecheck`, `pnpm catalog:validate`, `node scripts/generate-launch-checklist.mjs --check` | Đạt (thêm `lint`, `check-container-hardening`, `check-no-prod-down-v`, `check-margins --strict` 528/528) |
 | A2 | Backend | `pnpm --filter backend run test` | 438/441 trên Windows (chỉ trượt 3 test OS Windows: `openssl` + 2 `EPERM symlink`); 2 test Docker `12/12` đạt |
-| A3 | Giao diện (unit) | `pnpm --filter storefront run test` | Đạt 196/196 |
+| A3 | Giao diện (unit) | `pnpm --filter storefront run test` | Đạt 198/198 |
 | A4 | Khung xem trước, công cụ danh mục | `pnpm --filter @pod-store/personalizer run test`, `pnpm --filter @pod-store/catalog-tools run test` | Đạt 24/24 và 41/41 |
 | A5 | Khách bấm thật trên trình duyệt | `pnpm --filter storefront run e2e` | `e2e/create-studio.spec.ts` 3/3 đạt (cùng 66/67 bản Claude) |
 | A6 | Lỗ hổng bảo mật của thư viện | `pnpm audit --prod --audit-level high` | Đạt, 0 lỗi mức cao/nghiêm trọng |
-| A7 | Thanh toán giả lập (thẻ bị từ chối, PayPal treo, hoàn tiền) | `bash scripts/test-payments.sh` | Đạt 18/18 (`8.6m`) |
-| A8 | Toàn bộ, gồm tốc độ trang | Nightly Gate trên GitHub | Nightly Gate #15 (`51535741021`, `9798d6d`): Đỏ 1 test `t13-tester-findings` (khoảng cách breadcrumb 30px vs <=28px do thứ tự CSS Turbopack; Lighthouse PDP đạt `99`, LCP `1814ms`, CLS `0.0`). Đã sửa CSS trong `ProductPageServer.module.css`, chờ chạy lại Nightly Gate #16 |
+| A7 | Thanh toán giả lập (thẻ bị từ chối, PayPal treo, hoàn tiền) | `bash scripts/test-payments.sh` | Đạt 18/18 (`8.5m`, sau khi sửa cô lập test `payments.spec.ts`) |
+| A8 | Toàn bộ, gồm tốc độ trang | Nightly Gate trên GitHub | Nightly Gate #17 (`51689230250`, `e48dfd5`, `27m 9s`): **Đạt (`success`)**. Nightly Gate #18 (`51705331741`, `4309d1f`): Lighthouse `/` `94`, `/shop/mug` `94`, PDP `98` (`1868ms`, `CLS 0.0`), Storefront E2E `67/67`, UI Check `PASS`; trượt `2/18` `payments.spec.ts` do cô lập test (`429` + rò cờ `/__test/flags`), đã sửa ở `payments.spec.ts`, chờ chạy Nightly Gate #19 |
 
 ## 2. Test tay trên máy (làm được ngay)
 

@@ -407,3 +407,12 @@ Ngoài git: thêm câu 17, 18 vào `logs/owner/hoi-merchize.md` và chú ý về
 **Nhờ Antigravity:**
 1. Chạy `pnpm --filter backend run test`, gồm 2 test cần Docker.
 2. Commit, push khi chủ dự án cho phép, chạy CI và Nightly Gate trên đúng commit đó.
+
+## Antigravity: Sửa lỗi cô lập test thanh toán sau Nightly Gate #18 (25/12/2026)
+
+- **Nightly Gate #17 (`51689230250`, commit `e48dfd5`, `27m 9s`):** **Đạt (`success`)**.
+- **Nightly Gate #18 (`51705331741`, commit `4309d1f`, `23m 14s`):** `77/78` mục đạt (Lighthouse `/` `94`, `/shop/mug` `94`, PDP `98` LCP `1868ms`, `CLS=0.0`; Storefront E2E `67/67`; `UI CHECK: PASS`; Payments test `#12` vừa sửa đạt). Chỉ trượt `2/18` trong `payments.spec.ts`:
+  - `#15`: `429 Too Many Requests` trên `POST /store/pod/checkout/payment-session` vì 8 test nối tiếp dồn `61` request trong `54` giây từ cùng IP `127.0.0.1` (ngưỡng backend `60 req/60s`).
+  - `#17`: cờ `paypalLoseCapture: true` từ `#15` chưa được reset nên rò sang `#17`, gây `504 GATEWAY_TIMEOUT` và hết giờ chờ `/order/**`.
+- **Đã sửa (`apps/storefront/e2e-payments/payments.spec.ts`):** thêm `test.beforeEach` reset các cờ `/__test/flags` và xoá riêng key `pod:rl:*` trong Redis DB `5` (`clearTestRateLimits()`) để 18 test độc lập nhau; giữ nguyên ngưỡng `60 req/phút` ở backend và `scripts/gate.sh`.
+- **Kiểm chứng sau sửa:** `pnpm --filter storefront run typecheck` đạt; `test-payments.sh` đạt `18/18` (`8.5m`).
